@@ -96,6 +96,7 @@ class EventTicketService
                         $ticket,
                         $attendeeData['name'],
                         $attendeeData['email'],
+                        $attendeeData['phone'],
                         $transport['reserved'],
                         $transport['badge_number'],
                         $transport['seat_number'],
@@ -125,7 +126,7 @@ class EventTicketService
      * @param string|null $attendeeEmail
      * @return EventAttendee
      */
-    protected function createAttendee(EventOrder $order, EventTicket $ticket, ?string $attendeeName = null, ?string $attendeeEmail = null, bool $transportReserved = false, ?int $transportBadgeNumber = null, ?int $transportSeatNumber = null): EventAttendee
+    protected function createAttendee(EventOrder $order, EventTicket $ticket, ?string $attendeeName = null, ?string $attendeeEmail = null, ?string $attendeePhone = null, bool $transportReserved = false, ?int $transportBadgeNumber = null, ?int $transportSeatNumber = null): EventAttendee
     {
         // Generate unique ticket code
         $ticketCode = $this->ticketGenerator->generateTicketCode();
@@ -137,6 +138,7 @@ class EventTicketService
             'event_id' => $order->event_id,
             'attendee_name' => $attendeeName ?? $order->customer_name,
             'attendee_email' => $attendeeEmail ?? $order->customer_email,
+            'attendee_phone' => $attendeePhone ?? $order->customer_phone,
             'transport_reserved' => $transportReserved && (bool) $order->event->transportation_enabled,
             'transport_badge_number' => $transportBadgeNumber,
             'transport_seat_number' => $transportSeatNumber,

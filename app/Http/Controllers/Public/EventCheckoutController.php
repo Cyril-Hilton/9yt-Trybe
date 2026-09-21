@@ -71,10 +71,32 @@ class EventCheckoutController extends Controller
             'attendees' => 'required|array|min:1',
             'attendees.*.name' => 'required|string|max:255',
             'attendees.*.email' => 'required|email',
+            'attendees.*.phone' => 'required|string|max:30',
             'attendees.*.ticket_id' => 'required|integer|exists:event_tickets,id',
             'attendees.*.transport_reserved' => 'nullable|boolean',
             'payment_method' => 'nullable|string|in:card,mobile_money,all',
         ]);
+
+        // A ticket is an individual admission record. Do not accept an order
+        // where the quantity and the people recorded for it do not agree.
+        $requestedTicketCount = array_sum($validated['tickets']);
+        if (count($validated['attendees']) !== $requestedTicketCount) {
+            return back()->withInput()->with('error', 'Please provide the name, email address, and phone number for every ticket holder.');
+        }
+
+        $attendeeTicketCounts = array_count_values(array_column($validated['attendees'], 'ticket_id'));
+        foreach ($validated['tickets'] as $ticketId => $quantity) {
+            if (($attendeeTicketCounts[$ticketId] ?? 0) !== (int) $quantity) {
+                return back()->withInput()->with('error', 'Each attendee must be assigned to the ticket type selected for them.');
+            }
+        }
+
+        $validTicketIds = $event->tickets()->pluck('id')->map(fn ($id) => (int) $id)->all();
+        foreach (array_keys($attendeeTicketCounts) as $ticketId) {
+            if (!in_array((int) $ticketId, $validTicketIds, true)) {
+                return back()->withInput()->with('error', 'One or more selected tickets do not belong to this event.');
+            }
+        }
 
         // Default to 'all' if not specified
         $paymentMethod = $validated['payment_method'] ?? 'all';

@@ -53,13 +53,14 @@ class EventAttendeeController extends Controller
         $attendees = $event->attendees()->with(['ticket', 'order'])->get();
 
         $csvData = [];
-        $csvData[] = ['Ticket Code', 'Name', 'Email', 'Ticket Type', 'Price Paid', 'Order Number', 'Transport Reserved', 'Transport Badge', 'Seat Number', 'Checked In', 'Purchase Date'];
+        $csvData[] = ['Ticket Code', 'Name', 'Email', 'Phone', 'Ticket Type', 'Price Paid', 'Order Number', 'Transport Reserved', 'Transport Badge', 'Seat Number', 'Checked In', 'Purchase Date'];
 
         foreach ($attendees as $attendee) {
             $csvData[] = [
                 $attendee->ticket_code,
                 $attendee->attendee_name,
                 $attendee->attendee_email,
+                $attendee->attendee_phone,
                 $attendee->ticket->name,
                 'GH₵ ' . number_format($attendee->price_paid, 2),
                 $attendee->order->order_number,

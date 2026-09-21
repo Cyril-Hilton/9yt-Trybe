@@ -141,7 +141,7 @@
                                                 Attendee {{ $i + 1 }} of {{ $quantity }}
                                             </h3>
 
-                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                                 <div>
                                                     <label for="attendee_name_{{ $attendeeIndex }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                                         Full Name <span class="text-red-500">*</span>
@@ -168,6 +168,22 @@
                                                            value="{{ old('attendees.' . $attendeeIndex . '.email', $i === 0 ? ($user->email ?? '') : '') }}"
                                                            class="w-full px-4 py-3 input-glass dark:text-white rounded-xl focus:outline-none transition-all">
                                                     @error('attendees.' . $attendeeIndex . '.email')
+                                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                                    @enderror
+                                                </div>
+
+                                                <div>
+                                                    <label for="attendee_phone_{{ $attendeeIndex }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                        Phone Number <span class="text-red-500">*</span>
+                                                    </label>
+                                                    <input type="tel"
+                                                           name="attendees[{{ $attendeeIndex }}][phone]"
+                                                           id="attendee_phone_{{ $attendeeIndex }}"
+                                                           required
+                                                           value="{{ old('attendees.' . $attendeeIndex . '.phone', $i === 0 ? ($user->phone ?? '') : '') }}"
+                                                           placeholder="+233 XX XXX XXXX"
+                                                           class="w-full px-4 py-3 input-glass dark:text-white rounded-xl focus:outline-none transition-all">
+                                                    @error('attendees.' . $attendeeIndex . '.phone')
                                                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                                                     @enderror
                                                 </div>
