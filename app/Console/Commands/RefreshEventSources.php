@@ -464,7 +464,9 @@ class RefreshEventSources extends Command
                     }
                     if ($indexPage && ! $indexRows) {
                         foreach ($nextLinks as $next) {
-                            if (! in_array($next, $pages, true) && count($pages) < count($configuredPages) + count($configuredPages) * VenueCalendarIndex::MAX_DETAILS) {
+                            // Keep a hard source-wide cap even when a signed
+                            // definition supplies several agenda indexes.
+                            if (! in_array($next, $pages, true) && count($pages) < min(40, count($configuredPages) * (1 + VenueCalendarIndex::MAX_DETAILS))) {
                                 $pages[] = $next;
                             }
                         }
