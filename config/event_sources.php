@@ -892,4 +892,32 @@ $config['sources']['zenith-caen-official'] = [
     'adapter_note' => 'Only exact first-party dated show cards with one future local time, a same-host event detail, and a specific first-party poster pass. The venue directions page and City of Caen directory independently identify Zénith de Caen at 6 Rue Joseph Philippon, 14000 Caen. Ambiguous multiple showtimes and cancelled or postponed cards remain held. A production dry run predicted 96 new listings with no review or duplicate conflicts.',
 ];
 
+foreach ([
+    'folies-bergere-hubber' => [
+        'host' => 'www.foliesbergere.com', 'name' => 'Folies Bergère',
+        'site' => 'hubber_site_foliesbergere8',
+        'address_proof' => 'The official directions page gives 32 Rue Richer, 75009 Paris.',
+    ],
+    'casino-de-paris-hubber' => [
+        'host' => 'www.casinodeparis.fr', 'name' => 'Casino de Paris',
+        'site' => 'hubber_site_casinodeparis8',
+        'address_proof' => 'The official contact page gives 16 rue de Clichy, 75009 Paris.',
+    ],
+] as $key => $venue) {
+    $host = $venue['host'];
+    $config['sources'][$key] = [
+        'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+        'verified_at' => '2026-12-23T18:35:00Z',
+        'name' => $venue['name'].' official meeting calendar',
+        'url' => 'https://'.$host.'/fr', 'format' => 'hubber-venue-public',
+        'default_timezone' => 'Europe/Paris', 'default_country_code' => 'FR',
+        'default_city' => 'Paris', 'default_venue_name' => $venue['name'],
+        'allowed_hosts' => [$host], 'ticket_hosts' => [$host], 'artwork_hosts' => [$host],
+        'artwork_host_path_prefixes' => [$host => '/sites/'.$venue['site'].'/files/'],
+        'adapter_note' => 'Only first-party Hubber show pages and their exact dated meeting JSON are accepted. '
+            .$venue['address_proof'].' The first-party show banner is matched to the title and venue; '
+            .'unannounced end times remain to be confirmed.',
+    ];
+}
+
 return $config;

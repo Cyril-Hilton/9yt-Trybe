@@ -105,6 +105,9 @@ $check(app(CoverageMetrics::class)->collect()['coverage']['verified_indexed_cale
 DB::table('event_sources')->where('id', 1)->update(['format' => 'ottawa-little-theatre-public']);
 $check(app(CoverageMetrics::class)->collect()['coverage']['verified_indexed_calendars_24h'] === 1,
     'A corroborated Ottawa season with active performances was omitted from the strict source goal.');
+DB::table('event_sources')->where('id', 1)->update(['format' => 'hubber-venue-public']);
+$check(app(CoverageMetrics::class)->collect()['coverage']['verified_indexed_calendars_24h'] === 1,
+    'A refreshed first-party Hubber meeting calendar with an approved future performance was omitted from the strict source goal.');
 DB::table('event_sources')->where('id', 1)->update(['format' => 'ics']);
 $insert('2026-12-05 09:00:00', '2026-12-09 12:00:00', ['created_at' => '2026-12-01 00:00:00', 'approved_at' => '2026-12-01 00:00:00']);
 $insert('2026-12-07 20:00:00', '2026-12-07 23:00:00', ['timezone' => null]);

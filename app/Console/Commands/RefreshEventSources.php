@@ -258,7 +258,7 @@ class RefreshEventSources extends Command
             // mark a healthy calendar as failed. The saved page resumes on
             // the next rotation, while pending imported rows can still drain.
             $nextPage = $pages[$state['next_page']];
-            $venueDetail = ($definition['format'] ?? '') === 'venue-index-jsonld'
+            $venueDetail = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'hubber-venue-public'], true)
                 && $nextPage !== $definition['url'];
             $minimumFetchBudget = $venueDetail ? 8.5 : 4.0;
             if ($state['pending'] === null && $deadline - microtime(true) < $minimumFetchBudget) {
@@ -272,7 +272,7 @@ class RefreshEventSources extends Command
                     // An optional venue-index detail can be slow or disappear.
                     // Bound it separately so one page cannot consume the entire
                     // source pass and prevent later verified announcements.
-                    $venueDetail = ($definition['format'] ?? '') === 'venue-index-jsonld' && $page !== $definition['url'];
+                    $venueDetail = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'hubber-venue-public'], true) && $page !== $definition['url'];
                     $pageDefinition = [...$definition, 'url' => $page,
                         '_timeout' => min($venueDetail ? 8.0 : 20.0, max(0.1, $deadline - microtime(true))),
                         '_dry_run' => $dryRun];
@@ -423,6 +423,16 @@ class RefreshEventSources extends Command
                         $state['pages'] = $pages;
                         $report['pages_total'] = count($pages);
                     }
+                    if (($definition['format'] ?? '') === 'hubber-venue-public' && $page === $definition['url']) {
+                        foreach ($parser->nextPageUrls() as $next) {
+                            app(SourceUrlPolicy::class)->validate($next, $definition['allowed_hosts'] ?? []);
+                            if (! in_array($next, $pages, true) && count($pages) < 1 + \App\Services\EventSources\HubberVenueCalendar::MAX_DETAILS) {
+                                $pages[] = $next;
+                            }
+                        }
+                        $state['pages'] = $pages;
+                        $report['pages_total'] = count($pages);
+                    }
                     if ($indexPage && ! $indexRows) {
                         foreach ($nextLinks as $next) {
                             if (! in_array($next, $pages, true) && count($pages) < 1 + VenueCalendarIndex::MAX_DETAILS) {
@@ -442,7 +452,7 @@ class RefreshEventSources extends Command
                     }
                     $chunk = array_slice($pending['rows'], $pending['offset'], self::IMPORT_CHUNK);
                     $result = $importer->import($key, $chunk, $dryRun);
-                    if (in_array($definition['format'] ?? '', ['venue-index-jsonld', 'venue-index-rows-jsonld', 'porgy-public', 'phoenix-public'], true)) {
+                    if (in_array($definition['format'] ?? '', ['venue-index-jsonld', 'venue-index-rows-jsonld', 'porgy-public', 'phoenix-public', 'hubber-venue-public'], true)) {
                         $state['cycle_imported'] = ($state['cycle_imported'] ?? 0) + $result['created'] + $result['updated'];
                     }
                     foreach (['created', 'updated', 'review', 'duplicates', 'protected', 'occurrences'] as $counter) {
@@ -491,8 +501,10 @@ class RefreshEventSources extends Command
                     $this->persist($cacheKey, $state, $dryRun);
                     break;
                 }
-                if (($definition['format'] ?? '') === 'venue-index-jsonld' && $page !== $definition['url']
-                    && $this->isStaleVenueDetail($exception)) {
+                if (in_array($definition['format'] ?? '', ['venue-index-jsonld', 'hubber-venue-public'], true) && $page !== $definition['url']
+                    && ($this->isStaleVenueDetail($exception)
+                        || (($definition['format'] ?? '') === 'hubber-venue-public'
+                            && str_starts_with($exception->getMessage(), 'Source returned HTTP 403;')))) {
                     // A stale or non-event link on an official calendar is a
                     // reviewed exclusion. It cannot make an otherwise empty
                     // venue cycle look like a healthy refreshed source.
@@ -511,7 +523,7 @@ class RefreshEventSources extends Command
             $state['next_page']++;
             $report['pages_processed']++;
             if ($state['next_page'] >= count($pages)) {
-                if (in_array($definition['format'] ?? '', ['venue-index-rows-jsonld', 'porgy-public', 'phoenix-public'], true)
+                if (in_array($definition['format'] ?? '', ['venue-index-rows-jsonld', 'porgy-public', 'phoenix-public', 'hubber-venue-public'], true)
                     && ($state['cycle_imported'] ?? 0) === 0) {
                     $state['cycle_failed'] = true;
                     $this->note($state, $report, $index, 'No verified current event survived the official calendar.');
