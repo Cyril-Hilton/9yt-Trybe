@@ -821,7 +821,7 @@ $config['sources']['ordway-saint-paul-official'] = [
 ];
 
 $config['sources']['shanklin-theatre-official'] = [
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-23T15:00:00Z',
     'name' => 'Shanklin Theatre official performances',
     'url' => 'https://shanklintheatre.com/whats-on/', 'format' => 'shanklin-public',
