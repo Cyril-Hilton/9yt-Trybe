@@ -796,4 +796,29 @@ $config['sources']['pumpwerk-wilhelmshaven-official'] = [
     'adapter_note' => 'Only official event cards naming Kulturzentrum Pumpwerk at Banter Deich 1a pass. Each requires a dated local start, official same-host event detail and event-specific destination.one image. Venue coordinates come from the previously held Wikidata candidate; the city independently confirms the address.',
 ];
 
+$config['sources']['silverbird-accra-mall-official'] = [
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => false,
+    'verified_at' => '2026-12-23T14:00:00Z',
+    'name' => 'Silverbird Cinemas Accra Mall official weekly screenings',
+    'url' => 'https://silverbirdcinemas.com/cinema/accra/', 'format' => 'silverbird-weekly',
+    'default_timezone' => 'Africa/Accra', 'default_country_code' => 'GH',
+    'default_city' => 'Accra', 'default_venue_name' => 'Silverbird Cinemas, Accra Mall',
+    'allowed_hosts' => ['silverbirdcinemas.com'], 'ticket_hosts' => ['prod-sb.fusionintel.io'],
+    'artwork_hosts' => ['silverbirdcinemas.com'],
+    'artwork_host_path_prefixes' => ['silverbirdcinemas.com' => '/wp-content/uploads/'],
+    'adapter_note' => 'Official dated venue page and movie cards; Accra Mall independently lists Silverbird Cinemas as tenant FF1-FF2. Coming-soon, undated and sold-out showtimes are excluded. One entry represents a film at this cinema on one announced day.',
+];
+$config['sources']['silverbird-west-hills-official'] = [
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => false,
+    'verified_at' => '2026-12-23T14:00:00Z',
+    'name' => 'Silverbird Cinemas West Hills official weekly screenings',
+    'url' => 'https://silverbirdcinemas.com/cinema/westhills/', 'format' => 'silverbird-weekly',
+    'default_timezone' => 'Africa/Accra', 'default_country_code' => 'GH',
+    'default_city' => 'Accra', 'default_venue_name' => 'Silverbird Cinemas, West Hills Mall',
+    'allowed_hosts' => ['silverbirdcinemas.com'], 'ticket_hosts' => ['prod-sb.fusionintel.io'],
+    'artwork_hosts' => ['silverbirdcinemas.com'],
+    'artwork_host_path_prefixes' => ['silverbirdcinemas.com' => '/wp-content/uploads/'],
+    'adapter_note' => 'Official dated venue page and movie cards; West Hills Mall independently lists Silverbird as tenant 157. Coming-soon, undated and sold-out showtimes are excluded. One entry represents a film at this cinema on one announced day.',
+];
+
 return $config;

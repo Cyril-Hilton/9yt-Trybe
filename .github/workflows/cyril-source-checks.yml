@@ -56,6 +56,7 @@ jobs:
           php tests/Smoke/social_flyers.php
           php tests/Smoke/pumpwerk_calendar.php
           php tests/Smoke/anklam_calendar.php
+          php tests/Smoke/silverbird_weekly.php
       - name: Run application tests
         run: php artisan test
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
