@@ -121,7 +121,10 @@ class VenueCalendarDiscovery
         // with incomplete calendar holds so parser improvements reach both.
         if ($retryHost === null && $queue !== [] && $turn % 2 === 1
             && DB::table('venue_calendar_candidates')->whereDate('attempted_at', now()->toDateString())->count() < $limit) {
-            $reviewRetry = $this->identityRetryBatch(1, $turn % 4 === 1);
+            $reviewRetry = $this->staleProbeBatch(1);
+            if ($reviewRetry === []) {
+                $reviewRetry = $this->identityRetryBatch(1, $turn % 4 === 1);
+            }
             if ($reviewRetry !== []) {
                 $queue = [...$reviewRetry, ...$queue];
                 $this->statePut(self::QUEUE_KEY, $queue);
@@ -131,6 +134,15 @@ class VenueCalendarDiscovery
             if (DB::table('venue_calendar_candidates')->whereDate('attempted_at', now()->toDateString())->count() >= $limit) {
                 $report['status'] = 'daily_quota_reached';
                 break;
+            }
+            if ($queue === [] && ! $preferFresh) {
+                // A process can stop after reserving a host but before saving
+                // its result. Recheck that host after a full day, subject to
+                // the same daily quota and verification as a new candidate.
+                $queue = $this->staleProbeBatch(min(1, $maximum - $report['attempted']));
+                if ($queue !== []) {
+                    $this->statePut(self::QUEUE_KEY, $queue);
+                }
             }
             if ($queue === [] && ! $preferFresh) {
                 // Transient host failures must get a bounded second chance.
@@ -188,6 +200,8 @@ class VenueCalendarDiscovery
             $transient = $previous && $previous->status === 'needs_review'
                 && $this->isTransientReason((string) $previous->review_reason)
                 && $previous->attempted_at < now()->subDay()->toDateTimeString();
+            $abandonedProbe = $previous && $previous->status === 'probing'
+                && $previous->attempted_at < now()->subDay()->toDateTimeString();
             $targetRevision = $this->verifierRevision($venue, $previous);
             $revisionRetry = $previous && $previous->status === 'needs_review'
                 && $this->revisitableReason((string) $previous->review_reason)
@@ -218,12 +232,12 @@ class VenueCalendarDiscovery
                     break;
                 }
             }
-            if ($known && $revisionRetry) {
+            if ($known && ($revisionRetry || $abandonedProbe)) {
                 DB::table('venue_calendar_candidates')->where('id', $previous->id)->update([
-                    'review_reason' => 'Official host is already registered as an event source.', 'updated_at' => now(),
+                    'status' => 'needs_review', 'review_reason' => 'Official host is already registered as an event source.', 'updated_at' => now(),
                 ]);
             }
-            if ($known || ($previous && ! $transient && ! $revisionRetry)) {
+            if ($known || ($previous && ! $transient && ! $revisionRetry && ! $abandonedProbe)) {
                 $report['already_known_hosts']++;
 
                 continue;
@@ -231,7 +245,7 @@ class VenueCalendarDiscovery
             // Reservation precedes all host probes, so failures and crashes still consume the quota.
             $attributes = ['provider_item' => $venue['id'], 'official_url' => $venue['website'], 'country_code' => $venue['country_code'], 'status' => 'probing',
                 'attempted_at' => now(), 'provider_evidence' => json_encode([...$venue, 'verifier_revision' => $targetRevision], JSON_THROW_ON_ERROR), 'review_reason' => null, 'updated_at' => now()];
-            if ($transient || $revisionRetry) {
+            if ($transient || $revisionRetry || $abandonedProbe) {
                 $candidate = $previous->id;
                 DB::table('venue_calendar_candidates')->where('id', $candidate)->update($attributes);
             } else {
@@ -376,6 +390,25 @@ class VenueCalendarDiscovery
         return $venues;
     }
 
+    private function staleProbeBatch(int $maximum): array
+    {
+        if ($maximum < 1) {
+            return [];
+        }
+        $rows = DB::table('venue_calendar_candidates')->where('status', 'probing')
+            ->where('attempted_at', '<', now()->subDay())
+            ->orderBy('attempted_at')->limit(min(10, $maximum))->get();
+        $venues = [];
+        foreach ($rows as $row) {
+            $venue = $this->storedVenue($row);
+            if ($venue !== null) {
+                $venues[] = $venue;
+            }
+        }
+
+        return $venues;
+    }
+
     private function isTransientReason(string $reason): bool
     {
         return (bool) preg_match('/(?:HTTP 429|HTTP 503|temporarily unavailable|timed out|budget exhausted|TLS connect error|cURL error 28|connection timed out)/i', $reason);
@@ -389,7 +422,7 @@ class VenueCalendarDiscovery
             || ! is_numeric($venue['latitude'] ?? null) || ! is_numeric($venue['longitude'] ?? null)
             || preg_replace('/^www\./', '', strtolower((string) parse_url((string) ($venue['website'] ?? ''), PHP_URL_HOST))) !== $row->host) {
             DB::table('venue_calendar_candidates')->where('id', $row->id)->update([
-                'review_reason' => 'Stored source evidence needs manual review.', 'updated_at' => now(),
+                'status' => 'needs_review', 'review_reason' => 'Stored source evidence needs manual review.', 'updated_at' => now(),
             ]);
 
             return null;

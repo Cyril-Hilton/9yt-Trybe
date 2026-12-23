@@ -345,6 +345,32 @@ $assert(Artisan::call('events:discover-calendars', ['--max-candidates' => '1']) 
     'A venue website with matching name and address but no JSON-LD geo coordinates failed discovery.');
 $assert(DB::table('venue_calendar_candidates')->where('host', 'nogeo.example.com')->where('status', 'verified')->count() === 1,
     'A venue without JSON-LD geo coordinates was not verified.');
+$staleVenue = [...$noGeoVenue, 'id' => 'Q202', 'name' => 'Recovered Club', 'website' => 'https://recovered.example.com/'];
+$stalePage = str_replace(['NoGeo Club', 'nogeo.example.com'], ['Recovered Club', 'recovered.example.com'], $noGeoPage);
+DB::table('venue_calendar_candidates')->insert([
+    'host' => 'recovered.example.com', 'provider_item' => 'Q202', 'official_url' => $staleVenue['website'],
+    'country_code' => 'US', 'status' => 'probing', 'attempted_at' => now()->subDays(2),
+    'provider_evidence' => json_encode($staleVenue, JSON_THROW_ON_ERROR),
+    'created_at' => now()->subDays(2), 'updated_at' => now()->subDays(2),
+]);
+$recentVenue = [...$staleVenue, 'id' => 'Q203', 'website' => 'https://recent.example.com/'];
+DB::table('venue_calendar_candidates')->insert([
+    'host' => 'recent.example.com', 'provider_item' => 'Q203', 'official_url' => $recentVenue['website'],
+    'country_code' => 'US', 'status' => 'probing', 'attempted_at' => now()->subHour(),
+    'provider_evidence' => json_encode($recentVenue, JSON_THROW_ON_ERROR),
+    'created_at' => now()->subHour(), 'updated_at' => now()->subHour(),
+]);
+Cache::forever('events:calendar-discovery:pending:v1', []);
+Cache::forever('events:calendar-discovery:fresh-turn:v1', 0);
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn () => Http::response($stalePage));
+$assert(Artisan::call('events:discover-calendars', ['--max-candidates' => '1']) === 0
+    && DB::table('venue_calendar_candidates')->where('host', 'recovered.example.com')->where('status', 'verified')->count() === 1
+    && DB::table('venue_calendar_candidates')->where('host', 'recent.example.com')->where('status', 'probing')->count() === 1,
+    'A stale reserved host did not safely resume, or a recent probe was retried too soon.');
+$assert(DB::table('venue_calendar_candidates')->where('host', 'recovered.example.com')->count() === 1,
+    'Resuming an abandoned probe inserted a duplicate candidate.');
 $badArtworkVenue = ['id' => 'Q206', 'name' => 'Artwork Review Club', 'aliases' => [], 'website' => 'https://artreview.example.com/',
     'country_code' => 'US', 'country_name' => 'United States', 'latitude' => 42.37, 'longitude' => -71.12];
 $badArtworkPlace = ['@type' => 'MusicVenue', 'name' => 'Artwork Review Club', 'address' => ['addressLocality' => 'Cambridge', 'addressCountry' => 'United States']];
