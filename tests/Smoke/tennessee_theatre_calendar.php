@@ -11,6 +11,10 @@ $root = getenv('TRYBE_APP_ROOT') ?: dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+set_exception_handler(static function (Throwable $error): void {
+    fwrite(STDERR, 'FAIL '.get_class($error).': '.$error->getMessage()."\n");
+    exit(1);
+});
 
 $assert = static function (bool $condition, string $message): void {
     if (! $condition) throw new RuntimeException($message);
@@ -44,7 +48,7 @@ $assert($rows[0]['source_url'] === $url && $rows[0]['artwork_url'] === $image
     && $rows[0]['start_date'] === $date->format(DATE_ATOM), 'Exact event facts changed.');
 foreach ([
     $detail('Wrong show', '7:00 PM', $image, '604 South Gay Street'),
-    $detail('Reviewed Show', '8:00 PM', $image, '604 South Gay Street'),
+    str_replace('<span class="time cell">7:00 PM</span>', '<span class="time cell">8:00 PM</span>', $good),
     $detail('Reviewed Show', '7:00 PM', 'https://evil.example/other.jpg', '604 South Gay Street'),
     $detail('Reviewed Show', '7:00 PM', $image, 'Other Street'),
 ] as $bad) {
