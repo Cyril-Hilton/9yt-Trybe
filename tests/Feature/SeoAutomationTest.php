@@ -71,7 +71,13 @@ class SeoAutomationTest extends TestCase
         $this->assertStringContainsString('Accra Design Weekend', $article->content);
         $this->assertStringContainsString('Accra Jazz Night', $article->content);
         $this->assertStringContainsString('Accra Dance Showcase', $article->content);
-        $this->assertTrue(app(\App\Services\SEO\BlogIndexability::class)->indexable($article));
+        preg_match_all('~https://(?:www\.)?9yttrybe\.com/events/([A-Za-z0-9-]+)~i', $article->content, $links);
+        $this->assertTrue(app(\App\Services\SEO\BlogIndexability::class)->indexable($article), sprintf(
+            'Roundup indexing guard: %d words, %d event links, %d upcoming linked events.',
+            str_word_count(strip_tags(preg_replace('~https?://\S+~', '', $article->content))),
+            count(array_unique($links[1] ?? [])),
+            Event::approved()->whereIn('slug', array_unique($links[1] ?? []))->where('start_date', '>=', now())->count(),
+        ));
     }
 
     public function test_single_event_does_not_create_a_thin_regional_roundup(): void
