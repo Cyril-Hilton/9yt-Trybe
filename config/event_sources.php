@@ -1033,5 +1033,27 @@ $config['sources']['bangalore-international-centre-arts'] = [
     ],
     'adapter_note' => 'The official events page links its same-host iCalendar feed. Only reviewed film, music, performing and visual arts categories with exact future times, physical BIC venue, same-host detail and specific artwork may publish. Other talks, politics and incomplete entries remain excluded. Enable only after a production read-only dry run.',
 ];
+$config['sources']['city-recital-hall-official'] = [
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-23T21:45:00Z',
+    'name' => 'City Recital Hall official performance calendar',
+    'url' => \App\Services\EventSources\CityRecitalHallCalendar::URL,
+    'format' => 'city-recital-hall-public',
+    'default_timezone' => 'Australia/Sydney', 'default_country_code' => 'AU',
+    'default_city' => 'Sydney', 'default_venue_name' => 'City Recital Hall',
+    'allowed_hosts' => ['www.cityrecitalhall.com'],
+    'ticket_hosts' => ['www.cityrecitalhall.com'],
+    'artwork_hosts' => ['www.cityrecitalhall.com'],
+    'artwork_host_path_prefixes' => ['www.cityrecitalhall.com' => '/media/'],
+    'verified_venue_identity' => [
+        'names' => ['cityrecitalhall'], 'name' => 'City Recital Hall',
+        'country_code' => 'AU', 'country_names' => ['au', 'australia'],
+        'city' => 'Sydney', 'latitude' => -33.867, 'longitude' => 151.208,
+    ],
+    'adapter_note' => 'Official venue visit page confirms 2 Angel Place, Sydney. Only the publisher\'s '
+        .'public upcoming WhatsOn API items for its exact venue ID, timed performances, official detail URLs '
+        .'and event-specific /media/ artwork are accepted. Offsite venues, missing dates/art and incomplete '
+        .'pagination remain held. Disabled until read-only live import and repeat refresh are validated.',
+];
 
 return $config;
