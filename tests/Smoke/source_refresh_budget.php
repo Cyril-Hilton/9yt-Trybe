@@ -228,6 +228,44 @@ $assert(Artisan::call('events:refresh-sources', ['--source' => 'pending']) === 0
 $assert(str_contains(Artisan::output(), 'completed_with_review') && EventSource::where('key', 'pending')->value('last_error') === null, 'Legacy review migration lost the cursor or retained a false fetch failure.');
 $app->instance(EventSourceFetcher::class, $realFetcher);
 
+// A transient SQLite writer must leave the exact parsed row pending. The
+// next pass resumes it without refetching or claiming source success early.
+$realImporter = app(\App\Services\EventSources\AnnouncedEventImporter::class);
+$busyImporter = new class($realImporter) extends \App\Services\EventSources\AnnouncedEventImporter
+{
+    public int $calls = 0;
+
+    public function __construct(private \App\Services\EventSources\AnnouncedEventImporter $real) {}
+
+    public function import(string $key, array $rows, bool $dryRun = false): array
+    {
+        if (++$this->calls === 1) {
+            $previous = new \PDOException('database is locked');
+            $previous->errorInfo = ['HY000', 5, 'database is locked'];
+            throw new \Illuminate\Database\QueryException('sqlite', 'insert into event_source_records', [], $previous);
+        }
+
+        return $this->real->import($key, $rows, $dryRun);
+    }
+};
+$app->instance(\App\Services\EventSources\AnnouncedEventImporter::class, $busyImporter);
+config(['event_sources.sources.busy-resume' => $definition]);
+$resetHttp();
+Http::fake(fn () => Http::response(['events' => [$row('busy-resume-row')]]));
+$assert(Artisan::call('events:refresh-sources', ['--source' => 'busy-resume']) === 0
+    && ! EventSourceRecord::where('external_id', 'busy-resume-row')->exists(),
+    'Transient SQLite contention incorrectly lost or published the pending event.');
+$busyState = Cache::get('events:source-refresh:'.hash('sha256', 'busy-resume'));
+$assert($busyState['pending']['offset'] === 0 && $busyState['lock_retries'][0] === 1
+    && EventSource::where('key', 'busy-resume')->firstOrFail()->last_succeeded_at === null,
+    'SQLite contention skipped the row or claimed a completed source cycle.');
+$app->instance(\App\Services\EventSources\AnnouncedEventImporter::class, $realImporter);
+$assert(Artisan::call('events:refresh-sources', ['--source' => 'busy-resume']) === 0
+    && EventSourceRecord::where('external_id', 'busy-resume-row')->whereNotNull('event_id')->exists()
+    && EventSource::where('key', 'busy-resume')->firstOrFail()->last_succeeded_at !== null
+    && Cache::get('events:source-refresh:'.hash('sha256', 'busy-resume'))['pending'] === null,
+    'Pending SQLite row did not safely resume on the next pass.');
+
 // Genuine failed SourcePagePending remains an execution failure and keeps its page.
 $pendingFailure = new class($row('pending-recovery')) extends EventSourceFetcher
 {

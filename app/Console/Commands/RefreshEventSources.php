@@ -20,6 +20,8 @@ use Carbon\CarbonImmutable;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
 use Illuminate\Console\Command;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use RuntimeException;
 use Throwable;
@@ -445,6 +447,18 @@ class RefreshEventSources extends Command
                 $this->persist($cacheKey, $state, $dryRun);
                 break; // Keep the exact page; its private bounded detail cursor will resume.
             } catch (Throwable $exception) {
+                // SQLite may be briefly held by another scheduled writer. Keep
+                // the exact uncommitted row and page so the next rotation can
+                // resume without fetching or skipping the remaining events.
+                // A persistent lock still becomes a visible source failure.
+                if ($exception instanceof QueryException && DB::connection()->getDriverName() === 'sqlite'
+                    && $exception->getPrevious() instanceof \PDOException
+                    && in_array((int) ($exception->getPrevious()->errorInfo[1] ?? 0), [5, 517], true)
+                    && $state['pending'] !== null && (int) ($state['lock_retries'][$index] ?? 0) < 2) {
+                    $state['lock_retries'][$index] = (int) ($state['lock_retries'][$index] ?? 0) + 1;
+                    $this->persist($cacheKey, $state, $dryRun);
+                    break;
+                }
                 if ($venueDetail && $this->isTransientVenueDetail($exception)
                     && (int) ($state['detail_retries'][$index] ?? 0) < 1) {
                     // A single optional detail timeout must not restart a
@@ -469,6 +483,7 @@ class RefreshEventSources extends Command
                 }
             }
             unset($state['detail_retries'][$index]);
+            unset($state['lock_retries'][$index]);
             $state['pending'] = null;
             $state['next_page']++;
             $report['pages_processed']++;
