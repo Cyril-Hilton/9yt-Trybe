@@ -187,9 +187,16 @@ $logoRow = $intake->eventRow([...$facts, 'venue_name' => 'ENZO', 'city' => null,
     'logo', $posts[0]['url'], $posts[0]['image_url'], $logoVenue, $posts[0]);
 $assert($logoRow['venue_name'] === 'ENZO' && $logoRow['city'] === 'Accra' && $logoRow['country_code'] === 'GH',
     'Readable lettering in a reviewed venue logo did not retain its verified location.');
+$styledLogoRow = $intake->eventRow([...$facts, 'venue_name' => 'E N Z O.', 'city' => null, 'country_code' => null],
+    'styled-logo', $posts[0]['url'], $posts[0]['image_url'], $logoVenue, $posts[0]);
+$assert($styledLogoRow['venue_name'] === 'ENZO' && $styledLogoRow['city'] === 'Accra',
+    'Stylized punctuation and spacing in a reviewed venue logo lost its verified location.');
 $reject(fn () => $intake->eventRow([...$facts, 'venue_name' => 'Different Club', 'city' => null, 'country_code' => null],
     'wrong-logo', $posts[0]['url'], $posts[0]['image_url'], $logoVenue, $posts[0]),
     'An unrelated logo was allowed to borrow a verified venue location.');
+$reject(fn () => $intake->eventRow([...$facts, 'venue_name' => 'ENZO Plus', 'city' => null, 'country_code' => null],
+    'similar-logo', $posts[0]['url'], $posts[0]['image_url'], $logoVenue, $posts[0]),
+    'A merely similar venue logo was allowed to borrow a verified location.');
 $reject(fn () => $intake->eventRow([...$facts, 'venue_name' => null, 'city' => 'Paris'],
     'bad-hosted', $posts[0]['url'], $posts[0]['image_url'], $social, $hostedPost),
     'Printed city conflict bypassed official venue context.');

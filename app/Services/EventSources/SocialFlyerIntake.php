@@ -265,7 +265,7 @@ class SocialFlyerIntake
         $same = static fn ($left, $right) => is_string($left) && is_string($right) && mb_strtolower(trim($left)) === mb_strtolower(trim($right));
         $location = $post['location'] ?? $social['location'] ?? [];
         if (! $same($event->country_code, $row['country_code']) || ! $same($event->city, $row['city'])
-            || ! count(array_filter($location['venue_names'] ?? [], fn ($name) => $same($name, $event->venue_name)))
+            || ! count(array_filter($location['venue_names'] ?? [], fn ($name) => self::sameVenue($name, $event->venue_name)))
             || CarbonImmutable::parse($event->start_date)->setTimezone($social['timezone'])->toDateString() !== substr($row['start_date'], 0, 10)) {
             throw new InvalidArgumentException('Known event date or venue context conflicts.');
         }
@@ -315,9 +315,12 @@ class SocialFlyerIntake
             $facts['venue_name'] = $location['venue_names'][0];
         }
         if (! preg_match('/^[A-Z]{2}$/D', $location['country_code'] ?? '') || ! is_string($location['city'] ?? null) || trim($location['city']) === ''
-            || ! count(array_filter($location['venue_names'] ?? [], fn ($name) => $same($name, $facts['venue_name'])))) {
+            || ! count(array_filter($location['venue_names'] ?? [], fn ($name) => self::sameVenue($name, $facts['venue_name'])))) {
             throw new InvalidArgumentException('Venue requires a reviewed official identity match.');
         }
+        // Store the reviewed display name, not spacing or punctuation copied
+        // from stylized logo lettering.
+        $facts['venue_name'] = $location['venue_names'][0];
         foreach (['country_code', 'city'] as $field) {
             if ($facts[$field] !== null && ! $same($facts[$field], $location[$field])) {
                 throw new InvalidArgumentException('Printed location conflicts with reviewed venue context.');
@@ -356,5 +359,24 @@ class SocialFlyerIntake
             'start_date' => $start?->toIso8601String() ?? $facts['date'], 'end_date' => $facts['date'], 'time_to_be_confirmed' => $start === null, 'end_time_to_be_confirmed' => true,
             'timezone' => $social['timezone'], 'location_type' => 'venue', 'venue_name' => $facts['venue_name'], 'city' => $facts['city'],
             'country_code' => $facts['country_code'], 'external_ticket_url' => $ticket, 'external_ussd_code' => $ussd];
+    }
+
+    private static function sameVenue(mixed $left, mixed $right): bool
+    {
+        if (! is_string($left) || ! is_string($right)) {
+            return false;
+        }
+        $left = mb_strtolower(trim($left));
+        $right = mb_strtolower(trim($right));
+        if ($left === $right && $left !== '') {
+            return true;
+        }
+        // A logo can style a verified name with punctuation or spaces.
+        // Require the complete normalized name, never a substring or fuzzy match.
+        $plain = static fn (string $name): string => preg_replace('/[^\\pL\\pN]+/u', '', $name) ?? '';
+        $left = $plain($left);
+        $right = $plain($right);
+
+        return mb_strlen($left) >= 3 && $left === $right;
     }
 }
