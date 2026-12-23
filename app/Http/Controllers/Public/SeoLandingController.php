@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Services\SEO\AiLandingService;
 use App\Services\SEO\AiTranslationService;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -43,6 +44,9 @@ class SeoLandingController extends Controller
         $events = Event::approved()
             ->where('start_date', '<=', $end)
             ->where('end_date', '>=', $start)
+            // A long-running event can still qualify today, but events
+            // starting today should not be pushed off the first page by it.
+            ->orderByRaw('CASE WHEN start_date >= ? THEN 0 ELSE 1 END', [$start])
             ->orderBy('start_date')
             ->limit((int) config('services.ai.landing.max_events', 16))
             ->get();
@@ -63,11 +67,12 @@ class SeoLandingController extends Controller
     public function weekend(Request $request)
     {
         $now = now();
-        $start = $now->copy()->next('Saturday')->startOfDay();
-        $end = $now->copy()->next('Sunday')->endOfDay();
+        $start = $now->copy()->startOfWeek(CarbonInterface::MONDAY)->addDays(5)->startOfDay();
+        $end = $start->copy()->addDay()->endOfDay();
 
         $events = Event::approved()
             ->whereBetween('start_date', [$start, $end])
+            ->where('end_date', '>=', $now)
             ->orderBy('start_date')
             ->limit((int) config('services.ai.landing.max_events', 16))
             ->get();
