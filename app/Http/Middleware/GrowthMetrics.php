@@ -20,6 +20,8 @@ final class GrowthMetrics
         $group = match (true) {
             $path === '/' => 'home',
             preg_match('~^events(?:/|$)~', $path) === 1 => 'events',
+            $path === 'today' || $path === 'this-weekend'
+                || preg_match('~^locations/[^/]+$~', $path) === 1 => 'events',
             preg_match('~^news(?:/|$)~', $path) === 1 => 'news',
             preg_match('~^blog(?:/|$)~', $path) === 1 => 'blog',
             preg_match('~^places(?:/|$)~', $path) === 1 => 'places',

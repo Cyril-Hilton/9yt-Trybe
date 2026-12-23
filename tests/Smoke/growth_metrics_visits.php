@@ -183,4 +183,16 @@ $check($interestResponse->getStatusCode() === 204
     && ($store->forDay($day)['interest_clicks']['tickets'] ?? 0) === 1,
     'The tracking endpoint should accept an allowlisted category without storing visitor text.');
 
+$beforeSeoLandings = $store->forDay($day);
+foreach (['/today', '/this-weekend', '/locations/greater-accra'] as $index => $path) {
+    $visit($path, str_repeat((string) ($index + 1), 40), 'https://www.google.com/search?q=events');
+}
+$afterSeoLandings = $store->forDay($day);
+$check($afterSeoLandings['views'] === $beforeSeoLandings['views'] + 3
+    && $afterSeoLandings['visits'] === $beforeSeoLandings['visits'] + 3
+    && ($afterSeoLandings['pages']['events'] ?? 0) === ($beforeSeoLandings['pages']['events'] ?? 0) + 3
+    && ($afterSeoLandings['visit_sources']['search'] ?? 0) === ($beforeSeoLandings['visit_sources']['search'] ?? 0) + 3
+    && ($afterSeoLandings['search_first_visits']['events'] ?? 0) === ($beforeSeoLandings['search_first_visits']['events'] ?? 0) + 3,
+    'Indexable event landing pages must count organic entry visits in event and search metrics.');
+
 echo "Growth visit measurement passed.\n";
