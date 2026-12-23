@@ -820,6 +820,19 @@ $config['sources']['ordway-saint-paul-official'] = [
     'adapter_note' => 'Only same-host event detail pages linked by the official calendar and containing explicit future TheaterEvent records for the two Ordway halls pass. Local wall times use verified Saint Paul timezone. Minnesota Attorney General registry independently confirms the 345 Washington Street address. The official event pages print event-specific artwork and first-party box office URLs; archive/navigation links without valid upcoming events remain held.',
 ];
 
+$config['sources']['shanklin-theatre-official'] = [
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => false,
+    'verified_at' => '2026-12-23T15:00:00Z',
+    'name' => 'Shanklin Theatre official performances',
+    'url' => 'https://shanklintheatre.com/whats-on/', 'format' => 'shanklin-public',
+    'default_timezone' => 'Europe/London', 'default_country_code' => 'GB',
+    'default_city' => 'Shanklin', 'default_venue_name' => 'Shanklin Theatre',
+    'allowed_hosts' => ['shanklintheatre.com'], 'ticket_hosts' => ['shanklintheatre.ticketsolve.com'],
+    'artwork_hosts' => ['shanklintheatre.com'],
+    'artwork_host_path_prefixes' => ['shanklintheatre.com' => '/wp-content/uploads/'],
+    'adapter_note' => 'Only first-party cards naming Shanklin Theatre as venue 89, with a specific future performance, same-host detail and artwork, and a Ticketsolve booking link pass. The official directions page and Visit Isle of Wight corroborate Prospect Road, Shanklin, PO37 6AJ. Cards for other or unnamed venues remain held.',
+];
+
 $config['sources']['silverbird-accra-mall-official'] = [
     'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-23T14:00:00Z',
