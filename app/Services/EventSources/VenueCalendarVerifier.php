@@ -73,7 +73,20 @@ class VenueCalendarVerifier
                 $aegLink = ['page' => $page, 'body' => $body, 'feed' => $linkedAegFeed];
             }
             $restHinted = $restHinted || preg_match('~(?:tribe[-_]events|wp-json/tribe/events/v1)~i', $body) === 1;
-            $identity ??= $this->identity($body, $venue, $page);
+            $pageIdentity = $this->identity($body, $venue, $page);
+            if ($identity === null) {
+                $identity = $pageIdentity;
+            } elseif ($pageIdentity !== null && $pageIdentity['country_code'] === $identity['country_code']
+                && VerifiedVenueIdentity::distance($identity['latitude'], $identity['longitude'],
+                    $pageIdentity['latitude'], $pageIdentity['longitude']) <= 2) {
+                // The venue's address page may use a short public name while
+                // its own event pages name the same hall in full. Preserve
+                // the first address proof and add only a second independently
+                // verified, same-location publisher name for event binding.
+                $identity['names'] = array_values(array_unique([
+                    ...$identity['names'], VerifiedVenueIdentity::name($pageIdentity['name']),
+                ]));
+            }
             if ($identity === null || ($aegLink !== null && ! isset($identity['verified_address']))) {
                 try {
                     $addressVerifier = app(VerifiedVenueAddress::class);

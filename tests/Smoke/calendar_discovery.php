@@ -495,13 +495,14 @@ $stringSource = DB::table('event_sources')->where('url', 'https://stringaddress.
 $assert($stringSource !== null && $stringSource->discovery_status === 'verified' && $stringSource->format === 'venue-index-jsonld'
     && DB::table('venue_calendar_candidates')->where('host', 'stringaddress.example.com')->value('events_imported') === 1,
     'The official event was not imported with a refreshable venue index.');
-$frenchVenue = ['id' => 'Q204', 'name' => 'Zénith Strasbourg Europe', 'aliases' => [],
+$frenchVenue = ['id' => 'Q204', 'name' => 'Zénith Strasbourg', 'aliases' => [],
     'website' => 'https://frenchcalendar.example.com/', 'country_code' => 'FR', 'country_name' => 'France',
     'latitude' => 48.60, 'longitude' => 7.69];
 $frenchPlace = ['@type' => 'MusicVenue', 'name' => 'Zénith Strasbourg Europe',
     'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Eckbolsheim', 'addressCountry' => 'FR'],
     'geo' => ['@type' => 'GeoCoordinates', 'latitude' => 48.60, 'longitude' => 7.69]];
-$frenchHome = '<html><script type="application/ld+json">'.json_encode($frenchPlace, JSON_THROW_ON_ERROR)
+$frenchHome = '<html><script type="application/ld+json">'.json_encode([...$frenchPlace,
+    'name' => 'Zénith Strasbourg'], JSON_THROW_ON_ERROR)
     .'</script><a href="/evenements/">Tous les événements</a></html>';
 $frenchIndex = '<html><a href="/evenement/premier-show/">Premier show</a>'
     .'<a href="/evenement/deuxieme-show/">Deuxième show</a></html>';
