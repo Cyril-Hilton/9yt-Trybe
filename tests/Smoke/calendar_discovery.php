@@ -733,6 +733,11 @@ $assert(str_contains($malformedCycle, '"status":"completed_with_review"')
     && DB::table('event_source_records')->where('event_source_id', $nestedSource->id)->count() === 2,
     'A malformed detail was not held for review while verified upcoming events kept refreshing.');
 $identityMethod = new ReflectionMethod(app(App\Services\EventSources\VenueCalendarVerifier::class), 'identity');
+$utcMethod = new ReflectionMethod(app(App\Services\EventSources\VenueCalendarVerifier::class), 'explicitUtcInstant');
+$assert($utcMethod->invoke(app(App\Services\EventSources\VenueCalendarVerifier::class), '2027-01-12T01:00:00+00:00')
+    && $utcMethod->invoke(app(App\Services\EventSources\VenueCalendarVerifier::class), '2027-01-12T01:00:00Z')
+    && ! $utcMethod->invoke(app(App\Services\EventSources\VenueCalendarVerifier::class), '2027-01-12T01:00:00-05:00'),
+    'Explicit zero-offset physical events did not require an IANA venue timezone.');
 $accentVenue = ['name' => 'Grand Théâtre de Québec', 'aliases' => [], 'country_code' => 'CA',
     'country_name' => 'Canada', 'latitude' => 46.8063, 'longitude' => -71.2218];
 $accentPlace = ['@type' => 'Place', 'name' => 'Grand Théatre de Québec',

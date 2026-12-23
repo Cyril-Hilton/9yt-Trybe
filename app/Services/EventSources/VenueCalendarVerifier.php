@@ -169,13 +169,13 @@ class VenueCalendarVerifier
             if ($identity && $format === 'jsonld' && $rows !== [] && $verifiedTimezone === null
                 && collect($rows)->contains(fn ($row) => ($row['location_type'] ?? 'venue') === 'venue'
                     && ($row['timezone'] ?? 'UTC') === 'UTC'
-                    && is_string($row['start_date'] ?? null) && str_ends_with($row['start_date'], 'Z'))) {
+                    && $this->explicitUtcInstant($row['start_date'] ?? null))) {
                 try {
                     $verifiedTimezone = app(VerifiedVenueTimezone::class)->resolve(
                         $identity['latitude'], $identity['longitude'], $deadline);
                     foreach ($rows as &$row) {
                         if (($row['location_type'] ?? 'venue') === 'venue' && ($row['timezone'] ?? 'UTC') === 'UTC'
-                            && is_string($row['start_date'] ?? null) && str_ends_with($row['start_date'], 'Z')) {
+                            && $this->explicitUtcInstant($row['start_date'] ?? null)) {
                             $row['timezone'] = $verifiedTimezone['name'];
                         }
                     }
@@ -444,6 +444,12 @@ class VenueCalendarVerifier
         }
 
         throw new RuntimeException($identity ? 'No complete, upcoming venue-bound Event announcements were verified.' : $identityHold);
+    }
+
+    /** Publishers write the same UTC instant as Z or an explicit zero offset. */
+    private function explicitUtcInstant(mixed $value): bool
+    {
+        return is_string($value) && preg_match('/(?:Z|[+-]00:00)$/D', $value) === 1;
     }
 
     private function calendarHasLocalTimes(string $body): bool
