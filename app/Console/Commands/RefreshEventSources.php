@@ -259,7 +259,7 @@ class RefreshEventSources extends Command
             // the next rotation, while pending imported rows can still drain.
             $nextPage = $pages[$state['next_page']];
             $venueDetail = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'hubber-venue-public'], true)
-                && $nextPage !== $definition['url'];
+                && ! in_array($nextPage, $configuredPages, true);
             $minimumFetchBudget = $venueDetail ? 8.5 : 4.0;
             if ($state['pending'] === null && $deadline - microtime(true) < $minimumFetchBudget) {
                 break;
@@ -272,7 +272,8 @@ class RefreshEventSources extends Command
                     // An optional venue-index detail can be slow or disappear.
                     // Bound it separately so one page cannot consume the entire
                     // source pass and prevent later verified announcements.
-                    $venueDetail = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'hubber-venue-public'], true) && $page !== $definition['url'];
+                    $venueDetail = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'hubber-venue-public'], true)
+                        && ! in_array($page, $configuredPages, true);
                     $pageDefinition = [...$definition, 'url' => $page,
                         '_timeout' => min($venueDetail ? 8.0 : 20.0, max(0.1, $deadline - microtime(true))),
                         '_dry_run' => $dryRun];
@@ -283,7 +284,11 @@ class RefreshEventSources extends Command
                     }
                     $indexRows = ($definition['format'] ?? '') === 'venue-index-rows-jsonld';
                     $indexFormat = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'venue-index-rows-jsonld'], true);
-                    $indexPage = $indexFormat && $page === $definition['url'];
+                    // A signed venue definition may name a second, explicitly
+                    // verified index page. Treat it as an index rather than a
+                    // detail so its linked announcements receive the same
+                    // strict venue and date checks as page one.
+                    $indexPage = $indexFormat && in_array($page, $configuredPages, true);
                     if ($indexPage) {
                         $nextLinks = app(VenueCalendarIndex::class)->details($body, $page, $definition['allowed_hosts'][0]);
                         if ($nextLinks === []) {
@@ -459,7 +464,7 @@ class RefreshEventSources extends Command
                     }
                     if ($indexPage && ! $indexRows) {
                         foreach ($nextLinks as $next) {
-                            if (! in_array($next, $pages, true) && count($pages) < 1 + VenueCalendarIndex::MAX_DETAILS) {
+                            if (! in_array($next, $pages, true) && count($pages) < count($configuredPages) + count($configuredPages) * VenueCalendarIndex::MAX_DETAILS) {
                                 $pages[] = $next;
                             }
                         }

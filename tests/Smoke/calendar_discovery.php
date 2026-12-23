@@ -2146,6 +2146,99 @@ $assert($aegProof['definition']['format'] === 'aeg-official-calendar'
     && count($aegProof['rows']) === 2
     && ($aegProof['evidence']['identity']['verified_address']['housenumber'] ?? null) === '800',
     'An officially linked AEG event list and FAQ address did not pass independent discovery.');
+$concordiaKey = 'venue-q13475287-f18e9751';
+$concordiaIndex = 'https://www.concordia.nl/en/agenda';
+$concordiaPlace = ['@type' => 'Place', 'name' => 'Concordia',
+    'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Langestraat 56',
+        'addressLocality' => 'Enschede', 'addressCountry' => 'NL']];
+$concordiaOldDefinition = ['name' => 'Concordia', 'url' => 'https://www.concordia.nl/nl/agenda',
+    'format' => 'venue-index-jsonld', 'allowed_hosts' => ['www.concordia.nl'],
+    'enabled' => true, 'official' => true, 'auto_publish' => true];
+$concordiaOldEvidence = ['authority' => 'wikidata-venue-worker-v1', 'provider_item' => 'Q13475287',
+    'origin_host' => 'www.concordia.nl', 'claim_latitude' => 52.2215,
+    'claim_longitude' => 6.8937];
+DB::table('event_sources')->insert(['key' => $concordiaKey, 'name' => 'Concordia',
+    'url' => $concordiaOldDefinition['url'], 'format' => 'venue-index-jsonld',
+    'enabled' => true, 'is_official' => true, 'auto_publish' => true,
+    'verified_at' => now()->subDay(), 'discovery_status' => 'verified',
+    'discovery_definition' => json_encode($concordiaOldDefinition, JSON_THROW_ON_ERROR),
+    'verification_evidence' => json_encode($concordiaOldEvidence, JSON_THROW_ON_ERROR),
+    'discovery_signature' => app(DiscoveredSourceTrust::class)->signature($concordiaOldDefinition, $concordiaOldEvidence),
+    'created_at' => now(), 'updated_at' => now()]);
+$concordiaIndexBody = '<html><script type="application/ld+json">'.json_encode($concordiaPlace, JSON_THROW_ON_ERROR)
+    .'</script><a href="/en/agenda?'.'page=2">Next page</a><a href="/en/agenda/first">First event</a></html>';
+$concordiaSecondBody = '<html><script type="application/ld+json">'.json_encode($concordiaPlace, JSON_THROW_ON_ERROR)
+    .'</script><a href="?page=3">Unattested third page</a><a href="/en/agenda/second">Second event</a></html>';
+$concordiaDetail = static function (string $slug) use ($concordiaPlace): string {
+    return '<html><script type="application/ld+json">'.json_encode([
+        '@type' => 'Event', 'name' => 'Concordia '.$slug,
+        'url' => 'https://www.concordia.nl/en/agenda/'.$slug,
+        'startDate' => '2026-12-27T20:00:00+01:00',
+        'endDate' => '2026-12-27T22:00:00+01:00',
+        'location' => $concordiaPlace,
+        'image' => 'https://www.concordia.nl/media/'.$slug.'.png',
+    ], JSON_THROW_ON_ERROR).'</script></html>';
+};
+$concordiaFake = static function (bool $brokenPageTwo = false, bool $stale = false, bool $missingArtwork = false) use ($concordiaIndex, $concordiaIndexBody,
+    $concordiaSecondBody, $concordiaDetail, $png): void {
+    Http::swap(new Factory);
+    Http::preventStrayRequests();
+    Http::fake(static function ($request) use ($concordiaIndex, $concordiaIndexBody, $concordiaSecondBody,
+        $concordiaDetail, $brokenPageTwo, $stale, $missingArtwork, $png) {
+        $url = $request->url();
+        if ($url === $concordiaIndex) {
+            return Http::response($concordiaIndexBody);
+        }
+        if ($url === $concordiaIndex.'?page=2') {
+            return Http::response($brokenPageTwo ? '<html>No linked announcements</html>' : $concordiaSecondBody);
+        }
+        if (str_contains($url, '/media/')) {
+            return $missingArtwork ? Http::response('', 404) : Http::response($png, 200, ['Content-Type' => 'image/png']);
+        }
+        if (str_ends_with($url, '/first') || str_ends_with($url, '/second')) {
+            $slug = basename(parse_url($url, PHP_URL_PATH));
+            $body = $concordiaDetail($slug);
+            return Http::response($stale ? str_replace('2026-12-27', '2026-01-27', $body) : $body);
+        }
+        return Http::response('', 404);
+    });
+};
+$concordiaFake();
+$assert(Artisan::call('events:reattest-concordia') === 0
+    && DB::table('event_sources')->where('key', $concordiaKey)->value('url') === $concordiaOldDefinition['url'],
+    'Concordia preview modified the signed source.');
+$assert(Artisan::call('events:reattest-concordia', ['--apply' => true]) === 0
+    && DB::table('event_sources')->where('key', $concordiaKey)->value('url') === $concordiaIndex
+    && app(ConfiguredEventSources::class)->definition($concordiaKey)['pages'] === [$concordiaIndex, $concordiaIndex.'?page=2'],
+    'Distinct official page-two proof did not re-sign the bounded English agenda.');
+$concordiaFake();
+$assert(Artisan::call('events:refresh-sources', ['--source' => $concordiaKey,
+    '--max-seconds' => '30', '--dry-run' => true]) === 0,
+    'A signed two-page Concordia index failed the bounded refresh.');
+Http::assertSent(fn ($request) => $request->url() === $concordiaIndex.'?page=2');
+Http::assertNotSent(fn ($request) => $request->url() === $concordiaIndex.'?page=3');
+$assert(count(app(ConfiguredEventSources::class)->definition($concordiaKey)['pages']) === 2,
+    'Concordia pagination exceeded the two attested index pages.');
+$concordiaNewSignature = DB::table('event_sources')->where('key', $concordiaKey)->value('discovery_signature');
+$concordiaFake(true);
+$assert(Artisan::call('events:reattest-concordia', ['--apply' => true]) !== 0
+    && DB::table('event_sources')->where('key', $concordiaKey)->value('discovery_signature') === $concordiaNewSignature,
+    'An empty second index changed the signed source.');
+$concordiaFake(false, true);
+$assert(Artisan::call('events:reattest-concordia', ['--apply' => true]) !== 0
+    && DB::table('event_sources')->where('key', $concordiaKey)->value('discovery_signature') === $concordiaNewSignature,
+    'Past-only details changed the signed source.');
+$concordiaFake(false, false, true);
+$assert(Artisan::call('events:reattest-concordia', ['--apply' => true]) !== 0
+    && DB::table('event_sources')->where('key', $concordiaKey)->value('discovery_signature') === $concordiaNewSignature,
+    'Missing official artwork changed the signed source.');
+Cache::put('events:source-refresh:retry:'.hash('sha256', $concordiaKey),
+    ['streak' => 1, 'until' => now()->addMinutes(15)->timestamp], now()->addDay());
+$concordiaFake();
+$assert(Artisan::call('events:reattest-concordia', ['--apply' => true]) !== 0
+    && DB::table('event_sources')->where('key', $concordiaKey)->value('discovery_signature') === $concordiaNewSignature,
+    'The re-attestation command bypassed the ordinary source cooldown.');
+Cache::forget('events:source-refresh:retry:'.hash('sha256', $concordiaKey));
 (require database_path('migrations/2026_12_06_180000_add_verified_calendar_discovery.php'))->down();
 $assert(! Schema::hasTable('venue_calendar_candidates') && ! Schema::hasColumn('event_sources', 'discovery_definition'), 'Discovery migration rollback failed.');
 echo "PASS {$checks} checks: automatic verified publication, source identity and venue binding, explicit clock offsets, signed dynamic definitions, static precedence, public raster/booking links, private DNS, durable quotas/cursors, no repeated hosts, quiet review, locks and rollback. In-memory/fake HTTP only; no live messages or paid requests.\n";
