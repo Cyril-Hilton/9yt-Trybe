@@ -161,6 +161,11 @@ class Event extends Model
         return $this->hasMany(EventOrder::class);
     }
 
+    public function payouts()
+    {
+        return $this->hasMany(EventPayout::class);
+    }
+
     public function attendees()
     {
         return $this->hasMany(EventAttendee::class);

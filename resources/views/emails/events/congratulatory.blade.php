@@ -40,7 +40,7 @@ Your event **{{ $event->title }}** has concluded, and we're thrilled to share th
     </tr>
     <tr style="background: #efeee9;">
         <td style="padding: 16px 8px; font-size: 18px; font-weight: bold;"> Net Payout</td>
-        <td style="padding: 16px 8px; text-align: right; font-size: 22px; font-weight: bold; color: #10b981;">
+        <td style="padding: 16px 8px; text-align: right; font-size: 22px; font-weight: bold; color: #202127;">
             {{ formatPrice($payout->net_amount) }}
         </td>
     </tr>
@@ -55,17 +55,13 @@ To receive your payout of **{{ formatPrice($payout->net_amount) }}**, please set
  **Mobile Money** (MTN, Airtel/AT, Telecel)
  **Bank Transfer**
 
-@component('mail::button', ['url' => $setupUrl, 'color' => 'success'])
+@component('mail::button', ['url' => $setupUrl])
 Set Up Payment Details
 @endcomponent
 
 Once you've provided your payment information, our team will process your payout within **2-3 business days**.
 
 ---
-
-## Why Choose 9YT !TRYBE°?
-
-We offer the **lowest commission rate in Ghana** at only **4%** - compared to 5-7.5% from competitors. This means **you keep more** of your hard-earned revenue!
 
 Thank you for choosing **9YT !TRYBE°** for your event. We look forward to hosting your next event!
 
