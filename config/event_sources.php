@@ -825,7 +825,7 @@ foreach ([
     'silverbird-galleria-lagos-official' => ['galleria', 'Silverbird Galleria, Victoria Island', 'Lagos', 'MTN Nigeria lists its store at Silverbird Galleria, 133 Ahmadu Bello Way.'],
     'silverbird-ikeja-city-mall-official' => ['ikeja', 'Silverbird Cinemas, Ikeja City Mall', 'Ikeja', 'The Ikeja City Mall operator identifies its in-mall Silverbird cinema.'],
     'silverbird-jabi-lake-mall-official' => ['jabi', 'Silverbird Cinemas, Jabi Lake Mall', 'Abuja', 'The Jabi Lake Mall property manager identifies Silverbird as an anchor cinema.'],
-    'silverbird-galaxy-kaduna-official' => ['kaduna', 'Silverbird Cinemas, Galaxy Mall', 'Kaduna', 'Cvent independently lists the Silverbird cinema at 22 Waff Road, Kaduna.'],
+    'silverbird-galaxy-kaduna-official' => ['kaduna', 'Silverbird Cinemas, Galaxy Mall, Kaduna', 'Kaduna', 'Cvent independently lists the Silverbird cinema at 22 Waff Road, Kaduna.'],
     'silverbird-sec-abuja-official' => ['sec-abuja', 'Silverbird Entertainment Centre, Abuja', 'Abuja', 'Independent local venue and business listings corroborate Plot 1161 Memorial Drive, Abuja.'],
 ] as $key => [$slug, $venueName, $city, $evidence]) {
     $config['sources'][$key] = [

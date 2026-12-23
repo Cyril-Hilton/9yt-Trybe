@@ -71,5 +71,26 @@ if (count($jabiRows) !== 2 || $jabiRows[0]['id'] !== 'silverbird-jabi-lake-mall-
     || $jabiRows[0]['external_ticket_url'] !== 'https://silverbirdcinemas.com/book-movie-ticket/') {
     throw new RuntimeException('Nigeria branch, slash-separated weekdays or booking provenance failed.');
 }
+foreach ([
+    'silverbird-galleria-lagos-official' => ['Silverbird Galleria, Victoria Island', 'Silverbird Cinemas, Galleria'],
+    'silverbird-ikeja-city-mall-official' => ['Ikeja City Mall, Ikeja', 'Silverbird Cinemas, Ikeja City Mall, Alausa, Ikeja'],
+    'silverbird-jabi-lake-mall-official' => ['Jabi Lake Mall, Abuja', 'Silverbird Cinemas, Jabi Lake Mall, Abuja'],
+    'silverbird-galaxy-kaduna-official' => ['Galaxy Mall, Kaduna', 'Silverbird Cinemas, Galaxy Mall, Kaduna'],
+    'silverbird-sec-abuja-official' => ['Silverbird Entertainment Center, Abuja', 'Silverbird Cinemas, Silverbird Entertainment Centre, Abuja'],
+] as $key => [$heading, $weekLocation]) {
+    $definition = config('event_sources.sources.'.$key);
+    $html = '<html><h1 class="entry-title">'.$heading.'</h1>'
+        .'<p>Movies Showing from 18th - 24th December 2026 at '.$weekLocation.'.</p>'
+        .'<a href="https://silverbirdcinemas.com/book-movie-ticket/">Book</a>'
+        .$card('dune-part-three', '<strong>WED-THUR: </strong>10:00am, 4:00pm').'</html>';
+    $claim = ['timezone' => $definition['default_timezone'], 'country_code' => $definition['default_country_code'],
+        'city' => $definition['default_city'], 'venue_name' => $definition['default_venue_name']];
+    $rows = $parser->parse($html, $definition['url'], $claim, new DateTimeImmutable('2026-12-23T08:00:00+01:00'));
+    if (count($rows) !== 2 || $rows[0]['country_code'] !== 'NG'
+        || $rows[0]['venue_name'] !== $definition['default_venue_name']) {
+        throw new RuntimeException($key.' does not match its reviewed venue configuration.');
+    }
+    app(\App\Services\EventSources\AnnouncedEventNormalizer::class)->normalize($rows[0], $definition);
+}
 
 echo "PASS Silverbird cinema venue, week, poster, sold-out and Nigeria booking guards\n";
