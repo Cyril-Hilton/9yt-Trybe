@@ -67,6 +67,14 @@ Artisan::command('growth:prune-visit-markers', function () {
         ->timezone('Africa/Accra')
         ->withoutOverlapping();
 
+// Read-only Google measurements run only after a private Search Console grant is configured.
+if (config('search_console.enabled', false)) {
+    \App\Support\InProcessSchedule::command('seo:check-google')
+        ->dailyAt('04:35')
+        ->timezone('Africa/Accra')
+        ->withoutOverlapping();
+}
+
 // Submit newly published URLs without delaying event/product publishing requests.
 \App\Support\InProcessSchedule::command('seo:submit-indexnow')
         ->everyFiveMinutes()
