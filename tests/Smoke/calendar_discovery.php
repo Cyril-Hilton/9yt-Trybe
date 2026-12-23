@@ -616,8 +616,7 @@ $assert($stale->invoke($refreshCommand, new RuntimeException('Source returned HT
     'Stale detail exclusions widened into provider or timeout failures.');
 $assert(app(ConfiguredEventSources::class)->definition($nestedSource->key)['format'] === 'venue-index-jsonld',
     'The signed source loader rejected a verified venue-index adapter.');
-$laterSellerFuture = str_replace('https://tickets.example.com/official-one',
-    'https://unreviewed-seller.example.com/booking', $nestedFuture);
+$laterSellerFuture = str_replace('tickets.example.com', 'unreviewed-seller.example.com', $nestedFuture);
 Http::swap(new Factory);
 Http::preventStrayRequests();
 Http::fake(function ($request) use ($nestedHome, $nestedIndex, $nestedPast, $laterSellerFuture) {
