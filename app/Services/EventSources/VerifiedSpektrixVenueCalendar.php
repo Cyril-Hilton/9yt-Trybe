@@ -109,8 +109,19 @@ final class VerifiedSpektrixVenueCalendar
                         $held++;
                         continue;
                     }
-                    $records[] = ['event' => $event, 'instance' => $instance, 'plan' => $plan,
-                        'venue' => $venue, 'detail' => $candidate['detail']];
+                    // Project only corroborating fields. Spektrix descriptions and
+                    // seat maps can be large, and repeating them for every session
+                    // would exceed the shared 2 MB parser limit.
+                    $records[] = [
+                        'event' => ['id' => $event['id'], 'name' => $event['name'], 'imageUrl' => $event['imageUrl']],
+                        'instance' => ['id' => $instance['id'] ?? null, 'event' => ['id' => $instance['event']['id'] ?? null],
+                            'planId' => $planId, 'start' => $instance['start'] ?? null,
+                            'startUtc' => $instance['startUtc'] ?? null, 'cancelled' => $instance['cancelled'] ?? null,
+                            'isOnSale' => $instance['isOnSale'] ?? null],
+                        'plan' => ['venue' => ['id' => $plan['venue']['id']]],
+                        'venue' => ['id' => $venue['id'], 'name' => $venue['name'], 'address' => $venue['address']],
+                        'detail' => $candidate['detail'],
+                    ];
                     $selected++;
                 }
             } catch (Throwable) {

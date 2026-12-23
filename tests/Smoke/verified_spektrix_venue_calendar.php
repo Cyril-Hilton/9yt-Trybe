@@ -18,7 +18,8 @@ $detail = 'https://www.beaconartscentre.co.uk/event/sample-show-270801/';
 $index = '<html><body><spektrix-basket-summary client-name="beaconartscentre"></spektrix-basket-summary>'
     .'<div class="card"><h4 class="card-title">Sample Show</h4><a href="'.$detail.'">Book Now</a></div></body></html>';
 $event = ['id' => $eventId, 'name' => 'Sample Show', 'imageUrl' => $image,
-    'lastInstanceDateTime' => $start->format('Y-m-d\TH:i:s')];
+    'lastInstanceDateTime' => $start->format('Y-m-d\TH:i:s'),
+    'htmlDescription' => str_repeat('Publisher description that must not be repeated. ', 3000)];
 $instance = ['id' => $instanceId, 'event' => ['id' => $eventId],
     'planId' => '801ARDQDDMGGJKKRTNTJBMCCMMBCPQKCR',
     'start' => $start->format('Y-m-d\TH:i:s'),
@@ -52,6 +53,9 @@ if (($definition['enabled'] ?? true) !== false || ($definition['auto_publish'] ?
 }
 $adapter = app(VerifiedSpektrixVenueCalendar::class);
 $body = $adapter->fetch([...$definition, '_dry_run' => true], $fetcher);
+if (strlen($body) > 10_000 || str_contains($body, 'htmlDescription')) {
+    throw new RuntimeException('Spektrix response repeated unused publisher content.');
+}
 $defaults = [
     'timezone' => $definition['default_timezone'], 'country_code' => $definition['default_country_code'],
     'city' => $definition['default_city'], 'venue_name' => $definition['default_venue_name'],
