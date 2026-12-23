@@ -906,7 +906,8 @@ $config['sources']['casa-da-musica-official'] = [
 ];
 
 $config['sources']['tnp-villeurbanne-official'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-23T20:15:00Z',
     'name' => 'Théâtre National Populaire official performances',
     'url' => 'https://www.tnp-villeurbanne.com/agenda/', 'format' => 'tnp-villeurbanne-public',
     'default_timezone' => 'Europe/Paris', 'default_country_code' => 'FR',
@@ -915,7 +916,7 @@ $config['sources']['tnp-villeurbanne-official'] = [
     'ticket_hosts' => ['www.tnp-villeurbanne.com'],
     'artwork_hosts' => ['www.tnp-villeurbanne.com'],
     'artwork_host_path_prefixes' => ['www.tnp-villeurbanne.com' => '/app/uploads/'],
-    'adapter_note' => 'Disabled pending smoke and dry-run review. The official agenda gives exact date, time, hall and show links; each selected show must match its first-party detail title and artwork. The official infos-pratiques page identifies both halls and the physical entrance at 8 Place Lazare-Goujon, 69100 Villeurbanne. Only sessions explicitly naming one of those halls pass. Bounded detail fetches and a two-day cache prevent an unbounded crawl. Booking leads to the reviewed first-party show page only when an exact Themisweb action is visible.',
+    'adapter_note' => 'The official agenda gives exact date, time, hall and show links; each selected show must match its first-party detail title and artwork. The official infos-pratiques page identifies both halls and the physical entrance at 8 Place Lazare-Goujon, 69100 Villeurbanne. Only sessions explicitly naming one of those halls pass. Bounded detail fetches and a two-day cache prevent an unbounded crawl. Booking leads to the reviewed first-party show page only when an exact Themisweb action is visible. Production read-only verified-source dry run on 23 December 2026 projected 73 creates, no importer errors, and three incomplete cards held; count only after a clean full refresh.',
 ];
 
 foreach ([
