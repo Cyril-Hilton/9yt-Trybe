@@ -8,6 +8,7 @@ use App\Services\Blog\AiBlogService;
 use App\Support\MediaUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\URL;
 use Mockery;
 use Tests\TestCase;
 
@@ -42,6 +43,8 @@ class SeoAutomationTest extends TestCase
     public function test_new_events_can_create_a_factual_roundup_without_an_ai_provider(): void
     {
         config(['app.url' => 'https://9yttrybe.com']);
+        URL::forceRootUrl('https://9yttrybe.com');
+        URL::forceScheme('https');
         foreach (['Accra Design Weekend', 'Accra Jazz Night', 'Accra Dance Showcase'] as $offset => $title) {
             Event::factory()->create([
                 'title' => $title,
