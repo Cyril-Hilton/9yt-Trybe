@@ -61,6 +61,7 @@ jobs:
           php tests/Smoke/shanklin_calendar.php
           php tests/Smoke/zenith_caen_calendar.php
           php tests/Smoke/casa_da_musica_calendar.php
+          php tests/Smoke/tnp_villeurbanne_calendar.php
           php tests/Smoke/heartfelt_public_calendar.php
           php tests/Smoke/hubber_venue_calendar.php
           php tests/Smoke/sitemap_invalidation.php

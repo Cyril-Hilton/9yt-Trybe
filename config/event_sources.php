@@ -905,6 +905,19 @@ $config['sources']['casa-da-musica-official'] = [
     'adapter_note' => 'The official five-page agenda exposes exact session timestamps, named Casa da Música rooms, first-party event detail pages, specific first-party artwork, and same-host booking links. A live read-only PHP parse on 23 December 2026 validated 58 distinct upcoming rows and held two incomplete cards. Count this source as healthy only after a clean full production refresh and approved future listings.',
 ];
 
+$config['sources']['tnp-villeurbanne-official'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'name' => 'Théâtre National Populaire official performances',
+    'url' => 'https://www.tnp-villeurbanne.com/agenda/', 'format' => 'tnp-villeurbanne-public',
+    'default_timezone' => 'Europe/Paris', 'default_country_code' => 'FR',
+    'default_city' => 'Villeurbanne', 'default_venue_name' => 'Théâtre National Populaire',
+    'allowed_hosts' => ['www.tnp-villeurbanne.com'],
+    'ticket_hosts' => ['www.tnp-villeurbanne.com'],
+    'artwork_hosts' => ['www.tnp-villeurbanne.com'],
+    'artwork_host_path_prefixes' => ['www.tnp-villeurbanne.com' => '/app/uploads/'],
+    'adapter_note' => 'Disabled pending smoke and dry-run review. The official agenda gives exact date, time, hall and show links; each selected show must match its first-party detail title and artwork. The official infos-pratiques page identifies both halls and the physical entrance at 8 Place Lazare-Goujon, 69100 Villeurbanne. Only sessions explicitly naming one of those halls pass. Bounded detail fetches and a two-day cache prevent an unbounded crawl. Booking leads to the reviewed first-party show page only when an exact Themisweb action is visible.',
+];
+
 foreach ([
     'folies-bergere-hubber' => [
         'host' => 'www.foliesbergere.com', 'name' => 'Folies Bergère',

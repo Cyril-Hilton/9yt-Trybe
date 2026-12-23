@@ -103,6 +103,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'tnp-villeurbanne-public') {
+                $adapter = app(TnpVilleurbanneCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'georgia-theatre-axs') {
                 $adapter = app(GeorgiaTheatreCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

@@ -23,6 +23,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'mc93-public') {
             return app(Mc93Calendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'tnp-villeurbanne-public') {
+            return app(TnpVilleurbanneCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'georgia-theatre-axs') {
             return app(GeorgiaTheatreCalendar::class)->fetch($definition, $this);
         }
