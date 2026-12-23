@@ -59,10 +59,9 @@ class OrganizationStaff extends Authenticatable
     // Helper methods
     public function canAccessEvent($eventId)
     {
-        // Staff can access events in their event_ids array or events from their company
-        if ($this->event_ids && in_array($eventId, $this->event_ids)) {
-            return true;
-        }
+        if (!$this->isActive()) return false;
+        $assigned = array_map('intval', $this->event_ids ?? []);
+        if ($assigned && !in_array((int) $eventId, $assigned, true)) return false;
 
         return Event::where('id', $eventId)
                     ->where('company_id', $this->company_id)

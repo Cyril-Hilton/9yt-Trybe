@@ -73,6 +73,14 @@ class GenerateAiBlogPosts extends Command
 
         $topicIndex = (int) Cache::get('ai:blog:how_to_index', 0);
         $topic = $topics[$topicIndex % count($topics)];
+        // Deployments can clear cache; select an unpublished guide using durable records.
+        foreach (array_merge(array_slice($topics, $topicIndex % count($topics)), array_slice($topics, 0, $topicIndex % count($topics))) as $candidate) {
+            $guide = app(\App\Services\Blog\EditorialGuideLibrary::class)->generate($candidate);
+            if ($guide && !Article::where('type', 'blog')->where(function ($query) use ($guide, $candidate) { $query->where('title', $guide['title'])->orWhere('source_url', config('app.url').'/blog#topic-'.sha1($candidate)); })->exists()) {
+                $topic = $candidate;
+                break;
+            }
+        }
         Cache::put('ai:blog:how_to_index', $topicIndex + 1, now()->addDays(30));
 
         $context = [
@@ -85,11 +93,13 @@ class GenerateAiBlogPosts extends Command
             ],
         ];
 
-        $data = $blog->generateHowTo($topic, $context);
+        $data = $blog->generateHowTo($topic, $context)
+            ?: app(\App\Services\Blog\EditorialGuideLibrary::class)->generate($topic);
         if (!$data) {
             return null;
         }
 
+        $data['source_url'] = config('app.url').'/blog#topic-'.sha1($topic);
         return $this->storeArticle($data, $autoPublish, 'blog');
     }
 
@@ -103,17 +113,15 @@ class GenerateAiBlogPosts extends Command
         $region = $newestEvent?->region ?: $this->getWhatsOnRegion();
         $events = $this->getUpcomingEventsForRegion($region, $newestEvent);
 
-        if (empty($events)) {
-            $region = $region ?: 'Ghana';
-            $events = $this->getUpcomingEventsAnyRegion($newestEvent);
-        }
-
-        if (empty($events)) {
+        // A single event is a listing, not a useful regional guide. Never
+        // pad one region's roundup with unrelated events from another place.
+        if (count($events) < 3) {
             return null;
         }
 
-        $data = $blog->generateWhatsOn($region, $events)
-            ?: $this->buildWhatsOnFallback($region ?: 'Ghana', $events);
+        // The calendar roundup is assembled from approved records so its
+        // dates, venues and links cannot be invented by a language model.
+        $data = $this->buildWhatsOnFallback($region, $events);
         if (!$data) {
             return null;
         }
@@ -141,17 +149,19 @@ class GenerateAiBlogPosts extends Command
 
         $recentExists = Article::where('type', $type)
             ->where('title', $title)
-            ->where('created_at', '>=', now()->subDays(30))
             ->first();
 
         if ($recentExists) {
+            if ($recentExists->content === ($data['content'] ?? '') && $recentExists->description === ($data['summary'] ?? '') && $recentExists->is_published === $autoPublish) {
+                return null;
+            }
             $recentExists->update([
                 'description' => $data['summary'] ?? '',
                 'content' => $data['content'] ?? '',
                 'meta_title' => $data['meta_title'] ?? null,
                 'meta_description' => $data['meta_description'] ?? null,
                 'is_published' => $autoPublish || $recentExists->is_published,
-                'published_at' => $autoPublish ? now() : $recentExists->published_at,
+                'published_at' => $recentExists->published_at ?: ($autoPublish ? now() : null),
             ]);
 
             return $recentExists->title . ' (updated)';
@@ -166,8 +176,8 @@ class GenerateAiBlogPosts extends Command
             'content' => $data['content'] ?? '',
             'image_path' => null,
             'source_name' => '9yt !Trybe Blog',
-            'source_url' => config('app.url') . '/blog',
-            'author' => 'AI',
+            'source_url' => $data['source_url'] ?? config('app.url') . '/blog',
+            'author' => $data['author'] ?? 'AI',
             'meta_title' => $data['meta_title'] ?? null,
             'meta_description' => $data['meta_description'] ?? null,
             'is_published' => $autoPublish,
@@ -207,13 +217,15 @@ class GenerateAiBlogPosts extends Command
         }
 
         $events = Event::approved()
+            ->where('slug', 'not like', 'ui-preview-%')
             ->upcoming()
+            ->where('start_date', '>=', now())
             ->where('region', $region)
             ->orderBy('start_date')
             ->limit(6)
             ->get();
 
-        if ($featuredEvent && !$events->contains('id', $featuredEvent->id)) {
+        if ($featuredEvent && $featuredEvent->start_date?->gte(now()) && !$events->contains('id', $featuredEvent->id)) {
             $events->prepend($featuredEvent);
             $events = $events->take(6);
         }
@@ -222,33 +234,13 @@ class GenerateAiBlogPosts extends Command
             ->map(function ($event) {
                 return [
                     'title' => $event->title,
-                    'date' => $event->start_date?->format('M d, Y'),
+                    'date' => $event->start_date?->setTimezone($event->timezone ?: 'UTC')->format('M d, Y'),
+                    'time' => $event->time_to_be_confirmed ? null : $event->start_date?->setTimezone($event->timezone ?: 'UTC')->format('g:i A T'),
+                    'month' => $event->start_date?->setTimezone($event->timezone ?: 'UTC')->format('F Y'),
                     'venue' => $event->venue_name ?? ($event->location_type === 'online' ? 'Online' : ''),
-                    'url' => $event->public_url,
-                ];
-            })
-            ->toArray();
-    }
-
-    private function getUpcomingEventsAnyRegion(?Event $featuredEvent = null): array
-    {
-        $events = Event::approved()
-            ->upcoming()
-            ->orderBy('start_date')
-            ->limit(6)
-            ->get();
-
-        if ($featuredEvent && !$events->contains('id', $featuredEvent->id)) {
-            $events->prepend($featuredEvent);
-            $events = $events->take(6);
-        }
-
-        return $events
-            ->map(function ($event) {
-                return [
-                    'title' => $event->title,
-                    'date' => $event->start_date?->format('M d, Y'),
-                    'venue' => $event->venue_name ?? ($event->location_type === 'online' ? 'Online' : ''),
+                    'address' => $event->venue_address,
+                    'city' => $event->city,
+                    'summary' => Str::limit(trim(strip_tags($event->summary ?: $event->overview ?: '')), 180, ''),
                     'url' => $event->public_url,
                 ];
             })
@@ -264,7 +256,9 @@ class GenerateAiBlogPosts extends Command
             ->first();
 
         $query = Event::approved()
+            ->where('slug', 'not like', 'ui-preview-%')
             ->upcoming()
+            ->where('start_date', '>=', now())
             ->orderByDesc('approved_at')
             ->orderByDesc('updated_at');
 
@@ -276,30 +270,65 @@ class GenerateAiBlogPosts extends Command
             });
         }
 
-        return $query->first();
+        // One newly approved event in a sparse region must not block a useful
+        // roundup in another region. Bound both the candidate scan and the
+        // number of distinct region checks for the hourly job.
+        $regions = [];
+        foreach ($query->limit(60)->get() as $event) {
+            $region = trim((string) $event->region);
+            if ($region === '' || isset($regions[$region])) {
+                continue;
+            }
+            $regions[$region] = true;
+            if (Event::approved()->where('slug', 'not like', 'ui-preview-%')
+                ->upcoming()->where('start_date', '>=', now())
+                ->where('region', $region)->limit(3)->count() >= 3) {
+                return $event;
+            }
+            if (count($regions) >= 20) {
+                break;
+            }
+        }
+
+        return null;
     }
 
     private function buildWhatsOnFallback(string $region, array $events): array
     {
-        $title = "Upcoming Events in {$region}: " . now()->format('F Y');
+        $months = collect($events)->pluck('month')->filter()->unique()->values();
+        $timeframe = $months->count() === 1 ? $months->first() : 'Upcoming Dates';
+        $title = "Upcoming Events in {$region}: {$timeframe}";
 
-        $lines = collect($events)->map(function ($event) {
-            $details = array_filter([
-                $event['date'] ?? null,
-                $event['venue'] ?? null,
-            ]);
-
-            return ($event['title'] ?? 'Upcoming event')
-                . ($details ? ' — ' . implode(', ', $details) : '')
-                . (!empty($event['url']) ? "\n" . $event['url'] : '');
+        $items = collect($events);
+        $dates = $items->pluck('date')->filter()->unique()->values();
+        $cities = $items->pluck('city')->filter()->unique()->values();
+        $venues = $items->pluck('venue')->filter()->unique()->values();
+        $dateRange = $dates->count() > 1 ? $dates->first().' to '.$dates->last() : ($dates->first() ?: 'the announced dates');
+        $where = $cities->count() === 1 ? ' in '.$cities->first()
+            : ($cities->isNotEmpty() ? ' across '.implode(', ', $cities->take(3)->all()) : ' in '.$region);
+        $venueLine = $venues->isNotEmpty() ? ' Announced venues include '.implode(', ', $venues->take(3)->all()).'.' : '';
+        $lines = $items->values()->map(function ($event, $index) {
+            $place = array_filter([$event['venue'] ?? null, $event['address'] ?? null, $event['city'] ?? null]);
+            return ($index + 1).'. '.($event['title'] ?? 'Upcoming event').' — '.($event['date'] ?? 'date to be confirmed')
+                . (!empty($event['time']) ? ' at '.$event['time'] : '; start time to be confirmed')
+                . ($place ? "\nWhere: ".implode(', ', $place) : '')
+                . (!empty($event['summary']) ? "\nWhat is announced: ".$event['summary'] : '')
+                . (!empty($event['url']) ? "\nEvent details and booking: ".$event['url'] : '');
         })->implode("\n\n");
 
-        $summary = "Discover upcoming events in {$region}, including dates, venues and direct booking links on 9yt !Trybe.";
+        $placeSlugs = ['accra'=>'accra', 'north legon'=>'north-legon', 'haatso'=>'haatso',
+            'kumasi'=>'kumasi', 'takoradi'=>'takoradi', 'cape coast'=>'cape-coast'];
+        $placeLinks = $cities->map(fn ($city) => $placeSlugs[mb_strtolower(trim($city))] ?? null)
+            ->filter()->unique()->take(2)->map(fn ($slug) => config('app.url').'/places/'.$slug)->values();
+        $placeLine = $placeLinks->isNotEmpty()
+            ? "\n\nExplore nearby restaurants, nightlife and stays in the places directory: ".$placeLinks->implode(' ') : '';
+
+        $summary = 'Explore '.count($events)." announced events in {$region} from {$dateRange}, with venue details and links to each event.";
 
         return [
             'title' => $title,
             'summary' => $summary,
-            'content' => "What’s happening in {$region}\n\n{$lines}\n\nExplore current event details and ticket availability on 9yt !Trybe.",
+            'content' => count($events)." announced events{$where} run from {$dateRange}.{$venueLine} The entries below use each event’s published date, location and description; open its detail page before travelling because announcements can change.\n\nDates and venues\n\n{$lines}{$placeLine}\n\nFor newer announcements, browse the live events calendar: ".config('app.url').'/events',
             'meta_title' => Str::limit("Upcoming Events in {$region} | 9yt !Trybe", 60, ''),
             'meta_description' => Str::limit($summary, 155, ''),
             'category' => 'whats-on',

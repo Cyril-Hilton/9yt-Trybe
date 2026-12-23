@@ -3,6 +3,7 @@
 @section('title', 'Platform Settings')
 
 @section('content')
+@if(auth('admin')->user()?->isSuperAdmin())<div class="p-5"><a class="glass-btn-primary" href="{{ route('admin.spotlight.index') }}">Manage Trybe Spotlight</a></div>@endif
 <div class="p-8" x-data="{
     useLegacy: {{ $settings['use_legacy_fee_model'] ? 'true' : 'false' }},
     platformCommission: {{ $settings['platform_commission_rate'] ?? 4.0 }},
@@ -51,7 +52,7 @@
     }
 }">
     <div class="mb-6">
-        <h1 class="text-3xl font-bold text-white mb-2">Platform Settings</h1>
+        <x-lunar-detail-heading>Platform Settings</x-lunar-detail-heading>
         <p class="text-gray-400">Configure platform-wide fee structures and pricing model</p>
     </div>
 
@@ -74,8 +75,8 @@
     <!-- Pricing Model Badge -->
     <div class="mb-6">
         <div class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-900 to-purple-900 border border-indigo-700 px-4 py-2 rounded-lg">
-            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            <svg stroke-width="1.5" class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
             <span class="text-white font-semibold">Active Model:</span>
             <span class="text-indigo-300" x-text="useLegacy ? 'Legacy Fee Model' : 'Competitive 4% Model (Lowest in Ghana!)'"></span>
@@ -115,8 +116,8 @@
                     <div x-show="!useLegacy" x-transition>
                         <div class="mb-6 bg-gradient-to-r from-indigo-900/30 to-purple-900/30 border border-indigo-700/50 rounded-lg p-4">
                             <div class="flex items-start gap-3">
-                                <svg class="w-6 h-6 text-indigo-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                <svg stroke-width="1.5" class="w-6 h-6 text-indigo-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                                 </svg>
                                 <div>
                                     <h3 class="text-lg font-bold text-white mb-1">Competitive 4% Model</h3>
@@ -226,8 +227,8 @@
                     <div x-show="useLegacy" x-transition>
                         <div class="mb-6 bg-yellow-900/30 border border-yellow-700/50 rounded-lg p-4">
                             <div class="flex items-start gap-3">
-                                <svg class="w-6 h-6 text-yellow-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                <svg stroke-width="1.5" class="w-6 h-6 text-yellow-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                                 </svg>
                                 <div>
                                     <h3 class="text-lg font-bold text-white mb-1">Legacy Fee Model</h3>
@@ -407,8 +408,8 @@
 
                     <div class="bg-green-900 bg-opacity-30 border border-green-700 rounded-lg p-4">
                         <div class="flex items-start gap-2">
-                            <svg class="w-5 h-5 text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                            <svg stroke-width="1.5" class="w-5 h-5 text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
                             </svg>
                             <div class="text-xs text-green-200">
                                 <p class="font-semibold mb-1">Competitive Advantage</p>
@@ -455,8 +456,8 @@
 
                     <div class="bg-yellow-900 bg-opacity-30 border border-yellow-700 rounded-lg p-4">
                         <div class="flex items-start gap-2">
-                            <svg class="w-5 h-5 text-yellow-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            <svg stroke-width="1.5" class="w-5 h-5 text-yellow-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                             <div class="text-xs text-yellow-200">
                                 <p class="font-semibold mb-1">Legacy Model</p>
@@ -490,7 +491,7 @@
                     </div>
                     <div class="flex justify-between items-center pt-3 border-t border-gray-700">
                         <span class="text-gray-400 text-sm">Platform Revenue</span>
-                        <span class="text-indigo-400 font-bold">GH₵{{ number_format($platformStats['platform_revenue'] ?? 0, 2) }}</span>
+                        <span class="text-indigo-400 font-bold">{{ formatPrice($platformStats['platform_revenue'] ?? 0) }}</span>
                     </div>
                 </div>
             </div>

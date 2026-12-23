@@ -1,0 +1,52 @@
+name: 9YT source checks
+
+on:
+  push:
+    branches: [cyril]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3, gd, zip, intl, bcmath
+          coverage: none
+          tools: composer:v2
+      - name: Install application dependencies without deployment access
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress --no-scripts
+          cp .env.example .env
+          mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
+          php artisan key:generate --force --no-interaction
+          php artisan package:discover --no-interaction
+      - name: Check PHP syntax
+        run: |
+          find app bootstrap config database routes tests -type f -name '*.php' -print0 |
+            xargs -0 -n1 php -l >/dev/null
+      - name: Verify source discovery and publication rules with fake HTTP and memory database
+        run: |
+          php tests/Smoke/calendar_discovery.php
+          php tests/Smoke/event_sources.php
+          php tests/Smoke/source_import_retry.php
+          php tests/Smoke/source_refresh_budget.php
+          php tests/Smoke/pumpwerk_calendar.php
+          php tests/Smoke/anklam_calendar.php

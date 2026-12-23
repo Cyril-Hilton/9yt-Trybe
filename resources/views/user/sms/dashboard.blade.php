@@ -3,16 +3,16 @@
 @section('title', 'Bulk SMS')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-8">
+<div class="page-collection min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-8">
-            <h1 class="text-4xl font-bold gradient-text mb-2">📱 Bulk SMS</h1>
+            <x-lunar-detail-heading> Bulk SMS</x-lunar-detail-heading>
             <p class="text-gray-600 dark:text-gray-400">Send SMS to your contacts using Excel or Instant messaging</p>
         </div>
 
         <!-- SMS Credit Balance Card -->
-        <div class="bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl shadow-xl p-8 mb-8 text-white">
+        <div class="workspace-stat rounded-2xl shadow-xl p-8 mb-8">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-green-100 text-sm mb-2">SMS Credit Balance</p>
@@ -27,7 +27,7 @@
             </div>
             <div class="mt-6 flex flex-wrap gap-4">
                 <a href="{{ route('user.sms.wallet.index') }}" class="px-6 py-3 bg-white text-green-600 font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition">
-                    💳 Buy Credits
+                     Buy Credits
                 </a>
             </div>
         </div>
@@ -38,8 +38,8 @@
             <a href="{{ route('user.sms.campaigns.create') }}?type=excel" class="block bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all p-8 border-2 border-transparent hover:border-blue-500">
                 <div class="flex items-center mb-4">
                     <div class="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg mr-4">
-                        <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
                     </div>
                     <div>
@@ -54,8 +54,8 @@
             <a href="{{ route('user.sms.campaigns.create') }}?type=instant" class="block bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all p-8 border-2 border-transparent hover:border-purple-500">
                 <div class="flex items-center mb-4">
                     <div class="p-3 bg-purple-100 dark:bg-purple-900 rounded-lg mr-4">
-                        <svg class="w-8 h-8 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
                         </svg>
                     </div>
                     <div>
@@ -70,8 +70,8 @@
         <!-- Charts Section -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <!-- Pie Chart: Message Status -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">📊 Message Status Distribution</h3>
+            <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4"> Message Status Distribution</h3>
                 <div class="flex items-center justify-center" style="height: 300px;">
                     <canvas id="statusPieChart"></canvas>
                 </div>
@@ -95,8 +95,8 @@
             </div>
 
             <!-- Line Graph: Performance Over Time -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">📈 Performance Over Time</h3>
+            <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4"> Performance Over Time</h3>
                 <div style="height: 300px;">
                     <canvas id="performanceChart"></canvas>
                 </div>
@@ -105,57 +105,57 @@
 
         <!-- Statistics Grid -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+            <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-gray-600 dark:text-gray-400 text-sm">Total Campaigns</p>
                         <h3 class="text-3xl font-bold text-gray-900 dark:text-white mt-2">{{ $totalCampaigns }}</h3>
                     </div>
                     <div class="p-3 bg-indigo-100 dark:bg-indigo-900 rounded-lg">
-                        <svg class="w-8 h-8 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
                         </svg>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+            <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-gray-600 dark:text-gray-400 text-sm">Messages Sent</p>
                         <h3 class="text-3xl font-bold text-gray-900 dark:text-white mt-2">{{ $totalMessagesSent }}</h3>
                     </div>
                     <div class="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                        <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
                         </svg>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+            <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-gray-600 dark:text-gray-400 text-sm">Delivered</p>
                         <h3 class="text-3xl font-bold text-green-600 dark:text-green-400 mt-2">{{ $deliveredMessages }}</h3>
                     </div>
                     <div class="p-3 bg-green-100 dark:bg-green-900 rounded-lg">
-                        <svg class="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                         </svg>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+            <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-gray-600 dark:text-gray-400 text-sm">Failed</p>
                         <h3 class="text-3xl font-bold text-red-600 dark:text-red-400 mt-2">{{ $failedMessages }}</h3>
                     </div>
                     <div class="p-3 bg-red-100 dark:bg-red-900 rounded-lg">
-                        <svg class="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </div>
                 </div>
@@ -164,7 +164,7 @@
 
         <!-- Recent Campaigns -->
         @if($recentCampaigns->count() > 0)
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+        <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
             <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xl font-bold text-gray-900 dark:text-white">Recent Campaigns</h2>
@@ -211,9 +211,9 @@
             </div>
         </div>
         @else
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-12 text-center">
-            <svg class="w-20 h-20 mx-auto text-gray-400 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+        <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg p-12 text-center">
+            <svg stroke-width="1.5" class="w-20 h-20 mx-auto text-gray-400 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
             </svg>
             <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">No Campaigns Yet</h3>
             <p class="text-gray-600 dark:text-gray-400 mb-6">Get started by creating your first SMS campaign</p>
@@ -226,8 +226,8 @@
         <!-- Sender ID Notice -->
         <div class="mt-8 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-6 rounded-lg">
             <div class="flex items-center">
-                <svg class="w-6 h-6 text-yellow-600 dark:text-yellow-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <svg stroke-width="1.5" class="w-6 h-6 text-yellow-600 dark:text-yellow-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <div class="flex-1">
                     <h4 class="text-sm font-bold text-yellow-800 dark:text-yellow-300">Sender ID Required</h4>

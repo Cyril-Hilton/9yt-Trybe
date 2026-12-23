@@ -47,18 +47,23 @@ class SocialAuthController extends Controller
             switch ($guard) {
                 case 'company':
                     $user = $this->findOrCreateCompany($socialUser, $provider);
+                    if ($user->is_suspended) return redirect()->route('organization.login')->withErrors(['email' => 'This account is unavailable.']);
+                    request()->session()->regenerate();
                     Auth::guard('company')->login($user);
                     return redirect()->route('organization.dashboard');
 
                 case 'admin':
                     $user = $this->findOrCreateAdmin($socialUser, $provider);
+                    if (!$user->is_active) return redirect()->route('admin.login')->withErrors(['email' => 'This account is unavailable.']);
+                    request()->session()->regenerate();
                     Auth::guard('admin')->login($user);
                     return redirect()->route('admin.dashboard');
 
                 default: // web guard (attendees)
                     $user = $this->findOrCreateUser($socialUser, $provider);
+                    request()->session()->regenerate();
                     Auth::guard('web')->login($user);
-                    return redirect()->route('home');
+                    return redirect()->intended(route('home'));
             }
         } catch (\Exception $e) {
             \Log::error("OAuth {$provider} callback error: " . $e->getMessage());

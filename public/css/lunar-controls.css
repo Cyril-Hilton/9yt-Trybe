@@ -1,0 +1,33 @@
+
+html body .lunar-theme-toggle { display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;padding:10px;border:1px solid #8886;border-radius:2px;background:#ffffff08;color:inherit;cursor:pointer;backdrop-filter:blur(14px); }
+.lunar-theme-toggle svg { width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round; }
+html.dark .lunar-theme-toggle .theme-moon,html:not(.dark) .lunar-theme-toggle .theme-sun { display:none; }
+.lunar-theme-toggle:hover { border-color:currentColor; }.lunar-theme-toggle:focus-visible { outline:2px solid currentColor;outline-offset:4px; }.theme-floating { position:fixed;top:16px;right:16px;z-index:100; }
+.trybe-night nav svg,.trybe-night aside svg { stroke-width:1.25; }
+.trybe-night nav :is(.glass-btn,button[aria-label],a[aria-label="Shopping cart"]) { border-radius:2px!important;box-shadow:none!important; }
+.lunar-shell-band .lunar-theme-toggle { margin-left:12px; }
+html:not(.dark) .night-sky-landing { --ink:#19191d;--muted:#62626b;--line:#19191d30;color:#19191d;background:#eeede8; }
+html:not(.dark) .night-sky-landing .night-sky { opacity:.12; }
+html:not(.dark) .night-sky-landing :is(.header,.ticker,.footer,.join) { background:#eeede8dd;color:#19191d; }
+html:not(.dark) .night-sky-landing .glass { background:#ffffffb8;color:#19191d; }
+html:not(.dark) .night-sky-landing :is(.hero,.editorial-break) { color:#f0f0ec; }
+html:not(.dark) .night-sky-landing .hero .glass { background:#15151bb8;color:#f0f0ec; }
+html:not(.dark) .night-sky-landing .footer-word { color:#19191d; }
+html:not(.dark) .trybe-night.lunar-login { background:#eeede8!important;color:#19191d; }
+html:not(.dark) .lunar-login :is(.login-panel,.login-story) { color:#19191d; }
+html:not(.dark) .lunar-login .login-panel { background:#ffffffb8!important; }
+@media(max-width:760px) { .night-sky-landing .header { gap:8px;height:auto;min-height:72px;padding-block:10px; }.night-sky-landing .header .lunar-theme-toggle { width:38px;height:38px; }.lunar-shell-index { display:none; } }
+/* Shared thin-line icon treatment throughout forms, cards and workspaces. */
+.trybe-night :is(main,nav,aside,footer) svg[stroke="currentColor"] { stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round; }
+html:not(.dark) body.trybe-night.lunar-login { background:#eeede8!important;--lunar-paper:#eeede8;--lunar-ink:#19191d;--lunar-panel:#ffffffb8;--lunar-border:#19191d30; }
+html:not(.dark) .lunar-login .night-sky { opacity:.12; }
+html:not(.dark) .lunar-login > nav { background:#eeede8dd!important;color:#19191d!important; }
+html:not(.dark) .lunar-login > nav a { color:#19191d!important; }
+html:not(.dark) .lunar-login .lunar-theme-toggle { color:#19191d!important; }
+html:not(.dark) .lunar-login .login-story :is(h1,h2,p) { color:#19191d!important; }
+html:not(.dark) .lunar-login .login-story .outline { color:transparent!important;-webkit-text-stroke-color:#19191d!important; }
+html:not(.dark) .lunar-login .login-panel :is(p,label,.text-gray-400,.text-gray-500,.text-gray-600) { color:#62626b!important; }
+html:not(.dark) .lunar-login .login-panel :is(input,select) { background:#f5f4ef!important;color:#19191d!important;border-color:#19191d30!important; }
+html:not(.dark) .lunar-login .login-panel input::placeholder { color:#62626b!important; }
+html:not(.dark) .lunar-login .login-story :is(h1,h2) span { -webkit-text-stroke-color:#19191d!important; }
+html:not(.dark) .lunar-login .login-panel a { color:#343439!important; }

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" x-data="initApp()" :class="darkMode ? 'dark' : ''">
+<html @trybe-theme.window="darkMode = $event.detail.dark" lang="{{ app()->getLocale() }}" dir="{{ config('localization.languages.'.app()->getLocale().'.direction', 'ltr') }}" x-data="initApp()" :class="darkMode ? 'dark' : ''">
 <head>
+<script defer src="{{ asset('js/ui-localization.js') }}?v={{ filemtime(public_path('js/ui-localization.js')) }}"></script>
+<script src="{{ asset('js/lunar-theme.js') }}?v={{ filemtime(public_path('js/lunar-theme.js')) }}"></script>
+<script src="{{ asset('js/growth-interest.js') }}?v={{ filemtime(public_path('js/growth-interest.js')) }}" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -12,7 +15,11 @@
     <meta name="keywords" content="@yield('meta_keywords', 'events, concerts, tickets, entertainment, book tickets, event discovery, !Trybe, 9yt, conferences, festivals, shows')">
     <meta name="author" content="9yt !Trybe">
     <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large')">
-    <link rel="canonical" href="{{ url()->current() }}">
+    @php
+        $defaultCanonical = url()->current();
+        if (ctype_digit((string) request('page','')) && (int) request('page') > 1) $defaultCanonical .= '?page='.(int)request('page');
+    @endphp
+    <link rel="canonical" href="@yield('canonical', $defaultCanonical)">
     @include('components.seo-hreflang')
     @php
         $websiteSchema = [
@@ -32,40 +39,40 @@
             '@type' => 'Organization',
             'name' => '9yt !Trybe',
             'url' => url('/'),
-            'logo' => asset('ui/logo/9yt-trybe-logo-light.png'),
+            'logo' => asset('ui/logo/wordmark-512.png'),
         ];
     @endphp
     <script type="application/ld+json">
-    {!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) !!}
+    {!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}
     </script>
     <script type="application/ld+json">
-    {!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) !!}
+    {!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}
     </script>
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="@yield('og_title', '9yt !Trybe - Discover Amazing Events')">
-    <meta property="og:description" content="@yield('og_description', 'Discover and book tickets for the best events, conferences, and entertainment experiences.')">
-    <meta property="og:image" content="@yield('og_image', asset('ui/logo/9yt-trybe-logo-light.png'))">
+    <meta property="og:title" content="@yield('og_title', trim($__env->yieldContent('title', '9yt !Trybe - Discover Amazing Events')))">
+    <meta property="og:description" content="@yield('og_description', trim($__env->yieldContent('meta_description', 'Discover events, entertainment news and places with 9yt !Trybe.')))">
+    <meta property="og:image" content="@yield('og_image', asset('ui/logo/wordmark-512.png'))">
     <meta property="og:site_name" content="9yt !Trybe">
     <meta property="og:locale" content="en_GH">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="{{ url()->current() }}">
-    <meta name="twitter:title" content="@yield('twitter_title', '9yt !Trybe - Discover Amazing Events')">
-    <meta name="twitter:description" content="@yield('twitter_description', 'Discover and book tickets for the best events, conferences, and entertainment experiences.')">
-    <meta name="twitter:image" content="@yield('twitter_image', asset('ui/logo/9yt-trybe-logo-light.png'))">
+    <meta name="twitter:title" content="@yield('twitter_title', trim($__env->yieldContent('title', '9yt !Trybe - Discover Amazing Events')))">
+    <meta name="twitter:description" content="@yield('twitter_description', trim($__env->yieldContent('meta_description', 'Discover events, entertainment news and places with 9yt !Trybe.')))">
+    <meta name="twitter:image" content="@yield('twitter_image', asset('ui/logo/wordmark-512.png'))">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{{ asset('ui/logo/9yt-trybe-logo-light.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('ui/logo/9yt-trybe-logo-light.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('ui/logo/favicon-192.png') }}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('ui/logo/favicon-192.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="alternate" type="application/rss+xml" title="9yt !Trybe Blog" href="{{ route('rss') }}">
 
     <!-- Additional SEO Meta Tags -->
-    <meta name="theme-color" content="#0891b2">
+    <meta name="theme-color" content="#101016">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="format-detection" content="telephone=no">
@@ -540,8 +547,18 @@
     </style>
     @yield('styles')
     @stack('head')
+<link rel="stylesheet" href="{{ asset('css/app-night.css') }}?v={{ filemtime(public_path('css/app-night.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-system.css') }}?v={{ filemtime(public_path('css/lunar-system.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-chrome.css') }}?v={{ filemtime(public_path('css/lunar-chrome.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-pages.css') }}?v={{ filemtime(public_path('css/lunar-pages.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/landing-sky.css') }}?v={{ filemtime(public_path('css/landing-sky.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/app-sky.css') }}?v={{ filemtime(public_path('css/app-sky.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-controls.css') }}?v={{ filemtime(public_path('css/lunar-controls.css')) }}">
+
+<link rel="stylesheet" href="{{ asset('css/lunar-theme.css') }}?v={{ filemtime(public_path('css/lunar-theme.css')) }}">
 </head>
-<body class="bg-white dark:bg-black transition-colors duration-300">
+<body class="trybe-night bg-white dark:bg-black transition-colors duration-300">
+@include('components.night-sky')
     <!-- Skip to Content Link for Accessibility -->
     <a href="#main-content" class="skip-to-content">Skip to main content</a>
 
@@ -555,15 +572,14 @@
                 <!-- Logo -->
                 <div class="flex-shrink-0">
                     <a href="/" class="flex items-center logo-hover">
-                        <img x-show="!darkMode" src="{{ asset('ui/logo/9yt-trybe-logo-light.png') }}" alt="9yt !Trybe" class="h-14 w-auto">
-                        <img x-show="darkMode" x-cloak src="{{ asset('ui/logo/9yt-trybe-logo-dark.png') }}" alt="9yt !Trybe" class="h-14 w-auto">
+                        <x-brand-wordmark />
                     </a>
                 </div>
 
                 <!-- Desktop Navigation - Better Spacing -->
                 <div class="hidden lg:flex items-center space-x-3 xl:space-x-4 flex-1 justify-center ml-4 xl:ml-6">
                     <a href="{{ route('events.index') }}" class="relative px-3 py-2 text-sm xl:text-base text-white font-semibold transition-all duration-300 rounded-lg hover:bg-white/20 hover:backdrop-blur-lg whitespace-nowrap">
-                        Events
+                        {{ __('Events') }}
                     </a>
                     <a href="{{ route('shop.index') }}" class="relative px-3 py-2 text-sm xl:text-base text-white font-semibold transition-all duration-300 rounded-lg hover:bg-white/20 hover:backdrop-blur-lg whitespace-nowrap">
                         Shop
@@ -597,8 +613,8 @@
 
                         <!-- Cart Icon for Company Users -->
                         <a href="{{ route('shop.cart') }}" class="relative text-gray-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 transition" aria-label="Shopping cart">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            <svg stroke-width="1.5" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                             </svg>
                             @php
                                 $cartCount = \App\Models\CartItem::where('company_id', auth('company')->id())->sum('quantity');
@@ -611,12 +627,12 @@
                         <!-- Organization Dropdown -->
                         <div x-data="{ open: false }" class="relative">
                             <button @click="open = !open" class="flex items-center space-x-2 text-gray-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 font-medium transition max-w-xs" aria-label="Organization menu" :aria-expanded="open">
-                                <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                <svg stroke-width="1.5" class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                                 </svg>
                                 <span class="truncate max-w-[120px]">{{ auth('company')->user()->name }}</span>
-                                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                <svg stroke-width="1.5" class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                                 </svg>
                             </button>
                             <div x-show="open" @click.away="open = false" x-cloak
@@ -626,43 +642,43 @@
                                     <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">{{ auth('company')->user()->email }}</p>
                                 </div>
                                 <a href="{{ route('organization.dashboard') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                    <svg stroke-width="1.5" class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                                     </svg>
-                                    Dashboard
+                                    {{ __('Dashboard') }}
                                 </a>
                                 <a href="{{ route('organization.events.index') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    <svg stroke-width="1.5" class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                     </svg>
                                     My Events
                                 </a>
                                 <a href="{{ route('organization.events.create') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                    <svg stroke-width="1.5" class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                                     </svg>
                                     Create Event
                                 </a>
                                 <a href="{{ route('organization.polls.index') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                                    <svg stroke-width="1.5" class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
                                     </svg>
-                                    Polls & Voting
+                                    {{ __('Polls & Voting') }}
                                 </a>
                                 <a href="{{ route('organization.profile.edit') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <svg stroke-width="1.5" class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                     </svg>
-                                    Settings
+                                    {{ __('Settings') }}
                                 </a>
                                 <hr class="my-2 border-white/20 dark:border-gray-700/50">
                                 <div class="px-4 py-2 text-xs text-gray-500 dark:text-gray-400">
                                     Want to buy tickets?
                                 </div>
                                 <a href="{{ route('switch.to.user') }}" class="block px-4 py-2 text-sm text-indigo-600 dark:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                    <svg stroke-width="1.5" class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                                     </svg>
                                     Switch to User
                                 </a>
@@ -670,8 +686,8 @@
                                 <form method="POST" action="{{ route('organization.logout') }}">
                                     @csrf
                                     <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                        <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                        <svg stroke-width="1.5" class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                                         </svg>
                                         Logout
                                     </button>
@@ -688,8 +704,8 @@
 
                         <!-- Cart Icon for Authenticated Users -->
                         <a href="{{ route('shop.cart') }}" class="relative text-gray-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 transition">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            <svg stroke-width="1.5" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                             </svg>
                             @php
                                 $cartCount = \App\Models\CartItem::where('user_id', auth()->id())->sum('quantity');
@@ -702,12 +718,12 @@
                         <!-- User Dropdown -->
                         <div x-data="{ open: false }" class="relative">
                             <button @click="open = !open" class="flex items-center space-x-2 text-gray-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 font-medium transition max-w-xs">
-                                <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                <svg stroke-width="1.5" class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                                 </svg>
                                 <span class="truncate max-w-[120px]">{{ auth()->user()->name }}</span>
-                                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                <svg stroke-width="1.5" class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                                 </svg>
                             </button>
                             <div x-show="open" @click.away="open = false" x-cloak
@@ -717,14 +733,14 @@
                                     <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">{{ auth()->user()->email }}</p>
                                 </div>
                                 <a href="{{ route('user.dashboard') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                    <svg stroke-width="1.5" class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                                     </svg>
-                                    Dashboard
+                                    {{ __('Dashboard') }}
                                 </a>
                                 <a href="{{ route('user.tickets') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
+                                    <svg stroke-width="1.5" class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
                                     </svg>
                                     My Tickets
                                 </a>
@@ -733,8 +749,8 @@
                                     Are you an organizer?
                                 </div>
                                 <a href="{{ route('switch.to.organizer') }}" class="block px-4 py-2 text-sm text-indigo-600 dark:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    <svg stroke-width="1.5" class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                     </svg>
                                     Switch to Organizer
                                 </a>
@@ -742,8 +758,8 @@
                                 <form method="POST" action="{{ route('user.logout') }}">
                                     @csrf
                                     <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                        <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                        <svg stroke-width="1.5" class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                                         </svg>
                                         Logout
                                     </button>
@@ -758,8 +774,8 @@
 
                         <!-- Cart Icon for Guests -->
                         <a href="{{ route('shop.cart') }}" class="relative text-gray-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 transition">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            <svg stroke-width="1.5" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                             </svg>
                             @php
                                 $cartCount = \App\Models\CartItem::where('session_id', session()->getId())->whereNull('user_id')->whereNull('company_id')->sum('quantity');
@@ -776,22 +792,15 @@
                     @endauth
 
                     <!-- Dark Mode Toggle -->
-                    <button @click="toggleDarkMode()" class="glass-btn ml-4 p-2 rounded-lg transition-all" :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'">
-                        <svg x-show="!darkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-                        </svg>
-                        <svg x-show="darkMode" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-                        </svg>
-                    </button>
+                    @include('components.theme-switch')
 
                     <!-- Mobile Menu Button -->
                     <button @click="mobileMenuOpen = !mobileMenuOpen" class="lg:hidden ml-2 sm:ml-4 p-2 text-white hover:bg-white/20 rounded-lg transition" aria-label="Toggle mobile menu" :aria-expanded="mobileMenuOpen">
-                        <svg x-show="!mobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        <svg stroke-width="1.5" x-show="!mobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
-                        <svg x-show="mobileMenuOpen" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        <svg stroke-width="1.5" x-show="mobileMenuOpen" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
@@ -834,13 +843,13 @@
                                     class="w-full px-4 py-3 pl-10 pr-10 rounded-xl bg-white/50 dark:bg-gray-800/50 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all border border-white/30 dark:border-gray-700/40"
                                     autocomplete="off"
                                 >
-                                <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
+                                <svg stroke-width="1.5" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
                                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                                 </svg>
-                                <svg x-show="mobileLoading" class="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-cyan-500 animate-spin"
+                                <svg stroke-width="1.5" x-show="mobileLoading" class="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-cyan-500 animate-spin"
                                      fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             </div>
@@ -855,8 +864,8 @@
                                             </template>
                                             <template x-if="!item.image">
                                                 <div class="w-10 h-10 rounded-lg flex-shrink-0 flex items-center justify-center bg-cyan-100 dark:bg-cyan-900/30">
-                                                    <svg class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                                    <svg stroke-width="1.5" class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                                                     </svg>
                                                 </div>
                                             </template>
@@ -871,7 +880,7 @@
                         </form>
                     </div>
 
-                    <a href="{{ route('events.index') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">Events</a>
+                    <a href="{{ route('events.index') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">{{ __('Events') }}</a>
                     <a href="{{ route('shop.index') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">Shop</a>
                     <a href="{{ route('gallery.index') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">Gallery</a>
                     <a href="{{ route('user.sms.dashboard') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">Bulk SMS</a>
@@ -883,9 +892,9 @@
                     @auth('company')
                     <div class="border-t border-white/30 dark:border-gray-700/50 pt-3 mt-3">
                         <div class="px-4 py-2 text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Organization</div>
-                        <a href="{{ route('organization.dashboard') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">Dashboard</a>
+                        <a href="{{ route('organization.dashboard') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">{{ __('Dashboard') }}</a>
                         <a href="{{ route('organization.events.index') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">My Events</a>
-                        <a href="{{ route('organization.polls.index') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">Polls & Voting</a>
+                        <a href="{{ route('organization.polls.index') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">{{ __('Polls & Voting') }}</a>
                         <form method="POST" action="{{ route('organization.logout') }}">
                             @csrf
                             <button type="submit" class="block w-full text-left px-4 py-3 text-red-600 dark:text-red-400 font-medium bg-red-50/30 dark:bg-red-900/20 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-xl transition-all border border-red-200/30 dark:border-red-800/30">Logout</button>
@@ -894,7 +903,7 @@
                     @elseauth
                     <div class="border-t border-white/30 dark:border-gray-700/50 pt-3 mt-3 space-y-2">
                         <div class="px-4 py-2 text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Account</div>
-                        <a href="{{ route('user.dashboard') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">Dashboard</a>
+                        <a href="{{ route('user.dashboard') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">{{ __('Dashboard') }}</a>
                         <a href="{{ route('user.tickets') }}" class="block px-4 py-3 text-gray-900 dark:text-white font-medium bg-white/30 dark:bg-gray-800/40 hover:bg-white/50 dark:hover:bg-gray-800/70 rounded-xl transition-all border border-white/30 dark:border-gray-700/40 shadow-lg">My Tickets</a>
                         <form method="POST" action="{{ route('user.logout') }}">
                             @csrf
@@ -915,85 +924,14 @@
 
     <!-- Main Content -->
     <main id="main-content" tabindex="-1">
-        @yield('content')
+        @unless(request()->routeIs('user.tickets.show', 'blog.index', 'blog.show'))
+            @include('components.lunar-shell')
+        @endunless
+<div class="lunar-page"><div class="lunar-atmosphere" aria-hidden="true"><span class="lunar-float"><svg stroke-width="1.5" class="lunar-sparkle" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 1C22 16 24 18 39 20C24 22 22 24 20 39C18 24 16 22 1 20C16 18 18 16 20 1Z" fill="currentColor"/><path d="M6 6L34 34M34 6L6 34" stroke="currentColor" opacity=".5"/></svg></span><span class="lunar-float lunar-half-moon"></span><span class="lunar-float"><svg stroke-width="1.5" class="lunar-sparkle" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 1C22 16 24 18 39 20C24 22 22 24 20 39C18 24 16 22 1 20C16 18 18 16 20 1Z" fill="currentColor"/><path d="M6 6L34 34M34 6L6 34" stroke="currentColor" opacity=".5"/></svg></span><span class="lunar-satellite"></span></div>@yield('content')</div>
     </main>
 
     <!-- Footer -->
-    <footer class="bg-gray-900 dark:bg-gray-950 text-white mt-16 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-                <!-- About -->
-                <div>
-                    <h4 class="text-lg font-bold mb-4">9yt !Trybe</h4>
-                    <p class="text-gray-400 text-sm">We are the heart of the party, the soul of the night, and the creators of unforgettable memories.</p>
-                </div>
-
-                <!-- Quick Links -->
-                <div>
-                    <h4 class="text-lg font-bold mb-4">Quick Links</h4>
-                    <ul class="space-y-2 text-sm">
-                        <li><a href="{{ route('events.index') }}" class="text-gray-400 hover:text-white transition">Events</a></li>
-                        <li><a href="{{ route('organizers.index') }}" class="text-gray-400 hover:text-white transition">Organizers</a></li>
-                        <li><a href="{{ route('polls.index') }}" class="text-gray-400 hover:text-white transition">Polls & Voting</a></li>
-                        <li><a href="{{ route('shop.index') }}" class="text-gray-400 hover:text-white transition">Shop</a></li>
-                        <li><a href="{{ route('gallery.index') }}" class="text-gray-400 hover:text-white transition">Gallery</a></li>
-                        <li><a href="{{ route('user.sms.dashboard') }}" class="text-gray-400 hover:text-white transition">Bulk SMS</a></li>
-                        <li><a href="{{ route('jobs.index') }}" class="text-gray-400 hover:text-white transition">Jobs</a></li>
-                        <li><a href="{{ route('team.index') }}" class="text-gray-400 hover:text-white transition">Join Team</a></li>
-                        <li><a href="{{ route('about') }}" class="text-gray-400 hover:text-white transition">About Us</a></li>
-                    </ul>
-                </div>
-
-                <!-- Contact -->
-                <div>
-                    <h4 class="text-lg font-bold mb-4">Contact Us</h4>
-                    <ul class="space-y-2 text-sm text-gray-400">
-                        <li><strong class="text-white">Email:</strong><br>9yttrybe@gmail.com</li>
-                        <li><strong class="text-white">Phone:</strong><br>0545566524 / 0267825223</li>
-                        <li><strong class="text-white">WhatsApp:</strong><br>0267825223</li>
-                    </ul>
-                </div>
-
-                <!-- Social Media -->
-                <div>
-                    <h4 class="text-lg font-bold mb-4">Follow Us</h4>
-                    <div class="space-y-3">
-                        <a href="https://www.tiktok.com/@9yt.trybe?_r=1&_t=ZM-9191LGZJuSB" target="_blank" class="flex items-center text-gray-400 hover:text-white transition">
-                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
-                            </svg>
-                            @9yt.trybe
-                        </a>
-                        <a href="https://instagram.com/9yt.trybe" target="_blank" class="flex items-center text-gray-400 hover:text-white transition">
-                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                            </svg>
-                            @9yt.trybe
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Legal Links - Horizontal -->
-            <div class="border-t border-gray-800 pt-6 pb-6">
-                <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
-                    <a href="{{ route('legal.terms') }}" class="text-gray-400 hover:text-white transition">Terms & Conditions</a>
-                    <span class="text-gray-700">•</span>
-                    <a href="{{ route('legal.privacy') }}" class="text-gray-400 hover:text-white transition">Privacy Policy</a>
-                    <span class="text-gray-700">•</span>
-                    <a href="{{ route('legal.cookies') }}" class="text-gray-400 hover:text-white transition">Cookie Policy</a>
-                    <span class="text-gray-700">•</span>
-                    <a href="{{ route('legal.refund') }}" class="text-gray-400 hover:text-white transition">Refund Policy</a>
-                    <span class="text-gray-700">•</span>
-                    <a href="{{ route('legal.disclaimer') }}" class="text-gray-400 hover:text-white transition">Disclaimer</a>
-                </div>
-            </div>
-
-            <div class="border-t border-gray-800 pt-6 text-center text-sm text-gray-400">
-                <p>&copy; {{ date('Y') }} 9yt !Trybe. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
+    @include('components.lunar-footer')
 
     <!-- Alpine.js Component -->
     <script>
@@ -1042,189 +980,10 @@
     {{-- Cookie Consent Banner --}}
     @include('components.cookie-consent')
 
-    <!-- Floating Chatbot Widget -->
-    <div x-data="{
-        chatOpen: false,
-        messages: [],
-        newMessage: '',
-        loading: false,
-        guestName: '',
-        guestEmail: '',
-        showGuestForm: {{ auth()->check() || auth('company')->check() ? 'false' : 'true' }},
-        isAuthenticated: {{ auth()->check() || auth('company')->check() ? 'true' : 'false' }},
-
-        init() {
-            this.loadChatHistory();
-        },
-
-        async loadChatHistory() {
-            try {
-                const response = await fetch('/chat/history');
-                const data = await response.json();
-                this.messages = data.messages;
-            } catch (error) {
-                console.error('Failed to load chat history:', error);
-            }
-        },
-
-        async sendMessage() {
-            if (!this.newMessage.trim()) return;
-
-            // Guest validation
-            if (!this.isAuthenticated && (!this.guestName || !this.guestEmail)) {
-                alert('Please enter your name and email');
-                return;
-            }
-
-            this.loading = true;
-
-            const formData = new FormData();
-            formData.append('message', this.newMessage);
-            if (!this.isAuthenticated) {
-                formData.append('name', this.guestName);
-                formData.append('email', this.guestEmail);
-            }
-
-            try {
-                const response = await fetch('/chat/send', {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
-                    },
-                    body: formData
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    this.messages.unshift(data.chat);
-                    this.newMessage = '';
-                    this.showGuestForm = false; // Hide form after first message
-                } else {
-                    alert('Failed to send message');
-                }
-            } catch (error) {
-                console.error('Failed to send message:', error);
-                alert('Failed to send message');
-            } finally {
-                this.loading = false;
-            }
-        }
-    }"
-    class="fixed bottom-6 right-6 z-50">
-
-        <!-- Chat Button -->
-        <button @click="chatOpen = !chatOpen"
-                class="w-16 h-16 rounded-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-110"
-                :class="{ 'scale-0': chatOpen }">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
-            </svg>
-        </button>
-
-        <!-- Chat Panel -->
-        <div x-show="chatOpen"
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0 transform translate-y-4 scale-95"
-             x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
-             x-transition:leave="transition ease-in duration-200"
-             x-transition:leave-start="opacity-100 transform translate-y-0 scale-100"
-             x-transition:leave-end="opacity-0 transform translate-y-4 scale-95"
-             @click.away="chatOpen = false"
-             x-cloak
-             class="absolute bottom-0 right-0 w-[calc(100vw-2rem)] sm:w-96 h-[min(500px,80vh)] sm:h-[min(600px,85vh)] glass-dropdown rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-
-            <!-- Chat Header -->
-            <div class="bg-gradient-to-r from-cyan-600 to-blue-600 text-white px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between flex-shrink-0">
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <h3 class="font-bold text-base sm:text-lg truncate">Chat with Us</h3>
-                        <p class="text-xs text-white/80 truncate">We typically reply in a few minutes</p>
-                    </div>
-                </div>
-                <button @click="chatOpen = false" class="text-white/80 hover:text-white transition flex-shrink-0 ml-2">
-                    <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Chat Messages -->
-            <div class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-gray-900">
-                <!-- Welcome Message -->
-                <div x-show="messages.length === 0" class="text-center py-8">
-                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-cyan-600 to-blue-600 flex items-center justify-center text-white">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
-                        </svg>
-                    </div>
-                    <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Hi there! 👋</h4>
-                    <p class="text-sm text-gray-600 dark:text-gray-400 px-4">How can we help you today? Send us a message and we'll get back to you shortly!</p>
-                </div>
-
-                <!-- Messages List -->
-                <template x-for="msg in messages" :key="msg.id">
-                    <div>
-                        <!-- User Message -->
-                        <div class="flex justify-end mb-2">
-                            <div class="bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-2xl rounded-tr-sm px-4 py-2 max-w-[80%] shadow-md">
-                                <p class="text-sm" x-text="msg.message"></p>
-                                <p class="text-xs text-white/70 mt-1" x-text="new Date(msg.created_at).toLocaleString()"></p>
-                            </div>
-                        </div>
-
-                        <!-- Admin Reply -->
-                        <div x-show="msg.admin_reply" class="flex justify-start">
-                            <div class="bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-2xl rounded-tl-sm px-4 py-2 max-w-[80%] shadow-md">
-                                <p class="text-xs font-semibold text-cyan-600 dark:text-cyan-400 mb-1">Admin Reply:</p>
-                                <p class="text-sm" x-text="msg.admin_reply"></p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1" x-text="msg.replied_at ? new Date(msg.replied_at).toLocaleString() : ''"></p>
-                            </div>
-                        </div>
-                    </div>
-                </template>
-            </div>
-
-            <!-- Guest Info Form (if not authenticated) -->
-            <div x-show="showGuestForm && !isAuthenticated" class="px-4 py-3 bg-blue-50 dark:bg-blue-900/20 border-t border-white/20 dark:border-gray-700/50">
-                <p class="text-xs text-gray-700 dark:text-gray-300 mb-2">Please introduce yourself:</p>
-                <input type="text" x-model="guestName" placeholder="Your name"
-                       class="w-full mb-2 px-3 py-2 text-sm rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                <input type="email" x-model="guestEmail" placeholder="Your email"
-                       class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-cyan-500">
-            </div>
-
-            <!-- Chat Input -->
-            <form @submit.prevent="sendMessage" class="p-4 bg-white dark:bg-gray-800 border-t border-white/20 dark:border-gray-700/50">
-                <div class="flex gap-2">
-                    <textarea x-model="newMessage"
-                              placeholder="Type your message..."
-                              rows="2"
-                              @keydown.enter.prevent="if (!$event.shiftKey) sendMessage()"
-                              class="flex-1 px-4 py-2 rounded-xl bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 resize-none"></textarea>
-                    <button type="submit"
-                            :disabled="loading || !newMessage.trim()"
-                            :class="loading ? 'opacity-50 cursor-not-allowed' : 'hover:scale-110'"
-                            class="self-end px-4 py-2 bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-xl font-medium transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
-                        <svg x-show="!loading" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
-                        </svg>
-                        <svg x-show="loading" class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                    </button>
-                </div>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Press Enter to send, Shift+Enter for new line</p>
-            </form>
-        </div>
-    </div>
+    @include('components.support-chat')
 
     @yield('scripts')
+<script src="{{ asset('js/app-night.js') }}?v={{ filemtime(public_path('js/app-night.js')) }}" defer></script>
+<script src="{{ asset('js/landing-sky.js') }}?v={{ filemtime(public_path('js/landing-sky.js')) }}" defer></script>
 </body>
 </html>

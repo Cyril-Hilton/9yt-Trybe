@@ -26,7 +26,7 @@ class EventCongratulatoryEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Congratulations on Your Successful Event! 🎉',
+            subject: 'Congratulations on Your Successful Event!',
         );
     }
 

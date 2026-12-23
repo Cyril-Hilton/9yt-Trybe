@@ -6,7 +6,7 @@
 <div class="py-12">
     <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
         <div class="mb-6">
-            <h1 class="text-3xl font-bold text-gray-900">Set Up Payment Details</h1>
+            <x-lunar-detail-heading>Set Up Payment Details</x-lunar-detail-heading>
             <p class="mt-2 text-gray-600">Choose how you want to receive your payout for {{ $payout->event->title }}</p>
         </div>
 
@@ -37,7 +37,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm text-green-700 mb-1">Net Payout Amount</p>
-                    <p class="text-4xl font-bold text-green-800">GH₵{{ number_format($payout->net_amount, 2) }}</p>
+                    <p class="text-4xl font-bold text-green-800">{{ formatPrice($payout->net_amount) }}</p>
                 </div>
                 <div class="text-right">
                     <p class="text-sm text-gray-600">Event Performance</p>
@@ -49,7 +49,7 @@
 
         <!-- Existing Accounts -->
         @if($existingAccounts->count() > 0)
-        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
             <h2 class="text-xl font-bold text-gray-900 mb-4">Use Existing Account</h2>
             <form action="{{ route('organization.payouts.store-account', $payout) }}" method="POST" id="existingAccountForm">
                 @csrf
@@ -57,7 +57,7 @@
                 <input type="hidden" name="existing_account_id" id="existing_account_id">
 
                 @foreach($existingAccounts as $account)
-                <label class="flex items-center p-4 mb-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition border border-gray-200">
+                <label class="lunar-panel flex items-center p-4 mb-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition border border-gray-200">
                     <input type="radio" name="use_existing" value="{{ $account->id }}" class="w-5 h-5 text-blue-600">
                     <div class="ml-4 flex-1">
                         <p class="text-gray-900 font-semibold">
@@ -92,7 +92,7 @@
         @endif
 
         <!-- New Payment Account Form -->
-        <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
             <h2 class="text-xl font-bold text-gray-900 mb-4">Add New Payment Account</h2>
 
             <form action="{{ route('organization.payouts.store-account', $payout) }}" method="POST" x-data="{ accountType: 'mobile_money', network: 'MTN' }">
@@ -105,14 +105,14 @@
                         <label class="cursor-pointer">
                             <input type="radio" name="account_type" value="mobile_money" x-model="accountType" class="hidden peer">
                             <div class="p-4 border-2 border-gray-300 rounded-lg peer-checked:border-blue-500 peer-checked:bg-blue-50 transition">
-                                <p class="font-semibold text-gray-900">📱 Mobile Money</p>
+                                <p class="font-semibold text-gray-900"> Mobile Money</p>
                                 <p class="text-sm text-gray-600">MTN, Airtel, Telecel</p>
                             </div>
                         </label>
                         <label class="cursor-pointer">
                             <input type="radio" name="account_type" value="bank" x-model="accountType" class="hidden peer">
                             <div class="p-4 border-2 border-gray-300 rounded-lg peer-checked:border-blue-500 peer-checked:bg-blue-50 transition">
-                                <p class="font-semibold text-gray-900">🏦 Bank Transfer</p>
+                                <p class="font-semibold text-gray-900"> Bank Transfer</p>
                                 <p class="text-sm text-gray-600">All Ghana banks</p>
                             </div>
                         </label>

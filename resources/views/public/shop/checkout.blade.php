@@ -3,12 +3,16 @@
 @section('title', 'Checkout - 9yt !Trybe Shop')
 @section('meta_robots', 'noindex, nofollow')
 
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/lunar-shop.css') }}?v={{ filemtime(public_path('css/lunar-shop.css')) }}">
+@endpush
+
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-gray-50 via-slate-50 to-blue-50 dark:from-gray-900 dark:via-slate-900/20 dark:to-slate-800/20 py-12">
+<div class="lunar-shop-flow min-h-screen bg-gradient-to-br from-gray-50 via-slate-50 to-blue-50 dark:from-gray-900 dark:via-slate-900/20 dark:to-slate-800/20 py-12">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-8">
-            <h1 class="text-4xl font-bold gradient-text mb-2">Checkout</h1>
+            <x-lunar-page-heading eyebrow="CHECKOUT / SECURE DETAILS" lead="MAKE" outline="IT" tail="YOURS." description="Confirm your order and delivery details." :compact="true" />
             <p class="text-gray-600 dark:text-gray-400">Complete your order</p>
         </div>
 
@@ -28,32 +32,32 @@
             <!-- Left Column - Forms -->
             <div class="lg:col-span-2 space-y-6">
                 <!-- Customer Information -->
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                <div class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
                     <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Customer Information</h2>
                     
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name *</label>
                             <input type="text" name="customer_name" value="{{ old('customer_name', auth()->user()->name ?? '') }}" required
-                                   class="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition">
+                                   class="page-card lunar-panel w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition">
                         </div>
 
                         <div>
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email Address *</label>
                             <input type="email" name="customer_email" value="{{ old('customer_email', auth()->user()->email ?? '') }}" required
-                                   class="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition">
+                                   class="page-card lunar-panel w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition">
                         </div>
 
                         <div class="md:col-span-2">
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Phone Number *</label>
                             <input type="tel" name="customer_phone" value="{{ old('customer_phone', auth()->user()->phone ?? '') }}" required
-                                   class="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition">
+                                   class="page-card lunar-panel w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition">
                         </div>
                     </div>
                 </div>
 
                 <!-- Shipping Information -->
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                <div class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
                     <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Shipping Address</h2>
                     
                     <div class="space-y-4">
@@ -69,7 +73,7 @@
                                 
                                 <!-- OSM Suggestions -->
                                 <template x-if="provider === 'osm' && suggestions.length > 0">
-                                    <div class="absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-xl max-h-60 overflow-y-auto">
+                                    <div class="page-card lunar-panel absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-xl max-h-60 overflow-y-auto">
                                         <template x-for="item in suggestions" :key="item.place_id">
                                             <button type="button" @click="selectAddress(item)" 
                                                     class="w-full text-left px-4 py-2 hover:bg-cyan-50 dark:hover:bg-cyan-900/20 border-b border-gray-100 dark:border-gray-700 last:border-0">
@@ -99,7 +103,7 @@
                 </div>
 
                 <!-- Payment Method -->
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                <div class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
                     <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Payment Method</h2>
 
                     <input type="hidden" name="payment_method" value="paystack">
@@ -117,7 +121,7 @@
                 </div>
 
                 <!-- Order Notes -->
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                <div class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
                     <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Order Notes (Optional)</h2>
                     <textarea name="notes" rows="3" placeholder="Special instructions for your order..."
                               class="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition">{{ old('notes') }}</textarea>
@@ -126,7 +130,7 @@
 
             <!-- Right Column - Order Summary -->
             <div class="lg:col-span-1">
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 sticky top-4">
+                <div class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 sticky top-4">
                     <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Order Summary</h2>
 
                     <!-- Cart Items -->
@@ -140,7 +144,7 @@
                                 <p class="font-semibold text-gray-900 dark:text-white text-sm truncate">{{ $item->product->name }}</p>
                                 <p class="text-sm text-gray-600 dark:text-gray-400">Qty: {{ $item->quantity }}</p>
                             </div>
-                            <p class="font-semibold text-gray-900 dark:text-white">GH₵{{ number_format($item->subtotal, 2) }}</p>
+                            <p class="font-semibold text-gray-900 dark:text-white">{{ formatPrice($item->subtotal) }}</p>
                         </div>
                         @endforeach
                     </div>
@@ -149,13 +153,13 @@
                     <div class="space-y-2 mb-6">
                         <div class="flex justify-between text-gray-700 dark:text-gray-300">
                             <span>Subtotal</span>
-                            <span class="font-semibold">GH₵{{ number_format($subtotal, 2) }}</span>
+                            <span class="font-semibold">{{ formatPrice($subtotal) }}</span>
                         </div>
                         <div class="flex justify-between text-gray-700 dark:text-gray-300">
                             <span>Shipping</span>
                             <span class="font-semibold">
                                 @if($shippingFee > 0)
-                                    GH₵{{ number_format($shippingFee, 2) }}
+                                    {{ formatPrice($shippingFee) }}
                                 @else
                                     <span class="text-green-600 dark:text-green-400">FREE</span>
                                 @endif
@@ -163,19 +167,19 @@
                         </div>
                         @if($subtotal < 200)
                         <p class="text-xs text-gray-500 dark:text-gray-400">
-                            Add GH₵{{ number_format(200 - $subtotal, 2) }} more for free shipping!
+                            Add {{ formatPrice(200 - $subtotal) }} more for free shipping!
                         </p>
                         @endif
                         <div class="pt-3 border-t border-gray-200 dark:border-gray-700">
                             <div class="flex justify-between text-lg font-bold text-gray-900 dark:text-white">
                                 <span>Total</span>
-                                <span class="text-cyan-600 dark:text-cyan-400">GH₵{{ number_format($total, 2) }}</span>
+                                <span class="text-cyan-600 dark:text-cyan-400">{{ formatPrice($total) }}</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Submit Button -->
-                    <button type="submit" class="w-full px-6 py-4 bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold rounded-lg hover:from-cyan-700 hover:to-blue-700 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                    <button type="submit" class="shop-primary w-full px-6 py-4 bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold rounded-lg hover:from-cyan-700 hover:to-blue-700 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                         Place Order
                     </button>
 

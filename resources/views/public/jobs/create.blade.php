@@ -4,14 +4,14 @@
 @section('meta_robots', 'noindex, follow')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-12">
+<div class="page-collection min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-12">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-12">
-            <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent mb-6">Add Your Work Portfolio</h1>
+            <x-lunar-detail-heading>Add Your Work Portfolio</x-lunar-detail-heading>
             <p class="text-gray-600 dark:text-gray-400 text-lg">This is our way to assist you reach more customers.</p>
         </div>
 
-        <form action="{{ route('jobs.store') }}" method="POST" enctype="multipart/form-data" class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-200 dark:border-gray-700">
+        <form action="{{ route('jobs.store') }}" method="POST" enctype="multipart/form-data" class="lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-200 dark:border-gray-700">
             @csrf
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>

@@ -5,7 +5,7 @@
 @section('content')
 <div class="p-8">
     <div class="mb-8">
-        <h1 class="text-3xl font-bold text-white mb-2">Shop Orders</h1>
+        <x-lunar-detail-heading>Shop Orders</x-lunar-detail-heading>
         <p class="text-gray-400">Manage customer orders and fulfillment</p>
     </div>
 
@@ -102,7 +102,7 @@
                         <div class="text-sm text-white">{{ $order->items->count() }} {{ Str::plural('item', $order->items->count()) }}</div>
                     </td>
                     <td class="px-6 py-4">
-                        <div class="text-sm font-semibold text-cyan-400">GH₵{{ number_format($order->total, 2) }}</div>
+                        <div class="text-sm font-semibold text-cyan-400">{{ formatPrice($order->total) }}</div>
                     </td>
                     <td class="px-6 py-4">
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-medium
@@ -137,8 +137,8 @@
                 @empty
                 <tr>
                     <td colspan="8" class="px-6 py-20 text-center">
-                        <svg class="w-24 h-24 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                        <svg stroke-width="1.5" class="w-24 h-24 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                         </svg>
                         <h3 class="text-xl font-semibold text-gray-400 mb-2">No orders found</h3>
                         <p class="text-gray-500">Orders will appear here when customers make purchases</p>

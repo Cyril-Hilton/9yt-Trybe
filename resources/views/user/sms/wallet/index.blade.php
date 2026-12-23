@@ -3,20 +3,20 @@
 @section('title', 'SMS Wallet')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 py-8">
+<div class="page-collection min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-8">
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-4xl font-black bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                    <x-lunar-detail-heading>
                         SMS Wallet & Credits
-                    </h1>
+                    </x-lunar-detail-heading>
                     <p class="mt-2 text-gray-600">Purchase SMS credits and manage your balance</p>
                 </div>
                 <a href="{{ route('user.sms.dashboard') }}" class="inline-flex items-center px-6 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all duration-200">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    <svg stroke-width="1.5" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
                     Back to Dashboard
                 </a>
@@ -64,7 +64,7 @@
             @if($plans->count() > 0)
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     @foreach($plans as $plan)
-                        <div class="relative bg-white rounded-2xl shadow-xl border-2 border-gray-200 hover:border-indigo-300 hover:shadow-2xl transition-all duration-200 overflow-hidden group">
+                        <div class="lunar-panel relative bg-white rounded-2xl shadow-xl border-2 border-gray-200 hover:border-indigo-300 hover:shadow-2xl transition-all duration-200 overflow-hidden group">
                             @if($plan->badge)
                                 <div class="absolute top-4 right-4 z-10">
                                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-yellow-400 to-orange-400 text-white">
@@ -83,27 +83,27 @@
 
                                 <div class="mb-6">
                                     <div class="flex items-baseline">
-                                        <span class="text-4xl font-black text-indigo-600">GH₵ {{ number_format($plan->price, 2) }}</span>
+                                        <span class="text-4xl font-black text-indigo-600">{{ formatPrice($plan->price) }}</span>
                                     </div>
                                     <p class="text-sm text-gray-500 mt-1">{{ number_format($plan->sms_credits) }} SMS Credits</p>
                                 </div>
 
                                 <div class="space-y-3 mb-6">
                                     <div class="flex items-center text-sm text-gray-700">
-                                        <svg class="w-5 h-5 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                        <svg stroke-width="1.5" class="w-5 h-5 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                         </svg>
                                         <span>{{ number_format($plan->sms_credits) }} SMS messages</span>
                                     </div>
                                     <div class="flex items-center text-sm text-gray-700">
-                                        <svg class="w-5 h-5 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                        <svg stroke-width="1.5" class="w-5 h-5 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                         </svg>
-                                        <span>GH₵ {{ number_format($plan->price / $plan->sms_credits, 4) }} per SMS</span>
+                                        <span>{{ formatPrice(number_format($plan->price / $plan->sms_credits, 4)) }} per SMS</span>
                                     </div>
                                     <div class="flex items-center text-sm text-gray-700">
-                                        <svg class="w-5 h-5 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                        <svg stroke-width="1.5" class="w-5 h-5 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                         </svg>
                                         <span>No expiry date</span>
                                     </div>
@@ -121,9 +121,9 @@
                     @endforeach
                 </div>
             @else
-                <div class="bg-white rounded-2xl shadow-xl border-2 border-gray-200 p-12 text-center">
-                    <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                <div class="lunar-panel bg-white rounded-2xl shadow-xl border-2 border-gray-200 p-12 text-center">
+                    <svg stroke-width="1.5" class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
                     </svg>
                     <p class="text-gray-600 font-semibold mb-2">No SMS plans available</p>
                     <p class="text-sm text-gray-500">Please contact the administrator to set up SMS plans.</p>
@@ -132,11 +132,11 @@
         </div>
 
         <!-- Transaction History -->
-        <div class="bg-white rounded-2xl shadow-xl border-2 border-indigo-100 overflow-hidden">
+        <div class="lunar-panel bg-white rounded-2xl shadow-xl border-2 border-indigo-100 overflow-hidden">
             <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-6">
                 <div class="flex items-center">
-                    <svg class="w-6 h-6 text-white mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    <svg stroke-width="1.5" class="w-6 h-6 text-white mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <h2 class="text-xl font-bold text-white">Transaction History</h2>
                 </div>
@@ -188,7 +188,7 @@
                                         </td>
                                         <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
                                             @if($transaction->amount > 0)
-                                                GHS {{ number_format($transaction->amount, 2) }}
+                                                {{ formatPrice($transaction->amount) }}
                                             @else
                                                 <span class="text-gray-500">Free</span>
                                             @endif
@@ -229,8 +229,8 @@
                     </div>
                 @else
                     <div class="text-center py-12">
-                        <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        <svg stroke-width="1.5" class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
                         <p class="text-gray-600 font-semibold mb-2">No transactions yet</p>
                         <p class="text-sm text-gray-500">Purchase your first SMS plan to get started</p>

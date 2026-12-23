@@ -25,6 +25,8 @@ class EventAttendee extends Model
         'checked_in',
         'checked_in_at',
         'checked_in_by',
+        'checked_in_by_staff_id',
+        'checked_in_by_company_id',
         'status',
     ];
 
@@ -55,6 +57,13 @@ class EventAttendee extends Model
     public function checkedInBy()
     {
         return $this->belongsTo(User::class, 'checked_in_by');
+    }
+
+    public function getScannerLabelAttribute(): string
+    {
+        if ($this->checked_in_by_staff_id) return (OrganizationStaff::find($this->checked_in_by_staff_id)?->name ?? 'Staff') . ' (Staff)';
+        if ($this->checked_in_by_company_id) return (Company::find($this->checked_in_by_company_id)?->name ?? 'Organizer') . ' (Organizer)';
+        return 'Unknown';
     }
 
     public function isValid(): bool

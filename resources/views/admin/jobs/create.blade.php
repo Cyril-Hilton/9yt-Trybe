@@ -6,12 +6,12 @@
 <div class="p-8">
     <div class="mb-8">
         <a href="{{ route('admin.jobs.index') }}" class="text-indigo-400 hover:text-indigo-300 font-semibold mb-4 inline-flex items-center">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            <svg stroke-width="1.5" class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
             Back to Portfolios
         </a>
-        <h1 class="text-3xl font-bold text-white mb-2">Add Job Portfolio</h1>
+        <x-lunar-detail-heading>Add Job Portfolio</x-lunar-detail-heading>
         <p class="text-gray-400">Create a portfolio on behalf of an applicant.</p>
     </div>
 

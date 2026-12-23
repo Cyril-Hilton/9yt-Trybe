@@ -3,14 +3,14 @@
 @section('title', 'Request Sender ID')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-8">
+<div class="page-collection min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-8">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-8">
             <a href="{{ route('user.sms.sender-ids.index') }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-semibold mb-4 inline-block">
                 ← Back to Sender IDs
             </a>
-            <h1 class="text-4xl font-bold gradient-text mb-2">📝 Request New Sender ID</h1>
+            <x-lunar-detail-heading> Request New Sender ID</x-lunar-detail-heading>
             <p class="text-gray-600 dark:text-gray-400">Submit a new Sender ID for admin approval</p>
         </div>
 
@@ -25,8 +25,8 @@
             <!-- What is a Sender ID -->
             <div class="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-6 rounded-lg">
                 <div class="flex items-start">
-                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    <svg stroke-width="1.5" class="w-6 h-6 text-blue-600 dark:text-blue-400 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <div class="flex-1">
                         <h4 class="text-sm font-bold text-blue-800 dark:text-blue-300 mb-2">What is a Sender ID?</h4>
@@ -38,8 +38,8 @@
             <!-- Guidelines -->
             <div class="bg-green-50 dark:bg-green-900/20 border-l-4 border-green-400 p-6 rounded-lg">
                 <div class="flex items-start">
-                    <svg class="w-6 h-6 text-green-600 dark:text-green-400 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    <svg stroke-width="1.5" class="w-6 h-6 text-green-600 dark:text-green-400 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <div class="flex-1">
                         <h4 class="text-sm font-bold text-green-800 dark:text-green-300 mb-2">Sender ID Guidelines</h4>
@@ -56,8 +56,8 @@
             <!-- Approval Process -->
             <div class="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-6 rounded-lg">
                 <div class="flex items-start">
-                    <svg class="w-6 h-6 text-yellow-600 dark:text-yellow-400 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    <svg stroke-width="1.5" class="w-6 h-6 text-yellow-600 dark:text-yellow-400 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <div class="flex-1">
                         <h4 class="text-sm font-bold text-yellow-800 dark:text-yellow-300 mb-2">Approval Process</h4>
@@ -68,7 +68,7 @@
         </div>
 
         <!-- Request Form -->
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
+        <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
             <form action="{{ route('user.sms.sender-ids.store') }}" method="POST" x-data="{
                 senderId: '{{ old('sender_id') }}',
                 purpose: '{{ old('purpose') }}',
@@ -170,8 +170,8 @@
         </div>
 
         <!-- Additional Help -->
-        <div class="mt-8 bg-gray-50 dark:bg-gray-800/50 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-            <h3 class="text-sm font-bold text-gray-900 dark:text-white mb-3">💡 Need Help?</h3>
+        <div class="lunar-panel mt-8 bg-gray-50 dark:bg-gray-800/50 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+            <h3 class="text-sm font-bold text-gray-900 dark:text-white mb-3"> Need Help?</h3>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
                 If you're unsure about what Sender ID to choose or have questions about the approval process, consider these tips:
             </p>

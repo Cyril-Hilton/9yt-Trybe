@@ -79,6 +79,11 @@ class PayoutController extends Controller
         try {
             DB::beginTransaction();
 
+            $payout = EventPayout::whereKey($payout->id)->lockForUpdate()->firstOrFail();
+            if (!$payout->isProcessing() || !$payout->payment_account_id) {
+                DB::rollBack();
+                return back()->with('error', 'Only a payout being processed can be confirmed as paid.');
+            }
             // Update payout status
             $payout->update([
                 'status' => 'completed',
@@ -104,7 +109,7 @@ class PayoutController extends Controller
             DB::rollBack();
 
             return back()->withErrors([
-                'error' => 'Failed to complete payout: ' . $e->getMessage()
+                'error' => 'We could not record this payout. Please try again.'
             ])->withInput();
         }
     }
@@ -117,6 +122,8 @@ class PayoutController extends Controller
         $validated = $request->validate([
             'failure_reason' => 'required|string|max:1000',
         ]);
+
+        if ($payout->isCompleted()) return back()->with('error', 'A completed payout cannot be marked as failed.');
 
         $payout->update([
             'status' => 'failed',

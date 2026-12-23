@@ -21,6 +21,11 @@ class AdminSmsPlanController extends Controller
     /**
      * Show form to create a plan
      */
+    public function show(SmsPlan $plan)
+    {
+        return redirect()->route('admin.sms.plans.edit', $plan);
+    }
+
     public function create()
     {
         return view('admin.sms.plans.create');

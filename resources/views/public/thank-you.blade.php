@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.languages.'.app()->getLocale().'.direction', 'ltr') }}">
 <head>
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<script defer src="{{ asset('js/ui-localization.js') }}?v={{ filemtime(public_path('js/ui-localization.js')) }}"></script>
+<script src="{{ asset('js/lunar-theme.js') }}?v={{ filemtime(public_path('js/lunar-theme.js')) }}"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thank You for Registering!</title>
@@ -27,8 +30,19 @@
             to { transform: scale(1); opacity: 1; }
         }
     </style>
+<link rel="stylesheet" href="{{ asset('css/app-night.css') }}?v={{ filemtime(public_path('css/app-night.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-system.css') }}?v={{ filemtime(public_path('css/lunar-system.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-chrome.css') }}?v={{ filemtime(public_path('css/lunar-chrome.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-pages.css') }}?v={{ filemtime(public_path('css/lunar-pages.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/landing-sky.css') }}?v={{ filemtime(public_path('css/landing-sky.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/app-sky.css') }}?v={{ filemtime(public_path('css/app-sky.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-controls.css') }}?v={{ filemtime(public_path('css/lunar-controls.css')) }}">
+
+<link rel="stylesheet" href="{{ asset('css/lunar-theme.css') }}?v={{ filemtime(public_path('css/lunar-theme.css')) }}">
 </head>
-<body class="bg-gradient-to-br from-indigo-50 to-blue-50">
+<body class="trybe-night lunar-standalone bg-gradient-to-br from-indigo-50 to-blue-50">
+@include('components.night-sky')
+@include('components.lunar-shell')
     <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div class="max-w-2xl w-full">
             <!-- Success Icon -->
@@ -49,10 +63,10 @@
             </div>
 
             <!-- Success Message Card -->
-            <div class="bg-white shadow-2xl rounded-2xl p-8 md:p-12 text-center fade-in" style="animation-delay: 0.3s">
-                <h1 class="text-4xl font-bold text-gray-900 mb-4">
+            <div class="lunar-panel bg-white shadow-2xl rounded-2xl p-8 md:p-12 text-center fade-in" style="animation-delay: 0.3s">
+                <x-lunar-detail-heading>
                     Thank You For Registering!
-                </h1>
+                </x-lunar-detail-heading>
                 
                 <p class="text-xl text-green-600 font-semibold mb-6">
                     Your registration was successful.
@@ -95,7 +109,7 @@
                 </div>
                 @endif
 
-                <div class="bg-gray-50 border border-gray-200 rounded-xl p-6 mb-8">
+                <div class="lunar-panel bg-gray-50 border border-gray-200 rounded-xl p-6 mb-8">
                     <div class="flex items-start text-left">
                         <svg class="w-6 h-6 text-gray-600 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
@@ -114,38 +128,38 @@
                     <h3 class="text-lg font-semibold text-gray-900 mb-4">What's Next?</h3>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                         <div class="bg-indigo-50 rounded-lg p-4">
-                            <svg class="w-12 h-12 mx-auto mb-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            <svg stroke-width="1.5" class="w-12 h-12 mx-auto mb-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                             </svg>
                             <p class="font-medium text-gray-900">1. Check Email</p>
                             <p class="text-gray-600 text-xs mt-1">Confirm your registration details</p>
                         </div>
                         @if($attendanceType === 'in_person')
                         <div class="bg-indigo-50 rounded-lg p-4">
-                            <svg class="w-12 h-12 mx-auto mb-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
+                            <svg stroke-width="1.5" class="w-12 h-12 mx-auto mb-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
                             </svg>
                             <p class="font-medium text-gray-900">2. Save Your ID</p>
                             <p class="text-gray-600 text-xs mt-1">Keep your unique ID safe</p>
                         </div>
                         <div class="bg-indigo-50 rounded-lg p-4">
-                            <svg class="w-12 h-12 mx-auto mb-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            <svg stroke-width="1.5" class="w-12 h-12 mx-auto mb-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                             </svg>
                             <p class="font-medium text-gray-900">3. Attend Event</p>
                             <p class="text-gray-600 text-xs mt-1">Present ID at reception</p>
                         </div>
                         @else
                         <div class="bg-indigo-50 rounded-lg p-4">
-                            <svg class="w-12 h-12 mx-auto mb-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            <svg stroke-width="1.5" class="w-12 h-12 mx-auto mb-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
                             <p class="font-medium text-gray-900">2. Mark Calendar</p>
                             <p class="text-gray-600 text-xs mt-1">Save the event date</p>
                         </div>
                         <div class="bg-indigo-50 rounded-lg p-4">
-                            <svg class="w-12 h-12 mx-auto mb-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            <svg stroke-width="1.5" class="w-12 h-12 mx-auto mb-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                             </svg>
                             <p class="font-medium text-gray-900">3. Join Online</p>
                             <p class="text-gray-600 text-xs mt-1">Link will be sent later</p>
@@ -190,5 +204,7 @@
             </div>
         </div>
     </div>
+<script src="{{ asset('js/app-night.js') }}" defer></script>
+<script src="{{ asset('js/landing-sky.js') }}?v={{ filemtime(public_path('js/landing-sky.js')) }}" defer></script>
 </body>
 </html>

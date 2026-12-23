@@ -61,8 +61,11 @@ class TicketVerificationController extends Controller
         $checkedInByCompany = null;
         $checkedInByStaff = null;
 
-        if (auth()->guard('company')->check()) {
+        if (!$request->is('api/staff/*') && auth()->guard('company')->check()) {
             $checkedInByCompany = auth()->guard('company')->id();
+            if (!Event::where('id', $validated['event_id'])->where('company_id', $checkedInByCompany)->exists()) {
+                return response()->json(['status'=>'error','message'=>'This event is not available to your account.'],403);
+            }
         } elseif (auth()->guard('staff')->check()) {
             $staff = auth()->guard('staff')->user();
             $checkedInByStaff = $staff->id;
@@ -81,10 +84,13 @@ class TicketVerificationController extends Controller
             ], 401);
         }
 
+        // Lock the record through verification and check-in so simultaneous scans
+        // cannot both admit the same ticket.
+        return DB::transaction(function () use ($validated, $checkedInByStaff, $checkedInByCompany, $request) {
         // Try to find ticket in EventAttendee (purchased tickets) first
         $attendeeTicket = EventAttendee::where('ticket_code', $validated['ticket_code'])
                                       ->where('event_id', $validated['event_id'])
-                                      ->first();
+                                      ->lockForUpdate()->first();
 
         if ($attendeeTicket) {
             return $this->verifyAttendeeTicket($attendeeTicket, $validated, $checkedInByStaff, $checkedInByCompany, $request);
@@ -93,7 +99,7 @@ class TicketVerificationController extends Controller
         // Try to find in ComplementaryTicket (free tickets)
         $compTicket = ComplementaryTicket::where('qr_code', $validated['ticket_code'])
                                          ->where('event_id', $validated['event_id'])
-                                         ->first();
+                                         ->lockForUpdate()->first();
 
         if ($compTicket) {
             return $this->verifyComplementaryTicket($compTicket, $validated, $checkedInByStaff, $checkedInByCompany, $request);
@@ -104,6 +110,7 @@ class TicketVerificationController extends Controller
             'status' => 'invalid',
             'message' => 'Ticket not found or does not belong to this event'
         ], 404);
+        });
     }
 
     /**
@@ -111,16 +118,13 @@ class TicketVerificationController extends Controller
      */
     private function verifyAttendeeTicket($ticket, $validated, $checkedInByStaff, $checkedInByCompany, $request)
     {
+        if (!$ticket->isValid() || !$ticket->order || $ticket->order->payment_status !== 'completed' || $ticket->order->status !== 'confirmed') {
+            return response()->json(['status'=>'invalid','message'=>'This ticket is not available for entry.'],400);
+        }
+
         // Check if already checked in
         if ($ticket->checked_in) {
-            $checkedInBy = 'Unknown';
-            if ($checkedInByStaff) {
-                $staff = \App\Models\OrganizationStaff::find($checkedInByStaff);
-                $checkedInBy = $staff ? $staff->name . ' (Staff)' : 'Staff';
-            } elseif ($checkedInByCompany) {
-                $company = \App\Models\Company::find($checkedInByCompany);
-                $checkedInBy = $company ? $company->name . ' (Organizer)' : 'Organizer';
-            }
+            $checkedInBy = $ticket->scanner_label;
 
             return response()->json([
                 'status' => 'duplicate',
@@ -141,7 +145,9 @@ class TicketVerificationController extends Controller
             $ticket->update([
                 'checked_in' => true,
                 'checked_in_at' => now(),
-                'checked_in_by' => $checkedInByStaff ?? $checkedInByCompany,
+                'checked_in_by' => null,
+                'checked_in_by_staff_id' => $checkedInByStaff,
+                'checked_in_by_company_id' => $checkedInByStaff ? null : $checkedInByCompany,
             ]);
 
             DB::commit();
@@ -180,11 +186,7 @@ class TicketVerificationController extends Controller
     {
         // Check if already used
         if ($ticket->status === 'used') {
-            $checkedInBy = 'Unknown';
-            if ($ticket->scanned_by) {
-                $admin = \App\Models\Admin::find($ticket->scanned_by);
-                $checkedInBy = $admin ? $admin->name . ' (Admin)' : 'Admin';
-            }
+            $checkedInBy = $ticket->scanner_label;
 
             return response()->json([
                 'status' => 'duplicate',
@@ -210,7 +212,7 @@ class TicketVerificationController extends Controller
         // Check in the ticket
         DB::beginTransaction();
         try {
-            $ticket->markAsUsed($checkedInByStaff ?? $checkedInByCompany);
+            $ticket->markAsUsedByScanner($checkedInByStaff, $checkedInByCompany);
 
             DB::commit();
 
@@ -278,6 +280,7 @@ class TicketVerificationController extends Controller
      */
     public function getActivity(Event $event)
     {
+        abort_unless(auth()->guard('company')->check() && $event->company_id === auth()->guard('company')->id(), 403);
         // Get recent purchased ticket check-ins
         $purchasedCheckins = EventAttendee::where('event_id', $event->id)
             ->where('checked_in', true)
@@ -286,16 +289,7 @@ class TicketVerificationController extends Controller
             ->limit(5)
             ->get()
             ->map(function($ticket) {
-                $checkedInBy = 'Unknown';
-                if ($ticket->checked_in_by) {
-                    $staff = \App\Models\OrganizationStaff::find($ticket->checked_in_by);
-                    if ($staff) {
-                        $checkedInBy = $staff->name . ' (Staff)';
-                    } else {
-                        $company = \App\Models\Company::find($ticket->checked_in_by);
-                        $checkedInBy = $company ? $company->name . ' (Organizer)' : 'Organizer';
-                    }
-                }
+                $checkedInBy = $ticket->scanner_label;
 
                 return [
                     'holder_name' => $ticket->attendee_name,
@@ -314,11 +308,7 @@ class TicketVerificationController extends Controller
             ->limit(5)
             ->get()
             ->map(function($ticket) {
-                $checkedInBy = 'Unknown';
-                if ($ticket->scanned_by) {
-                    $admin = \App\Models\Admin::find($ticket->scanned_by);
-                    $checkedInBy = $admin ? $admin->name . ' (Admin)' : 'Admin';
-                }
+                $checkedInBy = $ticket->scanner_label;
 
                 return [
                     'holder_name' => $ticket->recipient_name,

@@ -63,6 +63,16 @@ class Event extends Model
         'external_ussd_code',
         'external_reservation_phone',
         'external_description',
+        'admission_type',
+        'admission_evidence_url',
+        'admission_verified_at',
+        'event_source_record_id',
+        'recurrence_parent_id',
+        'source_import_key',
+        'country_code',
+        'city',
+        'time_to_be_confirmed',
+        'end_time_to_be_confirmed',
     ];
 
     protected $casts = [
@@ -71,6 +81,7 @@ class Event extends Model
         'recurrence_end_date' => 'date',
         'recurrence_config' => 'array',
         'approved_at' => 'datetime',
+        'admission_verified_at' => 'datetime',
         'views_count' => 'integer',
         'likes_count' => 'integer',
         'tickets_sold' => 'integer',
@@ -78,6 +89,8 @@ class Event extends Model
         'venue_latitude' => 'decimal:8',
         'venue_longitude' => 'decimal:8',
         'is_external' => 'boolean',
+        'time_to_be_confirmed' => 'boolean',
+        'end_time_to_be_confirmed' => 'boolean',
         'is_holiday' => 'boolean',
         'transportation_enabled' => 'boolean',
         'transport_seat_capacity' => 'integer',
@@ -101,6 +114,21 @@ class Event extends Model
     public function company()
     {
         return $this->belongsTo(Company::class);
+    }
+
+    public function sourceRecord()
+    {
+        return $this->belongsTo(EventSourceRecord::class, 'event_source_record_id');
+    }
+
+    public function recurrenceParent()
+    {
+        return $this->belongsTo(self::class, 'recurrence_parent_id');
+    }
+
+    public function occurrences()
+    {
+        return $this->hasMany(self::class, 'recurrence_parent_id');
     }
 
     public function tickets()
@@ -157,11 +185,7 @@ class Event extends Model
         return max(0, $this->transport_seat_capacity - $this->transport_seats_reserved);
     }
 
-    /**
-     * Reallocate private transport assignments when the vehicle size changes.
-     * Reservations retain their original confirmation order while badge and seat
-     * numbers are recalculated against the current seats-per-bus value.
-     */
+    /** Reallocate transport without splitting members of the same order. */
     public function rebalanceTransportAssignments(): void
     {
         if (!$this->transportation_enabled || !$this->transport_seat_capacity) {
@@ -169,16 +193,30 @@ class Event extends Model
         }
 
         $capacity = max(1, (int) $this->transport_seat_capacity);
-        $this->transportReservations()
+        $groups = $this->transportReservations()
             ->orderBy('id')
             ->get()
-            ->values()
-            ->each(function (EventAttendee $attendee, int $index) use ($capacity) {
-                $attendee->update([
-                    'transport_badge_number' => intdiv($index, $capacity) + 1,
-                    'transport_seat_number' => ($index % $capacity) + 1,
+            ->groupBy(fn (EventAttendee $attendee) => $attendee->event_order_id
+                ? 'order-'.$attendee->event_order_id : 'attendee-'.$attendee->id);
+        $occupancy = [];
+        foreach ($groups as $members) {
+            if ($members->count() > $capacity) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'transport_seat_capacity' => 'An existing booking party is larger than the new bus capacity.',
                 ]);
-            });
+            }
+            $badge = 1;
+            while (($occupancy[$badge] ?? 0) + $members->count() > $capacity) {
+                $badge++;
+            }
+            foreach ($members as $attendee) {
+                $occupancy[$badge] = ($occupancy[$badge] ?? 0) + 1;
+                $attendee->update([
+                    'transport_badge_number' => $badge,
+                    'transport_seat_number' => $occupancy[$badge],
+                ]);
+            }
+        }
     }
 
     public function likes()
@@ -227,11 +265,17 @@ class Event extends Model
     {
         return $query->approved()
             ->upcoming()
+            ->orderByRaw('CASE WHEN start_date >= ? THEN 0 ELSE 1 END', [now()->toDateTimeString()])
             ->orderBy('views_count', 'desc')
             ->orderBy('tickets_sold', 'desc');
     }
 
     // Helper methods
+    public function getHasFlyerAttribute(): bool
+    {
+        return \App\Services\EventSources\EventArtwork::isSpecific($this->banner_image);
+    }
+
     public function getBannerUrlAttribute()
     {
         $banner = $this->banner_image;
@@ -240,6 +284,12 @@ class Event extends Model
         }
 
         if (str_starts_with($banner, 'http://') || str_starts_with($banner, 'https://')) {
+            if ($this->event_source_record_id && $this->is_external && str_starts_with($banner, 'https://')) {
+                $cached = app(\App\Services\EventSources\SourceArtworkCache::class)->cachedUrl($banner);
+                if ($cached) {
+                    return $cached;
+                }
+            }
             return $banner;
         }
 

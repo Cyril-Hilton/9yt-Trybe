@@ -1,40 +1,45 @@
-<div x-data="{ searchOpen: false, query: '', suggestions: [], loading: false, error: '' }" class="relative">
-    <button @click="searchOpen = !searchOpen; if(searchOpen) $nextTick(() => $refs.searchInput.focus())"
+<div x-data="{ searchOpen: false, query: '', suggestions: [], loading: false, error: '', requestSequence: 0 }" x-id="['global-search']" @keydown.escape.window="if(searchOpen) { searchOpen = false; $refs.searchButton.focus(); }" class="relative lunar-global-search">
+    <button type="button" x-ref="searchButton" :aria-expanded="searchOpen" :aria-controls="$id('global-search')" @click="searchOpen = !searchOpen; if(searchOpen) $nextTick(() => $refs.searchInput.focus())"
             class="text-gray-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 transition"
             aria-label="Search">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        <svg stroke-width="1.5" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
     </button>
 
     <!-- Search Dropdown with Live Suggestions -->
-    <div x-show="searchOpen" @click.away="searchOpen = false" x-cloak
+    <div :id="$id('global-search')" x-show="searchOpen" @click.away="searchOpen = false" x-cloak
          class="fixed md:absolute left-4 right-4 md:left-auto md:right-0 mt-3 md:w-96 glass-dropdown rounded-2xl p-4 z-[9999] shadow-2xl"
          style="top: 70px;">
         <form action="{{ route('search') }}" method="GET">
             <div class="relative">
                 <input
+                    aria-label="Search the app"
                     x-ref="searchInput"
                     type="text"
                     name="q"
                     x-model="query"
                     @input.debounce.300ms="
+                        const requestId = ++requestSequence;
+                        const requestedQuery = query;
                         error = '';
                         if(query.length > 0) {
                             loading = true;
                             const controller = new AbortController();
                             const timeoutId = setTimeout(() => controller.abort(), 5000);
                             fetch('/search/quick?q=' + encodeURIComponent(query), { signal: controller.signal })
-                                .then(r => r.json())
-                                .then(data => { suggestions = data.suggestions || []; })
+                                .then(r => { if(!r.ok) throw new Error('Search unavailable'); return r.json(); })
+                                .then(data => { if(requestId === requestSequence && query === requestedQuery) suggestions = data.suggestions || []; })
                                 .catch((err) => {
+                                    if(requestId !== requestSequence || query !== requestedQuery) return;
                                     suggestions = [];
                                     error = err && err.name === 'AbortError'
                                         ? 'Search timed out. Please try again.'
                                         : 'Search is temporarily unavailable.';
                                 })
-                                .finally(() => { clearTimeout(timeoutId); loading = false; });
+                                .finally(() => { clearTimeout(timeoutId); if(requestId === requestSequence) loading = false; });
                         } else {
+                            loading = false;
                             suggestions = [];
                         }
                     "
@@ -42,13 +47,13 @@
                     class="w-full px-4 py-3 pl-10 rounded-xl bg-white/50 dark:bg-gray-800/50 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all"
                     autocomplete="off"
                 >
-                <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
+                <svg stroke-width="1.5" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
-                <svg x-show="loading" class="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-cyan-500 animate-spin"
+                <svg stroke-width="1.5" x-show="loading" class="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-cyan-500 animate-spin"
                      fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
             </div>
@@ -73,7 +78,7 @@
                                           'bg-indigo-100 dark:bg-indigo-900/30': item.type === 'conference',
                                           'bg-gray-100 dark:bg-gray-900/30': item.type === 'action'
                                       }">
-                                    <svg class="w-6 h-6" :class="{
+                                    <svg stroke-width="1.5" class="w-6 h-6" :class="{
                                         'text-cyan-600': item.type === 'event',
                                         'text-blue-600': item.type === 'organizer',
                                         'text-purple-600': item.type === 'category' || item.type === 'poll',
@@ -83,7 +88,7 @@
                                         'text-indigo-600': item.type === 'conference',
                                         'text-gray-600': item.type === 'action'
                                     }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                                     </svg>
                                 </div>
                             </template>

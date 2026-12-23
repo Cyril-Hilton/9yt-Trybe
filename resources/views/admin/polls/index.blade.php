@@ -7,7 +7,7 @@
     <div class="mb-8">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Polls & Voting</h1>
+                <x-lunar-detail-heading>Polls & Voting</x-lunar-detail-heading>
                 <p class="text-gray-400 text-sm sm:text-base">Manage all polls, pageants, and voting campaigns</p>
             </div>
             <div class="flex flex-wrap gap-3">
@@ -47,7 +47,7 @@
         </div>
         <div class="bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl p-6">
             <p class="text-indigo-100 text-sm mb-1">Total Revenue</p>
-            <p class="text-2xl font-bold text-white">GH₵{{ number_format($stats['total_revenue'], 2) }}</p>
+            <p class="text-2xl font-bold text-white">{{ formatPrice($stats['total_revenue']) }}</p>
         </div>
     </div>
 
@@ -108,8 +108,8 @@
                             <img src="{{ Storage::url($poll->banner_image) }}" alt="{{ $poll->title }}" class="w-12 h-12 object-cover rounded-lg mr-3">
                             @else
                             <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg mr-3 flex items-center justify-center">
-                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                <svg stroke-width="1.5" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                                 </svg>
                             </div>
                             @endif
@@ -151,7 +151,7 @@
                         {{ number_format($poll->total_votes ?? 0) }}
                     </td>
                     <td class="px-6 py-4 text-sm text-white font-medium">
-                        GH₵{{ number_format($poll->total_revenue ?? 0, 2) }}
+                        {{ formatPrice($poll->total_revenue ?? 0) }}
                     </td>
                     <td class="px-6 py-4 text-right">
                         <div class="flex items-center justify-end gap-2">
@@ -180,7 +180,7 @@
                                 </button>
                             </form>
                             @endif
-                            <form action="{{ route('admin.polls.destroy', $poll) }}" method="POST" onsubmit="return confirm('Delete this poll?');" class="inline">
+                            <form action="{{ route('admin.polls.destroy', $poll) }}" method="POST" onsubmit="return !!window.TrybeUI && TrybeUI.confirmForm(this,event,'Delete this poll?')" class="inline">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="px-3 py-1.5 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition">
@@ -193,8 +193,8 @@
                 @empty
                 <tr>
                     <td colspan="8" class="px-6 py-20 text-center">
-                        <svg class="w-24 h-24 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        <svg stroke-width="1.5" class="w-24 h-24 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                         </svg>
                         <h3 class="text-xl font-semibold text-gray-400 mb-2">No polls found</h3>
                         <p class="text-gray-500">Polls created by organizers will appear here</p>

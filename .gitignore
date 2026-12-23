@@ -28,3 +28,8 @@ Thumbs.db
 error_log
 access_log
 test_google_maps.php
+
+# Private operational credentials, backups, and release verification artifacts.
+/work/
+/scripts/operations/browser-audit/node_modules/
+/.operations/

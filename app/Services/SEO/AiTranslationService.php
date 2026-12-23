@@ -38,7 +38,7 @@ class AiTranslationService
 
         return Cache::remember($cacheKey, $ttl, function () use ($text, $lang) {
             $system = 'You are a professional translator. '
-                . 'Return ONLY the translated text, no quotes or extra punctuation.';
+                . 'Return ONLY the translated text, no quotes or extra punctuation. Preserve all brand names, personal names, URLs, email addresses, ticket codes and currency amounts exactly.';
 
             $user = "Translate the following text to {$this->languageLabel($lang)} ({$lang}). "
                 . "Keep tone and length similar.\n\nTEXT:\n{$text}";
@@ -106,13 +106,6 @@ class AiTranslationService
 
     private function languageLabel(string $lang): string
     {
-        return match ($lang) {
-            'fr' => 'French',
-            'es' => 'Spanish',
-            'pt' => 'Portuguese',
-            'de' => 'German',
-            'it' => 'Italian',
-            default => 'English',
-        };
+        return config('localization.languages.'.$lang.'.name', 'English');
     }
 }

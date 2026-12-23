@@ -16,7 +16,7 @@
         }
         .container {
             background-color: #ffffff;
-            border-radius: 12px;
+            border-radius: 2px;
             padding: 32px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
@@ -24,17 +24,17 @@
             text-align: center;
             margin-bottom: 32px;
             padding-bottom: 24px;
-            border-bottom: 3px solid #06b6d4;
+            border-bottom: 3px solid #202127;
         }
         .header h1 {
-            color: #0e7490;
+            color: #202127;
             margin: 0 0 8px 0;
             font-size: 28px;
         }
         .success-icon {
             width: 64px;
             height: 64px;
-            background-color: #10b981;
+            background-color: #202127;
             border-radius: 50%;
             display: inline-flex;
             align-items: center;
@@ -48,11 +48,11 @@
             font-weight: bold;
         }
         .order-info {
-            background-color: #f0f9ff;
-            border-left: 4px solid #0ea5e9;
+            background-color: #efeee9;
+            border-left: 4px solid #202127;
             padding: 16px;
             margin: 24px 0;
-            border-radius: 4px;
+            border-radius: 2px;
         }
         .order-info table {
             width: 100%;
@@ -63,13 +63,13 @@
         }
         .order-info td:first-child {
             font-weight: 600;
-            color: #0369a1;
+            color: #202127;
             width: 140px;
         }
         .section-title {
             font-size: 20px;
             font-weight: 700;
-            color: #0e7490;
+            color: #202127;
             margin: 24px 0 16px 0;
             padding-bottom: 8px;
             border-bottom: 2px solid #e5e7eb;
@@ -83,13 +83,13 @@
         .detail-box {
             background-color: #f9fafb;
             padding: 16px;
-            border-radius: 8px;
+            border-radius: 2px;
         }
         .detail-box h3 {
             margin: 0 0 12px 0;
             font-size: 14px;
             font-weight: 600;
-            color: #374151;
+            color: #202127;
             text-transform: uppercase;
         }
         .detail-box p {
@@ -106,7 +106,7 @@
             padding: 12px;
             text-align: left;
             font-weight: 600;
-            color: #374151;
+            color: #202127;
             border-bottom: 2px solid #e5e7eb;
         }
         .items-table td {
@@ -126,7 +126,7 @@
             margin: 24px 0;
             padding: 20px;
             background-color: #f9fafb;
-            border-radius: 8px;
+            border-radius: 2px;
         }
         .totals table {
             width: 100%;
@@ -146,34 +146,34 @@
         .totals .total-row td {
             font-size: 20px;
             font-weight: 700;
-            color: #0e7490;
+            color: #202127;
             padding-top: 16px;
         }
         .status-badge {
             display: inline-block;
             padding: 4px 12px;
-            border-radius: 12px;
+            border-radius: 2px;
             font-size: 13px;
             font-weight: 600;
         }
         .status-paid {
-            background-color: #d1fae5;
-            color: #065f46;
+            background-color: #e6e5df;
+            color: #202127;
         }
         .status-pending {
-            background-color: #fef3c7;
-            color: #92400e;
+            background-color: #e6e5df;
+            color: #202127;
         }
         .info-box {
-            background-color: #dbeafe;
-            border-left: 4px solid #3b82f6;
+            background-color: #e6e5df;
+            border-left: 4px solid #202127;
             padding: 16px;
             margin: 24px 0;
-            border-radius: 4px;
+            border-radius: 2px;
         }
         .info-box h3 {
             margin: 0 0 12px 0;
-            color: #1e40af;
+            color: #202127;
             font-size: 16px;
         }
         .info-box ul {
@@ -181,22 +181,22 @@
             padding-left: 20px;
         }
         .info-box li {
-            color: #1e3a8a;
+            color: #202127;
             margin: 6px 0;
         }
         .button {
             display: inline-block;
             padding: 14px 28px;
-            background: linear-gradient(to right, #0891b2, #2563eb);
+            background: #202127;
             color: white;
             text-decoration: none;
-            border-radius: 8px;
+            border-radius: 2px;
             font-weight: 600;
             text-align: center;
             margin: 20px 0;
         }
         .button:hover {
-            background: linear-gradient(to right, #0e7490, #1d4ed8);
+            background: #202127;
         }
         .footer {
             text-align: center;
@@ -207,7 +207,7 @@
             font-size: 14px;
         }
         .footer a {
-            color: #0891b2;
+            color: #202127;
             text-decoration: none;
         }
         @media only screen and (max-width: 600px) {
@@ -229,10 +229,23 @@
             }
         }
     </style>
+@include('emails.partials.lunar-style')
+<style>
+.items-table { table-layout:fixed; }
+.items-table th,.items-table td,.order-info td,.detail-box p { overflow-wrap:anywhere;word-break:normal; }
+.items-table th:first-child { width:36%; }
+@media only screen and (max-width:600px) {
+.container { padding:16px!important; }
+.order-info td:first-child { width:42%; }
+.items-table { font-size:12px; }
+.items-table th,.items-table td { padding:8px 4px; }
+.customer-details,.detail-box { min-width:0; }
+}
+</style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
+        <div class="header"><div style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:800;letter-spacing:-1px;color:#faf9f5;margin-bottom:18px">9YT !TRYBE<sup style="font-size:12px;vertical-align:super">°</sup></div>
             <div class="success-icon"></div>
             <h1>Order Confirmed!</h1>
             <p style="color: #6b7280; font-size: 16px; margin: 0;">Thank you for your purchase</p>
@@ -286,7 +299,7 @@
             <thead>
                 <tr>
                     <th>Product</th>
-                    <th style="text-align: center;">Quantity</th>
+                    <th style="text-align: center;">Qty</th>
                     <th style="text-align: right;">Price</th>
                     <th style="text-align: right;">Subtotal</th>
                 </tr>
@@ -302,8 +315,8 @@
                         </div>
                     </td>
                     <td style="text-align: center;">{{ $item->quantity }}</td>
-                    <td style="text-align: right;">GH₵{{ number_format($item->price, 2) }}</td>
-                    <td style="text-align: right;"><strong>GH₵{{ number_format($item->subtotal, 2) }}</strong></td>
+                    <td style="text-align: right;">{{ formatPrice($item->price) }}</td>
+                    <td style="text-align: right;"><strong>{{ formatPrice($item->subtotal) }}</strong></td>
                 </tr>
                 @endforeach
             </tbody>
@@ -313,21 +326,21 @@
             <table>
                 <tr>
                     <td>Subtotal:</td>
-                    <td>GH₵{{ number_format($order->subtotal, 2) }}</td>
+                    <td>{{ formatPrice($order->subtotal) }}</td>
                 </tr>
                 <tr>
                     <td>Shipping:</td>
                     <td>
                         @if($order->shipping_fee > 0)
-                            GH₵{{ number_format($order->shipping_fee, 2) }}
+                            {{ formatPrice($order->shipping_fee) }}
                         @else
-                            <span style="color: #10b981; font-weight: 700;">FREE</span>
+                            <span style="color: #202127; font-weight: 700;">FREE</span>
                         @endif
                     </td>
                 </tr>
                 <tr class="total-row">
                     <td>Total:</td>
-                    <td>GH₵{{ number_format($order->total, 2) }}</td>
+                    <td>{{ formatPrice($order->total) }}</td>
                 </tr>
             </table>
         </div>
@@ -359,7 +372,7 @@
 
         <div class="footer">
             <p>Need help? Contact us at <a href="mailto:support@9yttrybe.com">support@9yttrybe.com</a></p>
-            <p style="margin-top: 16px;">&copy; {{ date('Y') }} 9yt !Trybe. All rights reserved.</p>
+            <p style="margin-top: 16px;">&copy; {{ date('Y') }} 9YT !TRYBE°. All rights reserved.</p>
             <p style="margin-top: 8px;">
                 <a href="{{ route('shop.index') }}">Continue Shopping</a> |
                 <a href="{{ route('home') }}">Visit Our Website</a>

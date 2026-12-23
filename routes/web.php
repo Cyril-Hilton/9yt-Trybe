@@ -45,8 +45,17 @@ Route::prefix('auth')->name('auth.social.')->group(function () {
 Route::get('/', [App\Http\Controllers\Public\EventController::class, 'home'])
     ->name('home')
     ->middleware('cache.response:600'); // 10 minutes cache
+Route::post('/api/growth/interest', App\Http\Controllers\Public\GrowthInterestController::class)
+    ->name('growth.interest')->middleware('throttle:20,1');
+
+Route::get('/api/operations/technical-incidents', \App\Http\Controllers\TechnicalIncidentController::class)->middleware('throttle:12,1')->name('operations.technical-incidents');
+Route::post('/api/operations/repair-notice', \App\Http\Controllers\OperationsRepairNoticeController::class)
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->middleware('throttle:6,1')->name('operations.repair-notice');
 
 // SEO - Sitemap for search engines
+Route::get('/api/event-areas', [App\Http\Controllers\Public\EventController::class, 'areas'])->name('api.event-areas');
+
 Route::get('/sitemap.xml', [App\Http\Controllers\SitemapController::class, 'index'])
     ->name('sitemap')
     ->middleware('cache.response:21600');
@@ -59,6 +68,11 @@ Route::get('/search/quick', [App\Http\Controllers\SearchController::class, 'quic
 Route::get('/news', [App\Http\Controllers\Public\NewsController::class, 'index'])
     ->name('news.index')
     ->middleware('cache.response:1800'); // 30 minutes cache
+Route::get('/news/{slug}', [App\Http\Controllers\Public\NewsController::class, 'show'])->name('news.show');
+Route::get('/places', [App\Http\Controllers\Public\PlacesDirectoryController::class, 'index'])->name('places.index');
+Route::get('/places/{country}/{city}', [App\Http\Controllers\Public\CityEventGuideController::class, 'show'])
+    ->where(['country' => '[A-Z]{2}', 'city' => '[a-z0-9][a-z0-9-]{0,90}'])->name('places.city');
+Route::get('/places/{area}', [App\Http\Controllers\Public\PlacesDirectoryController::class, 'index'])->name('places.area');
 Route::get('/api/news', [App\Http\Controllers\Public\NewsController::class, 'index'])->name('api.news.index');
 
 // Blog (How-tos, What's on)
@@ -73,9 +87,11 @@ Route::get('/this-weekend', [SeoLandingController::class, 'weekend'])->name('seo
 Route::get('/locations/{region}', [SeoLandingController::class, 'region'])->name('seo.region')->middleware('cache.response:1800');
 
 // Chat Routes (Available for all users - guest, authenticated, company)
-Route::post('/chat/send', [App\Http\Controllers\ChatController::class, 'store'])->name('chat.send');
+Route::post('/chat/send', [App\Http\Controllers\ChatController::class, 'store'])->name('chat.send')->middleware('throttle:10,1');
 Route::get('/chat/history', [App\Http\Controllers\ChatController::class, 'history'])->name('chat.history');
 Route::post('/chat/{id}/read', [App\Http\Controllers\ChatController::class, 'markRead'])->name('chat.read');
+
+Route::get('/chat/{id}/screenshot', [App\Http\Controllers\ChatController::class, 'screenshot'])->name('chat.screenshot')->middleware('throttle:30,1');
 
 // Holiday API Endpoints
 Route::prefix('api/holidays')->group(function () {
@@ -86,9 +102,13 @@ Route::prefix('api/holidays')->group(function () {
     Route::get('/year', [App\Http\Controllers\Api\HolidayController::class, 'getYearHolidays'])->name('api.holidays.year');
 });
 
+// Resolve a selected discovery area separately from device GPS.
+Route::get('/api/discovery-location', [App\Http\Controllers\NearbyVenuesController::class, 'resolveLocation'])->middleware('throttle:30,1');
+
 // Nearby Venues API (Google Places Integration)
 Route::get('/api/nearby-venues', [App\Http\Controllers\NearbyVenuesController::class, 'searchNearby'])->name('api.nearby.venues');
 Route::get('/api/venue-photo/{photoReference}', [App\Http\Controllers\NearbyVenuesController::class, 'getPhoto'])->name('api.venue.photo');
+Route::get('/api/venue-map-preview', [App\Http\Controllers\NearbyVenuesController::class, 'getMapPreview'])->middleware(['signed', 'throttle:60,1'])->name('api.venue.map-preview');
 Route::get('/api/get-location', [App\Http\Controllers\NearbyVenuesController::class, 'getLocationFromIP'])->name('api.get.location');
 
 // Legal Pages
@@ -137,6 +157,8 @@ Route::get('/categories/{slug}', [App\Http\Controllers\Public\EventController::c
     ->name('categories.show');
 Route::get('/events/{slug}', [App\Http\Controllers\Public\EventController::class, 'show'])
     ->name('events.show');
+Route::post('/events/{slug}/external-booking', App\Http\Controllers\Public\ExternalEventBookingController::class)
+    ->middleware('throttle:30,1')->name('events.external-booking');
 Route::post('/events/{slug}/like', [App\Http\Controllers\Public\EventController::class, 'like'])
     ->name('events.like');
 Route::post('/events/{event}/follow-organization', [App\Http\Controllers\Public\EventController::class, 'followOrganization'])
@@ -406,6 +428,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
 
+        Route::get('/operations', [\App\Http\Controllers\Admin\OperationsController::class, 'index'])->name('operations.index');
+
         // Company Management
         Route::resource('companies', AdminCompanyController::class);
         Route::post('/companies/{company}/suspend', [AdminCompanyController::class, 'suspend'])
@@ -645,6 +669,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/contact-messages/bulk-mark-read', [App\Http\Controllers\Admin\AdminContactController::class, 'bulkMarkAsRead'])
             ->name('contact.bulk-mark-read');
 
+        Route::get('/spotlight', [App\Http\Controllers\Admin\SpotlightController::class,'index'])->name('spotlight.index');
+        Route::post('/spotlight', [App\Http\Controllers\Admin\SpotlightController::class,'update'])->name('spotlight.update');
         // Platform Settings & Fee Configuration
         Route::get('/settings', [App\Http\Controllers\Admin\AdminSettingsController::class, 'index'])
             ->name('settings.index');
@@ -1042,3 +1068,13 @@ if (config('services.indexnow.key')) {
             ->header('Content-Type', 'text/plain');
     });
 }
+
+// Explicit visitor language choice; normal web CSRF/session protection applies.
+Route::post('/language', [\App\Http\Controllers\Localization\LanguageController::class, 'update'])->name('language.update');
+Route::post('/language/dismiss', [\App\Http\Controllers\Localization\LanguageController::class, 'dismiss'])->name('language.dismiss');
+Route::get('/language/suggestion', [\App\Http\Controllers\Localization\LanguageController::class, 'suggestion'])->name('language.suggestion');
+
+Route::get('/outreach/unsubscribe/{prospect}', [\App\Http\Controllers\Public\OutreachOptOutController::class, 'show'])->middleware('signed')->name('outreach.unsubscribe');
+Route::post('/outreach/unsubscribe/{prospect}', [\App\Http\Controllers\Public\OutreachOptOutController::class, 'update'])->middleware('signed')->name('outreach.unsubscribe.confirm');
+
+Route::get('/language/country', [\App\Http\Controllers\Localization\LanguageController::class, 'country'])->middleware('throttle:30,1')->name('language.country');

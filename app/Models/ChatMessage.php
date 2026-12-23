@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
+use App\Mail\ChatReplyNotification;
+use App\Mail\NewChatMessage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\NewChatMessage;
 
 class ChatMessage extends Model
 {
@@ -20,6 +21,9 @@ class ChatMessage extends Model
         'replied_at',
         'is_read',
         'status',
+        'screenshot_path',
+        'diagnostic_status',
+        'diagnostic_summary',
     ];
 
     protected $casts = [
@@ -65,7 +69,7 @@ class ChatMessage extends Model
         if ($this->user_id) {
             return $this->user->name;
         } elseif ($this->company_id) {
-            return $this->company->name . ' (Organizer)';
+            return $this->company->name.' (Organizer)';
         } else {
             return $this->name ?? 'Guest';
         }
@@ -100,9 +104,9 @@ class ChatMessage extends Model
         // Send email notification to user
         if ($this->sender_email) {
             try {
-                Mail::to($this->sender_email)->send(new \App\Mail\ChatReplyNotification($this));
+                Mail::to($this->sender_email)->send(new ChatReplyNotification($this));
             } catch (\Exception $e) {
-                \Log::error('Failed to send chat reply notification: ' . $e->getMessage());
+                \Log::error('Failed to send chat reply notification: '.$e->getMessage());
             }
         }
     }
@@ -116,7 +120,7 @@ class ChatMessage extends Model
         try {
             Mail::to($adminEmail)->send(new NewChatMessage($chatMessage));
         } catch (\Exception $e) {
-            \Log::error('Failed to send admin notification: ' . $e->getMessage());
+            \Log::error('Failed to send admin notification: '.$e->getMessage());
         }
     }
 }

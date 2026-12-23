@@ -7,13 +7,13 @@
     <div class="mb-8">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <h1 class="text-3xl font-bold text-white mb-2">Team Application Management</h1>
+                <x-lunar-detail-heading>Team Application Management</x-lunar-detail-heading>
                 <p class="text-gray-400">Review and approve team member applications</p>
             </div>
             <a href="{{ route('admin.team.create') }}"
                class="inline-flex items-center justify-center px-5 py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">
-                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                <svg stroke-width="1.5" class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                 </svg>
                 Add Team Member
             </a>
@@ -179,8 +179,8 @@
                 @empty
                 <tr>
                     <td colspan="7" class="px-6 py-12 text-center">
-                        <svg class="mx-auto h-12 w-12 text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        <svg stroke-width="1.5" class="mx-auto h-12 w-12 text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
                         </svg>
                         <p class="text-gray-400">No applications found</p>
                     </td>
@@ -317,8 +317,8 @@ function closeDetailsModal() {
     document.getElementById('detailsModal').style.display = 'none';
 }
 
-function approveMember(id) {
-    if (confirm('Are you sure you want to approve this application?')) {
+async function approveMember(id) {
+    if (await TrybeUI.confirm('Are you sure you want to approve this application?')) {
         document.getElementById('approve-form-' + id).submit();
     }
 }
@@ -333,8 +333,8 @@ function closeRejectModal() {
     document.getElementById('rejectModal').style.display = 'none';
 }
 
-function deleteMember(id, name) {
-    if (confirm('Are you sure you want to delete ' + name + '\'s application? This action cannot be undone.')) {
+async function deleteMember(id, name) {
+    if (await TrybeUI.confirm('Are you sure you want to delete ' + name + '\'s application? This action cannot be undone.')) {
         document.getElementById('delete-form-' + id).submit();
     }
 }

@@ -1,0 +1,10 @@
+{
+  "name": "Countries States Cities Database",
+  "source": "https://github.com/dr5hn/countries-states-cities-database",
+  "release": "v6.2.0-export.1",
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "changes": "Selected country ISO2/name, state code/name and city names; grouped into country files. Derived geographic data only, separate from application/customer data.",
+  "countries": 250,
+  "regions": 5327,
+  "cities": 160261
+}

@@ -7,7 +7,7 @@
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-6">
-            <h1 class="text-3xl font-bold text-gray-900">Payouts</h1>
+            <x-lunar-detail-heading>Payouts</x-lunar-detail-heading>
             <p class="mt-2 text-gray-600">Track your earnings and payout history</p>
         </div>
 
@@ -26,48 +26,48 @@
         <!-- Stats Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <!-- Total Earned -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-600">Total Earned</p>
-                        <p class="text-3xl font-bold text-gray-900">GH₵{{ number_format($stats['total_earned'], 2) }}</p>
+                        <p class="text-3xl font-bold text-gray-900">{{ formatPrice($stats['total_earned']) }}</p>
                         <p class="text-xs text-gray-500 mt-1">All-time revenue</p>
                     </div>
                     <div class="p-3 bg-green-100 rounded-lg">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
                 </div>
             </div>
 
             <!-- Pending Payout -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-600">Pending Payout</p>
-                        <p class="text-3xl font-bold text-yellow-600">GH₵{{ number_format($stats['pending_payout'], 2) }}</p>
+                        <p class="text-3xl font-bold text-yellow-600">{{ formatPrice($stats['pending_payout']) }}</p>
                         <p class="text-xs text-gray-500 mt-1">Awaiting processing</p>
                     </div>
                     <div class="p-3 bg-yellow-100 rounded-lg">
-                        <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
                 </div>
             </div>
 
             <!-- Completed Payout -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-600">Completed Payout</p>
-                        <p class="text-3xl font-bold text-green-600">GH₵{{ number_format($stats['completed_payout'], 2) }}</p>
+                        <p class="text-3xl font-bold text-green-600">{{ formatPrice($stats['completed_payout']) }}</p>
                         <p class="text-xs text-gray-500 mt-1">Already paid</p>
                     </div>
                     <div class="p-3 bg-green-100 rounded-lg">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
                 </div>
@@ -75,15 +75,15 @@
         </div>
 
         <!-- Payouts Table -->
-        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="lunar-panel bg-white rounded-lg shadow-md overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200">
                 <h2 class="text-xl font-bold text-gray-900">Payout History</h2>
             </div>
 
             @if($payouts->isEmpty())
             <div class="text-center py-12">
-                <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                <svg stroke-width="1.5" class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
                 </svg>
                 <h3 class="text-lg font-medium text-gray-900 mb-2">No payouts yet</h3>
                 <p class="text-gray-600 mb-4">Payouts will appear here once you start selling tickets</p>
@@ -117,13 +117,13 @@
                                 <div class="text-sm font-medium text-gray-900">{{ $payout->event ? Str::limit($payout->event->title, 30) : 'Event not found' }}</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                GH₵{{ number_format($payout->gross_amount, 2) }}
+                                {{ formatPrice($payout->gross_amount) }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">
-                                -GH₵{{ number_format($payout->platform_fee, 2) }}
+                                -{{ formatPrice($payout->platform_fee) }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600">
-                                GH₵{{ number_format($payout->net_amount, 2) }}
+                                {{ formatPrice($payout->net_amount) }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                                 @if($payout->paymentAccount)
@@ -179,8 +179,8 @@
         <!-- Info Box -->
         <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-6">
             <div class="flex items-start gap-3">
-                <svg class="w-6 h-6 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <svg stroke-width="1.5" class="w-6 h-6 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <div class="text-sm text-blue-900">
                     <p class="font-semibold mb-2">About Payouts</p>

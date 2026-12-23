@@ -40,7 +40,7 @@ class AiAssistController extends Controller
         if (!$result) {
             return response()->json([
                 'success' => false,
-                'message' => 'The AI assistant is currently over-capacity or improperly configured. Please verify your API keys or try again in a few moments.'
+                'message' => 'AI drafting is temporarily unavailable. You can keep writing your event details and try again shortly.'
             ], 503);
         }
 
@@ -64,7 +64,7 @@ class AiAssistController extends Controller
         if (!$result) {
             return response()->json([
                 'success' => false,
-                'message' => 'AI is unavailable right now. Please try again shortly.',
+                'message' => 'AI drafting is temporarily unavailable. You can write your message and try again shortly.',
             ], 503);
         }
 

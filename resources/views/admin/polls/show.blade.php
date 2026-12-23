@@ -9,12 +9,12 @@
         <div class="flex items-center justify-between">
             <div>
                 <a href="{{ route('admin.polls.index') }}" class="text-gray-400 hover:text-white mb-2 inline-flex items-center">
-                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    <svg stroke-width="1.5" class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
                     Back to Polls
                 </a>
-                <h1 class="text-2xl sm:text-3xl font-bold text-white">{{ $poll->title }}</h1>
+                <x-lunar-detail-heading>{{ $poll->title }}</x-lunar-detail-heading>
                 <p class="text-gray-400 mt-1">Created by {{ $poll->company->name ?? 'Unknown' }}</p>
             </div>
             <div class="flex items-center gap-3">
@@ -44,7 +44,7 @@
         </div>
         <div class="bg-gradient-to-br from-green-600 to-emerald-600 rounded-xl p-6">
             <p class="text-green-100 text-sm mb-1">Revenue</p>
-            <p class="text-2xl font-bold text-white">GH₵{{ number_format($analytics['total_revenue'], 2) }}</p>
+            <p class="text-2xl font-bold text-white">{{ formatPrice($analytics['total_revenue']) }}</p>
         </div>
         <div class="bg-gradient-to-br from-blue-600 to-cyan-600 rounded-xl p-6">
             <p class="text-blue-100 text-sm mb-1">Unique Voters</p>
@@ -79,7 +79,7 @@
                         <p class="text-gray-400 text-sm">Voting Type</p>
                         <p class="text-white font-medium">{{ ucfirst($poll->voting_type) }}
                             @if($poll->voting_type === 'paid')
-                            <span class="text-green-400">(GH₵{{ number_format($poll->vote_price, 2) }}/vote)</span>
+                            <span class="text-green-400">({{ formatPrice($poll->vote_price) }}/vote)</span>
                             @endif
                         </p>
                     </div>
@@ -133,7 +133,7 @@
                     </form>
                     @endif
 
-                    <form action="{{ route('admin.polls.destroy', $poll) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this poll? This action cannot be undone.');">
+                    <form action="{{ route('admin.polls.destroy', $poll) }}" method="POST" onsubmit="return !!window.TrybeUI && TrybeUI.confirmForm(this,event,'Are you sure you want to delete this poll? This action cannot be undone.')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
@@ -207,8 +207,8 @@
                 </div>
                 @else
                 <div class="text-center py-12">
-                    <svg class="w-16 h-16 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    <svg stroke-width="1.5" class="w-16 h-16 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
                     </svg>
                     <h4 class="text-gray-400 font-medium">No contestants yet</h4>
                     <p class="text-gray-500 text-sm">The organizer hasn't added any contestants</p>

@@ -189,7 +189,7 @@ class EventCheckoutController extends Controller
     protected function initializePaystackPayment(EventOrder $order, string $paymentMethod = 'all')
     {
         if (!config('services.paystack.secret_key')) {
-            return back()->with('error', 'Payment gateway not configured. Please contact support.');
+            return back()->with('error', 'Payments are temporarily unavailable. Please try again shortly.');
         }
 
         try {
@@ -262,7 +262,10 @@ class EventCheckoutController extends Controller
 
             $data = $response->json();
 
-            if ($response->successful() && $data['status'] && $data['data']['status'] === 'success') {
+            if ($response->successful() && ($data['status'] ?? false) && ($data['data']['status'] ?? '') === 'success'
+                && ($data['data']['reference'] ?? '') === $reference
+                && strtoupper($data['data']['currency'] ?? '') === 'GHS'
+                && (int) ($data['data']['amount'] ?? -1) === (int) round((float) $order->total * 100)) {
                 // Payment successful - complete order
                 $this->ticketService->completeOrder($order, [
                     'payment_method' => 'paystack',
@@ -274,7 +277,7 @@ class EventCheckoutController extends Controller
                     ->with('success', 'Payment successful! Your tickets have been sent to your email.');
             } else {
                 // Payment failed
-                $order->update([
+                if ($order->fresh()->payment_status !== 'completed') $order->update([
                     'payment_status' => 'failed',
                     'payment_response' => json_encode($data),
                 ]);
@@ -286,7 +289,7 @@ class EventCheckoutController extends Controller
             \Log::error('Payment verification error: ' . $e->getMessage());
 
             return redirect()->route('events.show', $order->event->slug)
-                ->with('error', 'Payment verification error. Please contact support.');
+                ->with('error', 'We could not finish confirming your tickets. If you were charged, do not pay again. Contact support with order reference ' . $order->order_number . '.');
         }
     }
 
@@ -296,8 +299,9 @@ class EventCheckoutController extends Controller
             ->with(['event', 'attendees.ticket'])
             ->firstOrFail();
 
-        // Get authenticated user ID from either guard
-        $currentUserId = Auth::check() ? Auth::id() : (Auth::guard('company')->check() ? Auth::guard('company')->id() : null);
+        // Organizer IDs and attendee IDs belong to different accounts/tables.
+        // Ticket purchases are owned by the attendee account.
+        $currentUserId = Auth::guard('web')->id();
 
         // Ensure user can view this order
         if (!$currentUserId) {

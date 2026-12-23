@@ -16,8 +16,8 @@
             </nav>
             <div class="flex justify-between items-center">
                 <div>
-                    <h1 class="text-3xl font-bold text-gray-900">Event Analytics</h1>
-                    <p class="mt-2 text-gray-600">{{ $event->title }}</p>
+                    <x-lunar-detail-heading>Event Analytics</x-lunar-detail-heading>
+                    <p class="mt-2 text-gray-600" data-user-content>{{ $event->title }}</p>
                 </div>
                 <div class="text-right">
                     <p class="text-sm text-gray-600">Event Date</p>
@@ -29,7 +29,7 @@
         <!-- Stats Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
             <!-- Total Views -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-600">Total Views</p>
@@ -37,16 +37,16 @@
                         <p class="text-xs text-gray-500 mt-1">{{ number_format($stats['unique_viewers']) }} unique</p>
                     </div>
                     <div class="p-3 bg-blue-100 rounded-lg">
-                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                         </svg>
                     </div>
                 </div>
             </div>
 
             <!-- Total Likes -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-600">Total Likes</p>
@@ -61,7 +61,7 @@
             </div>
 
             <!-- Tickets Sold -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-600">Tickets Sold</p>
@@ -69,23 +69,23 @@
                         <p class="text-xs text-gray-500 mt-1">{{ number_format($stats['total_orders']) }} orders</p>
                     </div>
                     <div class="p-3 bg-green-100 rounded-lg">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
                         </svg>
                     </div>
                 </div>
             </div>
 
             <!-- Total Revenue -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-600">Total Revenue</p>
-                        <p class="text-3xl font-bold text-green-600">GH₵{{ number_format($stats['total_revenue'], 2) }}</p>
+                        <p class="text-3xl font-bold text-green-600">{{ formatPrice($stats['total_revenue']) }}</p>
                     </div>
                     <div class="p-3 bg-green-100 rounded-lg">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
                 </div>
@@ -95,7 +95,7 @@
         <!-- Secondary Stats -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <!-- Orders Breakdown -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Orders Status</h3>
                 <div class="space-y-3">
                     <div class="flex justify-between items-center">
@@ -114,7 +114,7 @@
             </div>
 
             <!-- Check-in Status -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Check-in Status</h3>
                 <div class="space-y-3">
                     <div class="flex justify-between items-center">
@@ -137,7 +137,7 @@
             </div>
 
             <!-- Engagement -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Engagement</h3>
                 <div class="space-y-3">
                     <div class="flex justify-between items-center">
@@ -157,7 +157,7 @@
         </div>
 
         <!-- Ticket Sales Breakdown -->
-        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
             <h2 class="text-xl font-bold text-gray-900 mb-4">Ticket Sales Breakdown</h2>
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">
@@ -188,12 +188,12 @@
                                 @if($ticket['type'] === 'free')
                                     <span class="text-green-600 font-semibold">FREE</span>
                                 @else
-                                    GH₵{{ number_format($ticket['price'], 2) }}
+                                    {{ formatPrice($ticket['price']) }}
                                 @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">{{ number_format($ticket['sold']) }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $ticket['total_quantity'] }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-green-600">GH₵{{ number_format($ticket['revenue'], 2) }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-green-600">{{ formatPrice($ticket['revenue']) }}</td>
                         </tr>
                         @empty
                         <tr>
@@ -206,7 +206,7 @@
         </div>
 
         <!-- Sales Chart -->
-        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
             <h2 class="text-xl font-bold text-gray-900 mb-4">Sales Trend (Last 30 Days)</h2>
             @if($dailySales->count() > 0)
             <div class="h-64">
@@ -214,8 +214,8 @@
             </div>
             @else
             <div class="text-center py-12 text-gray-500">
-                <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                <svg stroke-width="1.5" class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
                 <p>No sales data available yet</p>
             </div>
@@ -224,7 +224,7 @@
 
         <!-- Traffic Sources -->
         @if($viewSources->count() > 0)
-        <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
             <h2 class="text-xl font-bold text-gray-900 mb-4">Top Traffic Sources</h2>
             <div class="space-y-3">
                 @foreach($viewSources as $source)

@@ -38,7 +38,7 @@ class FormBuilderController extends Controller
             'required' => ['boolean'],
             'placeholder' => ['nullable', 'string', 'max:255'],
             'help_text' => ['nullable', 'string'],
-            'options' => ['nullable', 'string'],
+            'options' => [in_array($request->input('type'), ['select', 'radio', 'checkbox']) ? 'required' : 'nullable', 'string'],
         ]);
 
         // Generate field name from label
@@ -54,7 +54,8 @@ class FormBuilderController extends Controller
 
         // Convert options string to array
         if (!empty($validated['options']) && in_array($validated['type'], ['select', 'radio', 'checkbox'])) {
-            $options = array_map('trim', explode(',', $validated['options']));
+            $options = array_values(array_filter(array_map('trim', explode(',', $validated['options'])), fn ($option) => $option !== ''));
+            if (!$options) { throw \Illuminate\Validation\ValidationException::withMessages(['options' => 'Add at least one choice.']); }
             $validated['options'] = $options;
         } else {
             $validated['options'] = null;
@@ -84,12 +85,13 @@ class FormBuilderController extends Controller
             'required' => ['boolean'],
             'placeholder' => ['nullable', 'string', 'max:255'],
             'help_text' => ['nullable', 'string'],
-            'options' => ['nullable', 'string'],
+            'options' => [in_array($field->type, ['select', 'radio', 'checkbox']) ? 'required' : 'nullable', 'string', 'regex:/\S/'],
         ]);
 
         // Convert options string to array
         if (!empty($validated['options']) && in_array($field->type, ['select', 'radio', 'checkbox'])) {
-            $options = array_map('trim', explode(',', $validated['options']));
+            $options = array_values(array_filter(array_map('trim', explode(',', $validated['options'])), fn ($option) => $option !== ''));
+            if (!$options) { throw \Illuminate\Validation\ValidationException::withMessages(['options' => 'Add at least one choice.']); }
             $validated['options'] = $options;
         } else {
             $validated['options'] = null;
@@ -125,7 +127,7 @@ class FormBuilderController extends Controller
 
         $validated = $request->validate([
             'fields' => ['required', 'array'],
-            'fields.*' => ['required', 'integer', 'exists:conference_fields,id'],
+            'fields.*' => ['required', 'integer', 'distinct', \Illuminate\Validation\Rule::exists('conference_fields', 'id')->where('conference_id', $conference->id)],
         ]);
 
         foreach ($validated['fields'] as $order => $fieldId) {

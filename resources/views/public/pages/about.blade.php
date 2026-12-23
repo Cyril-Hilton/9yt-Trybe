@@ -8,12 +8,12 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Hero Section -->
         <div class="text-center mb-16">
-            <h1 class="text-5xl md:text-6xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent mb-6">About 9yt !Trybe</h1>
+            <x-lunar-page-heading eyebrow="07 / OUR STORY" lead="WE ARE" outline="THE" tail="TRYBE." description="People, culture and unforgettable experiences. This is what brings us together." />
             <div class="w-24 h-1 bg-gradient-to-r from-cyan-600 to-blue-600 mx-auto mb-8"></div>
         </div>
 
         <!-- Mission Statement -->
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 md:p-12 mb-12 border border-gray-200 dark:border-gray-700">
+        <div class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 md:p-12 mb-12 border border-gray-200 dark:border-gray-700">
             <p class="text-lg md:text-xl text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
                 9yt !Trybe is not just a brand; it's a movement. We are a collective of nocturnal enthusiasts
                 who believe in creating authentic, high-energy experiences. Our mission is to foster a vibrant,
@@ -29,7 +29,7 @@
             <h2 class="text-4xl font-bold text-center text-gray-900 dark:text-white mb-12">Meet the Leadership</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <!-- CEO -->
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
+                <div class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
                     <div class="aspect-square bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center">
                         <div class="w-32 h-32 bg-white dark:bg-gray-700 rounded-full flex items-center justify-center">
                             <svg class="w-20 h-20 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
@@ -44,7 +44,7 @@
                 </div>
 
                 <!-- Lead Designer -->
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
+                <div class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
                     <div class="aspect-square bg-gradient-to-br from-cyan-500 to-cyan-500 flex items-center justify-center">
                         <div class="w-32 h-32 bg-white dark:bg-gray-700 rounded-full flex items-center justify-center">
                             <svg class="w-20 h-20 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
@@ -59,7 +59,7 @@
                 </div>
 
                 <!-- Admin -->
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
+                <div class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
                     <div class="aspect-square bg-gradient-to-br from-pink-500 to-red-600 flex items-center justify-center">
                         <div class="w-32 h-32 bg-white dark:bg-gray-700 rounded-full flex items-center justify-center">
                             <svg class="w-20 h-20 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
@@ -74,7 +74,7 @@
                 </div>
 
                 <!-- COO -->
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
+                <div class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
                     <div class="aspect-square bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center">
                         <div class="w-32 h-32 bg-white dark:bg-gray-700 rounded-full flex items-center justify-center">
                             <svg class="w-20 h-20 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
@@ -89,7 +89,7 @@
                 </div>
 
                 <!-- Senior Software Engineer -->
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
+                <div class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
                     <div class="aspect-square bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center">
                         <div class="w-32 h-32 bg-white dark:bg-gray-700 rounded-full flex items-center justify-center">
                             <svg class="w-20 h-20 text-gray-400" fill="currentColor" viewBox="0 0 20 20">

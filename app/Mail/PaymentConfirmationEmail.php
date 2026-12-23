@@ -26,7 +26,7 @@ class PaymentConfirmationEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Payment Processed - {$this->payout->formatted_net_amount} Sent! ✅",
+            subject: "Payment Processed - {$this->payout->formatted_net_amount} Sent! ",
         );
     }
 

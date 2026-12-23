@@ -1,0 +1,10 @@
+/* The shared sky sits behind content and never intercepts controls. */
+body.trybe-night { position:relative;isolation:isolate;background:#060609!important; }
+.dark body.trybe-night { background:#060609!important; }
+.trybe-night .night-sky { z-index:-1; }
+.trybe-night :is(#main-content,.lunar-page,.lunar-auth-grid,.lunar-standalone) { background:transparent!important; }
+.dark .trybe-night :is(main.bg-gray-900,main.bg-black,.min-h-screen.bg-gray-900,.min-h-screen.bg-black,.lunar-page > .bg-gray-900,.lunar-page > .bg-black) { background:transparent!important; }
+.trybe-night .lunar-page > .page-collection { background-color:transparent!important; }
+html:not(.dark) body.trybe-night:not(.lunar-login) { background:var(--lunar-paper)!important; }
+html:not(.dark) .trybe-night:not(.lunar-login) .night-sky { opacity:.12; }
+@media(prefers-reduced-motion:reduce) { .trybe-night .sky-moon,.trybe-night .sky-planet { transform:none!important; } }

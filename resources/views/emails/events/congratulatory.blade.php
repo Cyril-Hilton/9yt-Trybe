@@ -1,5 +1,5 @@
 @component('mail::message')
-# Congratulations on Your Successful Event! 🎉
+# Congratulations on Your Successful Event! 
 
 Hi **{{ $company->name }}**,
 
@@ -29,19 +29,19 @@ Your event **{{ $event->title }}** has concluded, and we're thrilled to share th
     <tr>
         <td style="padding: 12px 8px; border-bottom: 1px solid #eee;">Gross Revenue</td>
         <td style="padding: 12px 8px; border-bottom: 1px solid #eee; text-align: right; font-weight: bold;">
-            GH₵{{ number_format($payout->gross_amount, 2) }}
+            {{ formatPrice($payout->gross_amount) }}
         </td>
     </tr>
     <tr>
         <td style="padding: 12px 8px; border-bottom: 1px solid #eee;">Platform Commission (4%)</td>
         <td style="padding: 12px 8px; border-bottom: 1px solid #eee; text-align: right; color: #666;">
-            -GH₵{{ number_format($payout->platform_fees, 2) }}
+            -{{ formatPrice($payout->platform_fees) }}
         </td>
     </tr>
-    <tr style="background: #f0fdf4;">
-        <td style="padding: 16px 8px; font-size: 18px; font-weight: bold;">💰 Net Payout</td>
+    <tr style="background: #efeee9;">
+        <td style="padding: 16px 8px; font-size: 18px; font-weight: bold;"> Net Payout</td>
         <td style="padding: 16px 8px; text-align: right; font-size: 22px; font-weight: bold; color: #10b981;">
-            GH₵{{ number_format($payout->net_amount, 2) }}
+            {{ formatPrice($payout->net_amount) }}
         </td>
     </tr>
 </table>
@@ -50,10 +50,10 @@ Your event **{{ $event->title }}** has concluded, and we're thrilled to share th
 
 ## Next Step: Receive Your Earnings
 
-To receive your payout of **GH₵{{ number_format($payout->net_amount, 2) }}**, please set up your payment details by choosing one of the following:
+To receive your payout of **{{ formatPrice($payout->net_amount) }}**, please set up your payment details by choosing one of the following:
 
-✅ **Mobile Money** (MTN, Airtel/AT, Telecel)
-✅ **Bank Transfer**
+ **Mobile Money** (MTN, Airtel/AT, Telecel)
+ **Bank Transfer**
 
 @component('mail::button', ['url' => $setupUrl, 'color' => 'success'])
 Set Up Payment Details
@@ -63,18 +63,18 @@ Once you've provided your payment information, our team will process your payout
 
 ---
 
-## Why Choose 9yt !Trybe?
+## Why Choose 9YT !TRYBE°?
 
 We offer the **lowest commission rate in Ghana** at only **4%** - compared to 5-7.5% from competitors. This means **you keep more** of your hard-earned revenue!
 
-Thank you for choosing **9yt !Trybe** for your event. We look forward to hosting your next event!
+Thank you for choosing **9YT !TRYBE°** for your event. We look forward to hosting your next event!
 
 @component('mail::panel')
 **Need Help?** If you have any questions about your payout, feel free to reach out to our support team.
 @endcomponent
 
 Best regards,
-**The 9yt !Trybe Team**
+**The 9YT !TRYBE° Team**
 
 <small style="color: #666;">
 Payout Number: {{ $payout->payout_number }}

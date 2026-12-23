@@ -1,29 +1,29 @@
 @extends('layouts.app')
 
-@section('title', '9yt !Trybe Blog - Guides & What\'s On')
-@section('meta_title', '9yt !Trybe Blog - Guides & What\'s On')
-@section('meta_description', 'How-tos, growth playbooks, and what\'s happening near you on 9yt !Trybe.')
+@section('title', 'Stories and guides | 9YT !TRYBE°')
+@section('meta_title', 'Stories and guides | 9YT !TRYBE°')
+@section('meta_description', 'Original guides, ideas and event roundups to plan your next experience with 9YT !TRYBE°.')
 
 @section('content')
-<section class="py-10 sm:py-14 lg:py-20 bg-white dark:bg-black">
+<section class="py-10 sm:py-14 lg:py-20 ">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div class="grid gap-6">
             <div>
-                <p class="text-sm uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400 font-semibold">Guides & What\'s On</p>
-                <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white">9yt !Trybe Blog</h1>
+                <p class="text-sm uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400 font-semibold">Guides & What's On</p>
+                <x-lunar-page-heading eyebrow="04 / THE JOURNAL" lead="BEYOND" outline="THE" tail="NIGHT." description="Guides, ideas and stories for your next chapter." />
                 <p class="mt-2 text-gray-600 dark:text-gray-300 max-w-2xl">
-                    Practical playbooks for growth, plus weekly roundups of what\'s happening in your city.
+                    Practical playbooks for growth, plus weekly roundups of what's happening in your city.
                 </p>
             </div>
-            <form class="flex w-full sm:w-auto gap-2" method="get" action="{{ route('blog.index') }}">
+            <form class="blog-search-grid lunar-panel p-5" method="get" action="{{ route('blog.index') }}">
                 <input
                     type="text"
                     name="q"
                     value="{{ $search }}"
                     placeholder="Search blog..."
-                    class="w-full sm:w-64 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-cyan-500"
+                    aria-label="Search stories and guides" class="w-full min-w-0 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-cyan-500"
                 >
-                <select name="category" class="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+                <select aria-label="Article category" name="category" class="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
                     <option value="">All categories</option>
                     @foreach($categories as $cat)
                         <option value="{{ $cat }}" {{ $category === $cat ? 'selected' : '' }}>{{ $cat }}</option>
@@ -42,7 +42,7 @@
         @else
             <div class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($articles as $article)
-                    <article class="rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden bg-white dark:bg-gray-900 shadow-sm hover:shadow-md transition">
+                    <article class="page-card lunar-panel rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden bg-white dark:bg-gray-900 shadow-sm hover:shadow-md transition">
                         @if($article->image_url)
                             <a href="{{ route('blog.show', $article->slug) }}">
                                 <img src="{{ $article->image_url }}" alt="{{ $article->title }}" class="w-full h-48 object-cover">
@@ -58,7 +58,7 @@
                                 </span>
                             </div>
                             <h2 class="mt-2 text-lg font-bold text-gray-900 dark:text-white">
-                                <a href="{{ route('blog.show', $article->slug) }}" class="hover:text-cyan-600 dark:hover:text-cyan-400">
+                                <a href="{{ route('blog.show', $article->slug) }}" class="hover:text-cyan-600 dark:hover:text-cyan-400" data-user-content>
                                     {{ $article->title }}
                                 </a>
                             </h2>

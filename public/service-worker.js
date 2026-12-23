@@ -1,44 +1,11 @@
-const STATIC_CACHE = '9yt-trybe-static-v1';
-const STATIC_DESTINATIONS = new Set(['style', 'script', 'image', 'font']);
-
-self.addEventListener('install', () => self.skipWaiting());
-
-self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys()
-            .then((keys) => Promise.all(
-                keys
-                    .filter((key) => key.startsWith('9yt-trybe-static-') && key !== STATIC_CACHE)
-                    .map((key) => caches.delete(key))
-            ))
-            .then(() => self.clients.claim())
-    );
-});
-
-self.addEventListener('fetch', (event) => {
-    const request = event.request;
-    const url = new URL(request.url);
-
-    if (
-        request.method !== 'GET'
-        || url.origin !== self.location.origin
-        || !STATIC_DESTINATIONS.has(request.destination)
-    ) {
-        return;
-    }
-
-    event.respondWith(
-        caches.open(STATIC_CACHE).then(async (cache) => {
-            const cached = await cache.match(request);
-            const network = fetch(request).then((response) => {
-                if (response.ok) {
-                    cache.put(request, response.clone());
-                }
-
-                return response;
-            });
-
-            return cached || network;
-        })
-    );
-});
+const STATIC_CACHE='9yt-trybe-static-v2',PAGE_CACHE='9yt-trybe-public-v1',MEDIA_CACHE='9yt-trybe-media-v1';const STATIC_DESTINATIONS=new Set(['style','script','image','font']);const PUBLIC_PATH=/^\/(?:$|events(?:\/[^/]+)?$|news(?:\/[^/]+)?$|places(?:\/[^/]+)?$|blog(?:\/[^/]+)?$|about$|contact$|gallery$)/;
+self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('9yt-trybe-static-')&&k!==STATIC_CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+async function limitedPut(name,request,response,maxEntries,maxBytes){try{const cache=await caches.open(name);await cache.put(request,response);let keys=await cache.keys();while(keys.length>maxEntries){await cache.delete(keys.shift());}if(maxBytes){let total=0;for(const key of keys){const r=await cache.match(key);total+=Number(r?.headers.get('content-length'))||0;}while(total>maxBytes&&keys.length){const key=keys.shift(),r=await cache.match(key);total-=Number(r?.headers.get('content-length'))||0;await cache.delete(key);}}}catch{/* Storage limits never block playback or navigation. */}}
+async function publicSnapshot(response){let html=await response.text();html=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<form\b[^>]*>[\s\S]*?<\/form>/gi,'').replace(/<meta\b[^>]*name=["']csrf-token["'][^>]*>/gi,'');html=html.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,'');html=html.replace('<body','<body data-offline-preview="true"');const message='<div role="status" style="position:fixed;bottom:12px;left:12px;right:12px;z-index:99999;padding:12px;background:#202127;color:#fff;border:1px solid #888;border-radius:10px;font:13px Arial">Offline preview · saved public content. Connect to sign in, purchase, upload or see live updates.</div><style>.reveal{opacity:1!important;transform:none!important}</style>';return new Response(html.replace('</body>',message+'</body>'),{status:200,headers:{'Content-Type':'text/html; charset=utf-8','X-Trybe-Offline-Snapshot':'1','X-Content-Type-Options':'nosniff'}});}
+async function ranged(request,response){const range=request.headers.get('range');if(!range)return response;const blob=await response.blob(),match=range.match(/^bytes=(\d*)-(\d*)$/);if(!match)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+blob.size}});let start,end;if(!match[1]){start=Math.max(0,blob.size-Number(match[2]));end=blob.size-1;}else{start=Number(match[1]);end=match[2]?Math.min(Number(match[2]),blob.size-1):blob.size-1;}if(start> end||start>=blob.size)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+blob.size}});return new Response(blob.slice(start,end+1),{status:206,headers:{'Content-Type':response.headers.get('content-type')||'video/mp4','Content-Length':String(end-start+1),'Content-Range':`bytes ${start}-${end}/${blob.size}`,'Accept-Ranges':'bytes'}});}
+async function offlineMedia(response){let html=await response.text();const media=await caches.open(MEDIA_CACHE);for(const match of [...html.matchAll(/<video\b([^>]*)>/gi)]){const attrs=match[1],mobile=attrs.match(/data-mobile-src="([^"]+)"/),main=attrs.match(/data-src="([^"]+)"/);let source=null;for(const candidate of [mobile?.[1],main?.[1]]){if(candidate&&await media.match(candidate)){source=candidate;break;}}if(source)html=html.replace(match[0],'<video'+attrs+' src="'+source+'">');}return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','X-Trybe-Offline-Snapshot':'1','X-Content-Type-Options':'nosniff'}});}
+self.addEventListener('fetch',event=>{const request=event.request,url=new URL(request.url);if(request.method!=='GET'||url.origin!==self.location.origin)return;
+if(request.mode==='navigate'){if(!PUBLIC_PATH.test(url.pathname)||url.search)return;event.respondWith((async()=>{try{const response=await fetch(request);if(response.status>=500){const previous=await(await caches.open(PAGE_CACHE)).match(request);if(previous)return offlineMedia(previous);}if(response.ok&&response.headers.get('X-Trybe-Public-Offline')==='1'){event.waitUntil(publicSnapshot(response.clone()).then(snapshot=>limitedPut(PAGE_CACHE,request,snapshot,12,0)));}return response;}catch{const cached=await(await caches.open(PAGE_CACHE)).match(request);return cached?offlineMedia(cached):new Response('<!doctype html><meta name="viewport" content="width=device-width"><title>9YT !TRYBE · Offline</title><h1>You’re offline</h1><p>This page has not been saved yet. Reconnect to browse it.</p>',{status:503,headers:{'Content-Type':'text/html'}});}})());return;}
+if(url.pathname.startsWith('/storage/spotlight/')&&request.destination==='video'){event.respondWith((async()=>{const cache=await caches.open(MEDIA_CACHE),key=url.href,cached=await cache.match(key);if(cached)return ranged(request,cached);const response=await fetch(request);const full206=response.status===206&&/^bytes 0-(\d+)\/(\d+)$/.test(response.headers.get('content-range')||'')&&(()=>{const m=response.headers.get('content-range').match(/^bytes 0-(\d+)\/(\d+)$/);return Number(m[1])+1===Number(m[2]);})();const size=Number(response.headers.get('content-length'))||0;if((response.status===200||full206)&&size>0&&size<=40000000){const copy=response.clone();event.waitUntil((async()=>{const blob=await copy.blob();if(blob.size===size)await limitedPut(MEDIA_CACHE,key,new Response(blob,{status:200,headers:{'Content-Type':response.headers.get('content-type')||'video/mp4','Content-Length':String(size),'Accept-Ranges':'bytes'}}),6,100000000);})().catch(()=>{}));}return response;})());return;}
+if(!STATIC_DESTINATIONS.has(request.destination)||!(/^\/(?:css|js|build|ui|ui-languages)\//.test(url.pathname)||url.pathname.startsWith('/storage/spotlight/')))return;
+event.respondWith((async()=>{const cache=await caches.open(STATIC_CACHE),cached=await cache.match(request);if(cached)return cached;const response=await fetch(request);if(response.ok)event.waitUntil(limitedPut(STATIC_CACHE,request,response.clone(),100,20000000));return response;})());});

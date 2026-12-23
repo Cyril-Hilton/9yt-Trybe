@@ -58,7 +58,7 @@ class StaffAuthController extends Controller
         $smsResult = $this->mnotify->sendSMS($normalizedPhone, $message);
 
         if ($smsResult['success']) {
-            \Log::info("OTP sent via SMS to {$staff->phone}: {$otp}");
+            \Log::info('Scanner verification message sent.');
 
             return back()->with([
                 'otp_sent' => true,
@@ -67,14 +67,10 @@ class StaffAuthController extends Controller
             ]);
         }
 
-        // If SMS fails, log OTP for testing but still proceed
-        \Log::warning("SMS failed for {$staff->phone}, OTP: {$otp}. Error: " . $smsResult['message']);
-
-        return back()->with([
-            'otp_sent' => true,
-            'phone' => $rawPhone,
-            'message' => "OTP sent. For testing (SMS failed), check logs: {$otp}"
-        ]);
+        $staff->update(['otp_code' => null, 'otp_expires_at' => null]);
+        \Log::warning('Scanner verification message could not be delivered.');
+        return back()->withErrors(['phone' => 'We couldn’t send your verification code. Please try again shortly.'])
+            ->withInput(['phone' => $rawPhone]);
     }
 
     /**
@@ -98,11 +94,16 @@ class StaffAuthController extends Controller
             return back()->withErrors(['otp' => 'Invalid verification code.']);
         }
 
+        if (!$staff->isActive()) {
+            return back()->withErrors(['otp' => 'Your scanner account is unavailable. Contact your organizer.']);
+        }
+
         if (!$staff->verifyOTP($validated['otp'])) {
             return back()->withErrors(['otp' => 'Invalid or expired verification code.']);
         }
 
         // Login staff
+        $request->session()->regenerate();
         Auth::guard('staff')->login($staff);
 
         return redirect()->route('staff.scanner');

@@ -79,6 +79,29 @@ class ConferenceController extends Controller
             ->with('success', 'Conference created successfully!');
     }
 
+    public function duplicate(Conference $conference)
+    {
+        abort_unless($conference->company_id === auth()->guard('company')->id(), 403);
+        $copy = \Illuminate\Support\Facades\DB::transaction(function () use ($conference) {
+            $copy = $conference->replicate(['slug', 'online_count', 'in_person_count', 'views_count', 'meta_title', 'meta_description']);
+            $copy->title = Str::limit($conference->title, 245, '') . ' (Copy)';
+            $copy->slug = Str::slug($copy->title) . '-' . Str::random(8);
+            $copy->status = 'inactive';
+            $copy->online_count = 0;
+            $copy->in_person_count = 0;
+            $copy->views_count = 0;
+            $copy->save();
+            foreach (\App\Models\ConferenceField::where('conference_id', $conference->id)->get() as $field) {
+                $fieldCopy = $field->replicate();
+                $fieldCopy->conference_id = $copy->id;
+                $fieldCopy->save();
+            }
+            return $copy;
+        });
+        return redirect()->route('organization.conferences.edit', $copy)
+            ->with('success', 'Conference copied. Review the dates and details before activating it.');
+    }
+
     public function show(Conference $conference)
     {
         $this->authorize('view', $conference);

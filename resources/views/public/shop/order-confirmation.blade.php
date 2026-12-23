@@ -3,17 +3,21 @@
 @section('title', 'Order Confirmation - ' . $order->order_number)
 @section('meta_robots', 'noindex, nofollow')
 
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/lunar-shop.css') }}?v={{ filemtime(public_path('css/lunar-shop.css')) }}">
+@endpush
+
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-gray-50 via-slate-50 to-green-50 dark:from-gray-900 dark:via-slate-900/20 dark:to-slate-800/20 py-12">
+<div class="lunar-shop-flow page-collection min-h-screen bg-gradient-to-br from-gray-50 via-slate-50 to-green-50 dark:from-gray-900 dark:via-slate-900/20 dark:to-slate-800/20 py-12">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Success Message -->
         <div class="text-center mb-8">
             <div class="inline-flex items-center justify-center w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full mb-4">
-                <svg class="w-12 h-12 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                <svg stroke-width="1.5" class="w-12 h-12 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                 </svg>
             </div>
-            <h1 class="text-4xl font-bold gradient-text mb-2">Order Confirmed!</h1>
+            <x-lunar-detail-heading>Order Confirmed!</x-lunar-detail-heading>
             <p class="text-xl text-gray-600 dark:text-gray-400">Thank you for your purchase</p>
         </div>
 
@@ -24,7 +28,7 @@
         @endif
 
         <!-- Order Details -->
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8 border border-gray-200 dark:border-gray-700 mb-6">
+        <div class="lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8 border border-gray-200 dark:border-gray-700 mb-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 pb-6 border-b border-gray-200 dark:border-gray-700">
                 <div>
                     <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase mb-1">Order Number</h2>
@@ -85,8 +89,8 @@
                         <img src="{{ $item->product->image_url }}" alt="{{ $item->product_name }}" class="w-20 h-20 rounded-lg object-cover">
                         @else
                         <div class="w-20 h-20 rounded-lg bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                            <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                            <svg stroke-width="1.5" class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                             </svg>
                         </div>
                         @endif
@@ -97,10 +101,10 @@
                                 @if($item->size) • Size: {{ $item->size }}@endif
                                 @if($item->color) • Color: {{ $item->color }}@endif
                             </p>
-                            <p class="text-sm text-gray-600 dark:text-gray-400">GH₵{{ number_format($item->price, 2) }} each</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">{{ formatPrice($item->price) }} each</p>
                         </div>
                         <div class="text-right">
-                            <p class="font-bold text-gray-900 dark:text-white">GH₵{{ number_format($item->subtotal, 2) }}</p>
+                            <p class="font-bold text-gray-900 dark:text-white">{{ formatPrice($item->subtotal) }}</p>
                         </div>
                     </div>
                     @endforeach
@@ -112,13 +116,13 @@
                 <div class="space-y-2">
                     <div class="flex justify-between text-gray-700 dark:text-gray-300">
                         <span>Subtotal</span>
-                        <span class="font-semibold">GH₵{{ number_format($order->subtotal, 2) }}</span>
+                        <span class="font-semibold">{{ formatPrice($order->subtotal) }}</span>
                     </div>
                     <div class="flex justify-between text-gray-700 dark:text-gray-300">
                         <span>Shipping</span>
                         <span class="font-semibold">
                             @if($order->shipping_fee > 0)
-                                GH₵{{ number_format($order->shipping_fee, 2) }}
+                                {{ formatPrice($order->shipping_fee) }}
                             @else
                                 <span class="text-green-600 dark:text-green-400">FREE</span>
                             @endif
@@ -126,13 +130,13 @@
                     </div>
                     <div class="flex justify-between text-xl font-bold text-gray-900 dark:text-white pt-2 border-t border-gray-200 dark:border-gray-700">
                         <span>Total</span>
-                        <span class="text-cyan-600 dark:text-cyan-400">GH₵{{ number_format($order->total, 2) }}</span>
+                        <span class="text-cyan-600 dark:text-cyan-400">{{ formatPrice($order->total) }}</span>
                     </div>
                 </div>
             </div>
 
             @if($order->notes)
-            <div class="mt-6 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+            <div class="lunar-panel mt-6 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
                 <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Order Notes</h3>
                 <p class="text-gray-700 dark:text-gray-300">{{ $order->notes }}</p>
             </div>
@@ -141,11 +145,11 @@
 
         <!-- Action Buttons -->
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="{{ route('shop.index') }}" class="px-8 py-3 bg-white dark:bg-gray-800 border-2 border-cyan-300 dark:border-cyan-700 text-cyan-600 dark:text-cyan-400 rounded-lg font-semibold hover:bg-cyan-50 dark:hover:bg-gray-700 transition text-center">
+            <a href="{{ route('shop.index') }}" class="shop-secondary px-8 py-3 bg-white dark:bg-gray-800 border-2 border-cyan-300 dark:border-cyan-700 text-cyan-600 dark:text-cyan-400 rounded-lg font-semibold hover:bg-cyan-50 dark:hover:bg-gray-700 transition text-center">
                 Continue Shopping
             </a>
             @auth
-            <a href="{{ route('user.dashboard') }}" class="px-8 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold rounded-lg hover:from-cyan-700 hover:to-blue-700 transition shadow-lg text-center">
+            <a href="{{ route('user.dashboard') }}" class="shop-primary px-8 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold rounded-lg hover:from-cyan-700 hover:to-blue-700 transition shadow-lg text-center">
                 View My Orders
             </a>
             @endauth
@@ -154,8 +158,8 @@
         <!-- Info Box -->
         <div class="mt-8 p-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
             <div class="flex items-start space-x-3">
-                <svg class="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <svg stroke-width="1.5" class="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <div class="flex-1">
                     <h4 class="font-semibold text-blue-900 dark:text-blue-100 mb-1">What's Next?</h4>

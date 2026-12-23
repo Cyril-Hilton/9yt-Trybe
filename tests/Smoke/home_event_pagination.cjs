@@ -1,0 +1,11 @@
+const fs=require('node:fs');const vm=require('node:vm');let checks=0;const check=(v,label)=>{if(!v)throw new Error(label);checks++};let click,removed=false,appended=0,focused=false,behavior;
+const images=Array.from({length:12},(_,i)=>({dataset:{eventImageSrc:`https://venue.example.org/poster-${i}.jpg`}}));
+const cards=Array.from({length:12},()=>({classList:{remove(value){check(value==='reveal','new cards must not remain opacity-hidden')}},focus(){focused=true},scrollIntoView(value){behavior=value.behavior}}));
+const button={disabled:false,hidden:false,addEventListener(type,fn){click=fn},setAttribute(key,value){this[key]=value}};
+const template={content:{cloneNode(){return{querySelectorAll(selector){return selector==='[data-event-card]'?cards:images}}}},remove(){removed=true}};
+const grid={append(){appended+=12},querySelectorAll(){return Array(12+appended)}};const status={textContent:''};
+const container={dataset:{eventTotal:'40'},querySelector(selector){return({'[data-event-more-btn]':button,'[data-event-more-template]':template,'[data-event-more-grid]':grid,'[data-event-more-status]':status})[selector]}};
+const document={querySelector(){return null},querySelectorAll(selector){return selector==='[data-event-more-container]'?[container]:[]}};
+vm.runInNewContext(fs.readFileSync('public/js/event-nearby.js','utf8'),{document,window:{},navigator:{},location:{href:'https://9yttrybe.com/'},URL,matchMedia(){return{matches:true}}});
+check(typeof click==='function','expansion handler works without location form');check(images.every(image=>!image.src),'deferred image URLs stay inactive until click');click();
+check(appended===12&&removed,'exactly12 deferred cards are inserted once');check(images.every(image=>image.src&&!image.dataset.eventImageSrc),'only revealed images receive src');check(focused&&behavior==='instant','focus moves to first new event with reduced-motion scrolling');check(button.hidden&&button['aria-expanded']==='true','expanded action is hidden with accurate ARIA state');check(status.textContent.includes('24 of 40'),'progress reports shown count and real total');click();check(appended===12,'repeated activation cannot exceed24cards');console.log(`PASS ${checks} homepage expansion JS checks. No browser APIs or network requests.`);

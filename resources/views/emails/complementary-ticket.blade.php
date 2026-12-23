@@ -17,7 +17,7 @@
             background-color: #ffffff;
         }
         .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #202127;
             padding: 40px 30px;
             text-align: center;
         }
@@ -28,7 +28,7 @@
             font-weight: 700;
         }
         .header p {
-            color: #e0e7ff;
+            color: #e6e5df;
             margin: 10px 0 0 0;
             font-size: 16px;
         }
@@ -48,11 +48,11 @@
             font-size: 15px;
         }
         .ticket-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 16px;
+            background: #202127;
+            border-radius: 2px;
             padding: 30px;
             margin: 30px 0;
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 10px 30px rgba(32, 33, 39, 0.3);
         }
         .event-name {
             color: #ffffff;
@@ -63,7 +63,7 @@
         }
         .ticket-details {
             background-color: rgba(255, 255, 255, 0.15);
-            border-radius: 12px;
+            border-radius: 2px;
             padding: 20px;
             margin: 20px 0;
         }
@@ -78,7 +78,7 @@
             border-bottom: none;
         }
         .detail-label {
-            color: #e0e7ff;
+            color: #e6e5df;
             font-size: 13px;
             font-weight: 500;
         }
@@ -89,7 +89,7 @@
         }
         .qr-section {
             background-color: #ffffff;
-            border-radius: 12px;
+            border-radius: 2px;
             padding: 25px;
             text-align: center;
             margin: 20px 0;
@@ -100,7 +100,7 @@
             margin: 0 auto 15px;
             padding: 10px;
             background-color: #ffffff;
-            border-radius: 8px;
+            border-radius: 2px;
         }
         .qr-code img {
             width: 100%;
@@ -114,7 +114,7 @@
         .reference-code {
             background-color: #f9fafb;
             border: 2px dashed #d1d5db;
-            border-radius: 8px;
+            border-radius: 2px;
             padding: 15px;
             margin: 20px 0;
             text-align: center;
@@ -134,14 +134,14 @@
             letter-spacing: 1px;
         }
         .important-info {
-            background-color: #fef3c7;
-            border-left: 4px solid #f59e0b;
+            background-color: #e6e5df;
+            border-left: 4px solid #202127;
             padding: 20px;
             margin: 30px 0;
-            border-radius: 8px;
+            border-radius: 2px;
         }
         .important-info h3 {
-            color: #92400e;
+            color: #202127;
             margin: 0 0 12px 0;
             font-size: 16px;
             font-weight: 700;
@@ -149,7 +149,7 @@
         .important-info ul {
             margin: 0;
             padding-left: 20px;
-            color: #78350f;
+            color: #202127;
             font-size: 14px;
             line-height: 1.8;
         }
@@ -166,7 +166,7 @@
             margin: 5px 0;
         }
         .footer a {
-            color: #667eea;
+            color: #202127;
             text-decoration: none;
         }
         @media only screen and (max-width: 600px) {
@@ -188,7 +188,7 @@
                 max-width: 100%;
             }
             .header, .ticket-card {
-                background: #667eea !important;
+                background: #202127 !important;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
@@ -200,12 +200,13 @@
             }
         }
     </style>
+@include('emails.partials.lunar-style')
 </head>
 <body style="margin: 0; padding: 0; background: #f3f4f6; color: #1f2937;">
     <div class="email-container" style="background: #ffffff; color: #1f2937;">
         <!-- Header -->
-        <div class="header" style="background: #4f46e5; color: #ffffff;">
-            <h1>🎟️ Complementary Ticket</h1>
+        <div class="header" style="background: #202127; color: #ffffff;"><div style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:800;letter-spacing:-1px;color:#faf9f5;margin-bottom:18px">9YT !TRYBE<sup style="font-size:12px;vertical-align:super">°</sup></div>
+            <h1>️ Complementary Ticket</h1>
             <p>You've been granted Complement Access! for {{ $attendee->ticket->name }}</p>
         </div>
 
@@ -221,59 +222,59 @@
             <!-- Event Flier -->
             @if($event->flier_path)
                 <div style="text-align: center; margin: 30px 0;">
-                    <img src="{{ $embeddedBannerCid ?? $event->flier_url }}" alt="{{ $event->title }}" style="max-width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                    <img src="{{ $embeddedBannerCid ?? $event->flier_url }}" alt="{{ $event->title }}" style="max-width: 100%; height: auto; border-radius: 2px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
                 </div>
             @endif
 
             <!-- Ticket Card -->
             <!-- Use explicit dark colors here: Gmail mobile dark mode otherwise turns a
                  white ticket card dark while retaining dark detail text. -->
-            <div class="ticket-card" style="background: #4f46e5; color: #ffffff;">
+            <div class="ticket-card" style="background: #202127; color: #ffffff;">
                 <h2 class="event-name" style="color: #ffffff;">{{ $event->title }}</h2>
 
-                <div class="ticket-details" style="background: #3730a3; color: #ffffff;">
+                <div class="ticket-details" style="background: #202127; color: #ffffff;">
                     @if($event->start_date)
                         <div class="detail-row">
-                            <span class="detail-label" style="color: #dbeafe;">Event Date</span>
+                            <span class="detail-label" style="color: #e6e5df;">Event Date</span>
                             <span class="detail-value" style="color: #ffffff;">{{ $event->start_date->format('l, F d, Y') }}</span>
                         </div>
                         <div class="detail-row">
-                            <span class="detail-label" style="color: #dbeafe;">Event Time</span>
+                            <span class="detail-label" style="color: #e6e5df;">Event Time</span>
                             <span class="detail-value" style="color: #ffffff;">{{ $event->start_date->format('g:i A') }}</span>
                         </div>
                     @endif
                     @if($event->location_type === 'venue' && $event->venue_name)
                         <div class="detail-row">
-                            <span class="detail-label" style="color: #dbeafe;">Venue</span>
+                            <span class="detail-label" style="color: #e6e5df;">Venue</span>
                             <span class="detail-value" style="color: #ffffff;">{{ $event->venue_name }}</span>
                         </div>
                     @endif
                     <div class="detail-row">
-                        <span class="detail-label" style="color: #dbeafe;">Ticket Type</span>
+                        <span class="detail-label" style="color: #e6e5df;">Ticket Type</span>
                         <span class="detail-value" style="color: #ffffff;">{{ $attendee->ticket->name }}</span>
                     </div>
                     @if($attendee->ticket->price > 0)
                         <div class="detail-row">
-                            <span class="detail-label" style="color: #dbeafe;">Ticket Value</span>
+                            <span class="detail-label" style="color: #e6e5df;">Ticket Value</span>
                             <span class="detail-value" style="color: #ffffff;">{{ formatPrice($attendee->ticket->price) }}</span>
                         </div>
                     @endif
                     @if($attendee->transport_reserved && $attendee->transport_badge_number && $attendee->transport_seat_number)
                         <div class="detail-row">
-                            <span class="detail-label" style="color: #dbeafe;">Coaster Bus</span>
+                            <span class="detail-label" style="color: #e6e5df;">{{ $event->transport_seat_capacity }}-seat bus</span>
                             <span class="detail-value" style="color: #ffffff;">Badge {{ $attendee->transport_badge_number }}, Seat {{ $attendee->transport_seat_number }}</span>
                         </div>
                         <div class="detail-row">
-                            <span class="detail-label" style="color: #dbeafe;">Service hours</span>
+                            <span class="detail-label" style="color: #e6e5df;">Service hours</span>
                             <span class="detail-value" style="color: #ffffff;">4:00 PM to midnight</span>
                         </div>
                     @endif
                 </div>
 
                 @if($attendee->transport_reserved && $event->transport_pickup_details)
-                    <div style="margin: 18px 0 0; padding: 16px; border-radius: 10px; background: #312e81; color: #ffffff; text-align: left;">
+                    <div style="margin: 18px 0 0; padding: 16px; border-radius: 2px; background: #202127; color: #ffffff; text-align: left;">
                         <strong style="color: #ffffff;">Your private transport reservation</strong><br>
-                        Your Coaster assignment is Badge {{ $attendee->transport_badge_number }}, Seat {{ $attendee->transport_seat_number }}. {{ $event->transport_pickup_details }}
+                        Your bus assignment is Badge {{ $attendee->transport_badge_number }}, Seat {{ $attendee->transport_seat_number }}. {{ $event->transport_pickup_details }}
                     </div>
                 @endif
 
@@ -292,7 +293,7 @@
                             @elseif($attendee->qr_code_path && !str_ends_with($attendee->qr_code_path, '.svg'))
                                 <img src="{{ asset('storage/' . $attendee->qr_code_path) }}" alt="QR Code">
                             @else
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode($attendee->ticket_code) }}" alt="QR Code">
+                                <p>Show the ticket code below for manual entry.</p>
                             @endif
                         @endif
                     </div>
@@ -311,7 +312,7 @@
 
             <!-- Important Information -->
             <div class="important-info">
-                <h3>📋 Important Information</h3>
+                <h3> Important Information</h3>
                 <ul>
                     <li>This is a complimentary ticket issued for you</li>
                     <li>Please arrive at least 30 minutes before the event starts</li>

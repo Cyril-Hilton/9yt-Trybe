@@ -4,24 +4,24 @@
 @section('meta_description', 'Learn how 9yt !Trybe collects, uses, protects, and manages personal information across events, tickets, accounts, and services.')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/30 dark:from-gray-900 dark:via-blue-900/10 dark:to-purple-900/10 py-12">
+<div class="page-collection min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/30 dark:from-gray-900 dark:via-blue-900/10 dark:to-purple-900/10 py-12">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header Section -->
         <div class="text-center mb-12">
             <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full mb-4 shadow-lg">
-                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                <svg stroke-width="1.5" class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                 </svg>
             </div>
-            <h1 class="text-4xl md:text-5xl font-bold mb-4 gradient-text">Privacy Policy</h1>
+            <x-lunar-detail-heading>Privacy Policy</x-lunar-detail-heading>
             <p class="text-lg text-gray-600 dark:text-gray-200">Last Updated: {{ date('F d, Y') }}</p>
         </div>
 
         <!-- Quick Navigation -->
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8 border-t-4 border-blue-500">
+        <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8 border-t-4 border-blue-500">
             <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center">
-                <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                <svg stroke-width="1.5" class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                 </svg>
                 Quick Navigation
             </h3>
@@ -39,7 +39,7 @@
         </div>
 
         <!-- Main Content -->
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+        <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
             <div class="p-8 md:p-12 legal-content">
                 <!-- Section 1 -->
                 <div id="introduction" class="mb-10 scroll-mt-20">
@@ -606,7 +606,7 @@
                             </div>
                         </div>
 
-                        <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border-2 border-pink-200 dark:border-pink-700">
+                        <div class="lunar-panel bg-white dark:bg-gray-800 rounded-lg p-4 border-2 border-pink-200 dark:border-pink-700">
                             <p class="text-gray-700 dark:text-gray-300 font-semibold mb-3">Specific Retention Periods:</p>
                             <div class="space-y-2 text-sm">
                                 <p class="text-gray-700 dark:text-gray-300"><strong>Account Data:</strong> Until account deletion + 30 days</p>
@@ -686,8 +686,8 @@
                             <h3 class="text-lg font-semibold text-violet-900 dark:text-violet-300 mb-2">9.2 How to Exercise Your Rights</h3>
                             <p class="text-sm text-violet-800 dark:text-violet-400 mb-2">To exercise these rights, contact us at:</p>
                             <div class="space-y-1 text-sm">
-                                <p class="text-violet-800 dark:text-violet-400">📧 Email: 9yttrybe@gmail.com</p>
-                                <p class="text-violet-800 dark:text-violet-400">📞 Phone: 0545566524 / 0267825223</p>
+                                <p class="text-violet-800 dark:text-violet-400"> Email: 9yttrybe@gmail.com</p>
+                                <p class="text-violet-800 dark:text-violet-400"> Phone: 0545566524 / 0267825223</p>
                             </div>
                             <p class="text-xs text-violet-700 dark:text-violet-500 mt-3">We will respond within 30 days as required by law.</p>
                         </div>
@@ -996,9 +996,9 @@
                             <h3 class="text-lg font-semibold text-cyan-900 dark:text-cyan-300 mb-4">19.1 Contact Us</h3>
                             <p class="text-sm text-cyan-800 dark:text-cyan-400 mb-3">For privacy-related questions or to exercise your rights:</p>
                             <div class="space-y-2">
-                                <p class="text-sm text-cyan-900 dark:text-cyan-300"><strong>📧 Email:</strong> 9yttrybe@gmail.com</p>
-                                <p class="text-sm text-cyan-900 dark:text-cyan-300"><strong>📞 Phone:</strong> 0545566524 / 0267825223</p>
-                                <p class="text-sm text-cyan-900 dark:text-cyan-300"><strong>📍 Address:</strong> Ghana</p>
+                                <p class="text-sm text-cyan-900 dark:text-cyan-300"><strong> Email:</strong> 9yttrybe@gmail.com</p>
+                                <p class="text-sm text-cyan-900 dark:text-cyan-300"><strong> Phone:</strong> 0545566524 / 0267825223</p>
+                                <p class="text-sm text-cyan-900 dark:text-cyan-300"><strong> Address:</strong> Ghana</p>
                             </div>
                         </div>
 
@@ -1007,9 +1007,9 @@
                             <p class="text-sm text-orange-800 dark:text-orange-400 mb-3">You have the right to lodge a complaint with:</p>
                             <div class="space-y-2">
                                 <p class="text-sm text-orange-900 dark:text-orange-300"><strong>Data Protection Commission</strong></p>
-                                <p class="text-sm text-orange-900 dark:text-orange-300">📧 Email: info@dataprotection.org.gh</p>
-                                <p class="text-sm text-orange-900 dark:text-orange-300">📞 Phone: +233 (0)302 971 745</p>
-                                <p class="text-sm text-orange-900 dark:text-orange-300">🌐 Website: www.dataprotection.org.gh</p>
+                                <p class="text-sm text-orange-900 dark:text-orange-300"> Email: info@dataprotection.org.gh</p>
+                                <p class="text-sm text-orange-900 dark:text-orange-300"> Phone: +233 (0)302 971 745</p>
+                                <p class="text-sm text-orange-900 dark:text-orange-300"> Website: www.dataprotection.org.gh</p>
                             </div>
                         </div>
                     </div>
@@ -1027,8 +1027,8 @@
                 <!-- Final Notice -->
                 <div class="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 p-6 rounded-lg">
                     <div class="flex items-start">
-                        <svg class="w-6 h-6 text-blue-600 dark:text-blue-400 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        <svg stroke-width="1.5" class="w-6 h-6 text-blue-600 dark:text-blue-400 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                         </svg>
                         <div>
                             <p class="text-sm font-bold text-blue-900 dark:text-blue-300 mb-1">Your Privacy Matters</p>
@@ -1042,8 +1042,8 @@
         <!-- Back Button -->
         <div class="mt-8 text-center">
             <a href="{{ url()->previous() }}" class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                <svg stroke-width="1.5" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
                 Go Back
             </a>

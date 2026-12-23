@@ -222,17 +222,18 @@ class ShopCheckoutController extends Controller
                 'Authorization' => 'Bearer ' . $paystackSecretKey,
             ])->get("https://api.paystack.co/transaction/verify/{$reference}");
 
-            if ($response->successful() && $response->json('data.status') === 'success') {
-                $order->update([
-                    'payment_status' => 'paid',
-                    'paid_at' => now(),
-                    'status' => 'processing',
+            if ($response->successful() && $response->json('status')
+                && $response->json('data.status') === 'success'
+                && $response->json('data.reference') === $reference
+                && strtoupper($response->json('data.currency', '')) === 'GHS'
+                && (int) $response->json('data.amount', -1) === (int) round((float) $order->total * 100)) {
+                $claimed = ShopOrder::whereKey($order->id)->whereIn('payment_status', ['pending', 'failed'])->whereNotIn('status', ['cancelled', 'refunded'])->update([
+                    'payment_status'=>'paid', 'paid_at'=>now(), 'status'=>'processing', 'updated_at'=>now(),
                 ]);
-
-                if ($order->user_id && (!Auth::check() || Auth::id() != $order->user_id)) {
-                    Auth::loginUsingId($order->user_id);
-                    $request->session()->regenerate();
+                if (!$claimed) {
+                    return redirect()->route('shop.order.confirmation', $order->order_number);
                 }
+                $order->refresh();
 
                 // Send confirmation email AND SMS
                 try {
@@ -252,44 +253,11 @@ class ShopCheckoutController extends Controller
                     Log::error('Failed to send order notifications: ' . $e->getMessage());
                 }
 
-                // Send SMS (from platform balance)
-                if (!empty($order->customer_phone)) {
-                    try {
-                        $smsService = app(SmsService::class);
-                        $platformAdmin = Admin::where('role', 'super_admin')->first();
-
-                        if ($platformAdmin) {
-                            $itemCount = $order->items->count();
-                            $loginUrl = url('/login');
-
-                            $smsMessage = "🛍️ Shop Order Confirmed!\n\n"
-                                . "Order #: {$order->order_number}\n"
-                                . "Items: {$itemCount}\n"
-                                . "Total: GHS " . number_format($order->total, 2) . "\n"
-                                . "Status: {$order->status}\n\n"
-                                . "Login to track order: {$loginUrl}\n\n"
-                                . "Check your email for full details.\n\n"
-                                . "- 9yt !Trybe";
-
-                            $smsService->sendSingleSms(
-                                $platformAdmin,
-                                $order->customer_phone,
-                                $smsMessage,
-                                null
-                            );
-                        }
-                    } catch (\Exception $e) {
-                        Log::error('Failed to send shop order SMS', [
-                            'order_id' => $order->id,
-                            'error' => $e->getMessage(),
-                        ]);
-                    }
-                }
-
                 return redirect()->route('shop.order.confirmation', $order->order_number)
                     ->with('success', 'Payment successful! Your order has been confirmed. Check your email and SMS for details.');
             } else {
-                $order->update(['payment_status' => 'failed']);
+                ShopOrder::whereKey($order->id)->whereIn('payment_status', ['pending', 'failed'])
+                    ->whereNotIn('status', ['cancelled', 'refunded'])->update(['payment_status' => 'failed']);
 
                 return redirect()->route('shop.cart')
                     ->with('error', 'Payment verification failed.');

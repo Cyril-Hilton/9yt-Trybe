@@ -17,7 +17,7 @@
 
         .email-container {
             background: #ffffff;
-            border-radius: 16px;
+            border-radius: 2px;
             overflow: hidden;
             margin: 20px;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
@@ -25,7 +25,7 @@
 
         /* Premium Header */
         .header {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+            background: #202127;
             color: white;
             padding: 40px 30px;
             text-align: center;
@@ -40,7 +40,7 @@
             left: -50%;
             width: 200%;
             height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            background: #202127;
             animation: shimmer 3s infinite;
         }
 
@@ -64,7 +64,7 @@
             background: rgba(255,255,255,0.2);
             backdrop-filter: blur(10px);
             padding: 6px 16px;
-            border-radius: 50px;
+            border-radius: 2px;
             font-size: 12px;
             font-weight: 600;
             letter-spacing: 1px;
@@ -85,20 +85,20 @@
         }
 
         .greeting strong {
-            color: #4f46e5;
+            color: #202127;
         }
 
         /* Event Details Card */
         .event-card {
-            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-            border-radius: 16px;
+            background: #202127;
+            border-radius: 2px;
             padding: 24px;
             margin: 24px 0;
             border: 1px solid #e2e8f0;
         }
 
         .event-card h2 {
-            color: #1e293b;
+            color: #202127;
             margin: 0 0 20px 0;
             font-size: 20px;
             font-weight: 700;
@@ -111,7 +111,7 @@
             display: inline-block;
             width: 4px;
             height: 20px;
-            background: linear-gradient(to bottom, #4f46e5, #7c3aed);
+            background: #202127;
             border-radius: 2px;
             margin-right: 12px;
         }
@@ -137,7 +137,7 @@
         }
 
         .label {
-            color: #64748b;
+            color: #202127;
             font-size: 13px;
             font-weight: 500;
             text-transform: uppercase;
@@ -146,7 +146,7 @@
         }
 
         .value {
-            color: #1e293b;
+            color: #202127;
             font-weight: 600;
             font-size: 15px;
         }
@@ -155,24 +155,24 @@
         .premium-ticket {
             position: relative;
             margin: 30px 0;
-            border-radius: 20px;
+            border-radius: 2px;
             overflow: hidden;
         }
 
         .ticket-border {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+            background: #202127;
             padding: 3px;
-            border-radius: 20px;
+            border-radius: 2px;
         }
 
         .ticket-inner {
             background: #ffffff;
-            border-radius: 18px;
+            border-radius: 2px;
             overflow: hidden;
         }
 
         .ticket-header {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            background: #202127;
             color: white;
             padding: 16px 20px;
             display: flex;
@@ -203,23 +203,23 @@
         .attendee-name {
             font-size: 20px;
             font-weight: 700;
-            color: #1e293b;
+            color: #202127;
             margin: 0 0 6px 0;
         }
 
         .attendee-email {
             font-size: 14px;
-            color: #64748b;
+            color: #202127;
         }
 
         /* Event Flier in Ticket */
         .ticket-flier {
             margin: 20px 0;
-            border-radius: 12px;
+            border-radius: 2px;
             overflow: hidden;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
             border: 3px solid transparent;
-            background: linear-gradient(white, white) padding-box, linear-gradient(135deg, #4f46e5, #7c3aed, #ec4899) border-box;
+            background: #202127 border-box;
         }
 
         .ticket-flier img {
@@ -258,8 +258,8 @@
         .qr-section {
             text-align: center;
             padding: 20px;
-            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-            border-radius: 12px;
+            background: #202127;
+            border-radius: 2px;
             margin: 15px 0;
         }
 
@@ -267,8 +267,8 @@
             display: inline-block;
             padding: 15px;
             background: white;
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(79, 70, 229, 0.15), 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 2px;
+            box-shadow: 0 4px 20px rgba(32, 33, 39, 0.15), 0 2px 10px rgba(0, 0, 0, 0.05);
             position: relative;
         }
 
@@ -276,8 +276,8 @@
             content: '';
             position: absolute;
             inset: -2px;
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
-            border-radius: 18px;
+            background: #202127;
+            border-radius: 2px;
             z-index: -1;
         }
 
@@ -290,17 +290,17 @@
         .qr-label {
             margin-top: 15px;
             font-size: 12px;
-            color: #64748b;
+            color: #202127;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
         .qr-fallback {
             margin-top: 8px;
             font-size: 12px;
-            color: #64748b;
+            color: #202127;
         }
         .qr-fallback a {
-            color: #4f46e5;
+            color: #202127;
             text-decoration: none;
         }
 
@@ -308,9 +308,9 @@
             display: inline-block;
             margin-top: 12px;
             padding: 10px 24px;
-            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            background: #202127;
             color: white;
-            border-radius: 50px;
+            border-radius: 2px;
             font-family: 'Courier New', monospace;
             font-size: 16px;
             font-weight: 700;
@@ -319,12 +319,12 @@
 
         /* Ticket Footer */
         .ticket-footer {
-            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            background: #202127;
             padding: 12px 20px;
             display: table;
             width: 100%;
             font-size: 12px;
-            color: #64748b;
+            color: #202127;
         }
 
         .ticket-footer > span {
@@ -334,7 +334,7 @@
         .ticket-footer .brand {
             text-align: center;
             font-weight: 700;
-            color: #4f46e5;
+            color: #202127;
         }
 
         .ticket-footer .location {
@@ -344,14 +344,14 @@
         /* Order Summary */
         .order-summary {
             background: #f8fafc;
-            border-radius: 16px;
+            border-radius: 2px;
             padding: 24px;
             margin: 24px 0;
             border: 1px solid #e2e8f0;
         }
 
         .order-summary h3 {
-            color: #1e293b;
+            color: #202127;
             margin: 0 0 16px 0;
             font-size: 18px;
             font-weight: 700;
@@ -369,10 +369,10 @@
         }
 
         .summary-total {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            background: #202127;
             color: white;
             padding: 16px;
-            border-radius: 12px;
+            border-radius: 2px;
             margin-top: 16px;
             display: flex;
             justify-content: space-between;
@@ -382,15 +382,15 @@
 
         /* Alert Box */
         .alert {
-            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-            border-left: 4px solid #f59e0b;
+            background: #202127;
+            border-left: 4px solid #202127;
             padding: 20px;
             margin: 24px 0;
             border-radius: 0 12px 12px 0;
         }
 
         .alert strong {
-            color: #92400e;
+            color: #202127;
             display: block;
             margin-bottom: 10px;
             font-size: 15px;
@@ -399,7 +399,7 @@
         .alert ul {
             margin: 0;
             padding-left: 20px;
-            color: #78350f;
+            color: #202127;
         }
 
         .alert li {
@@ -415,25 +415,25 @@
         .button {
             display: inline-block;
             padding: 16px 40px;
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            background: #202127;
             color: white;
             text-decoration: none;
-            border-radius: 50px;
+            border-radius: 2px;
             font-weight: 700;
             font-size: 16px;
-            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+            box-shadow: 0 4px 15px rgba(32, 33, 39, 0.4);
             transition: all 0.3s ease;
         }
 
         .button:hover {
-            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
+            box-shadow: 0 6px 20px rgba(32, 33, 39, 0.5);
             transform: translateY(-2px);
         }
 
         /* Organizer Info */
         .organizer-info {
             background: #f8fafc;
-            border-radius: 12px;
+            border-radius: 2px;
             padding: 20px;
             margin: 24px 0;
             border: 1px solid #e2e8f0;
@@ -441,17 +441,17 @@
 
         .organizer-info p {
             margin: 6px 0;
-            color: #475569;
+            color: #202127;
         }
 
         .organizer-info strong {
-            color: #1e293b;
+            color: #202127;
         }
 
         /* Footer */
         .footer {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            color: #94a3b8;
+            background: #202127;
+            color: #202127;
             padding: 30px;
             text-align: center;
         }
@@ -461,7 +461,7 @@
         }
 
         .footer-links a {
-            color: #94a3b8;
+            color: #202127;
             text-decoration: none;
             margin: 0 15px;
             font-size: 14px;
@@ -474,7 +474,7 @@
         .footer-brand {
             font-size: 20px;
             font-weight: 700;
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+            background: #202127;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -490,7 +490,7 @@
         @media only screen and (max-width: 600px) {
             .email-container {
                 margin: 10px;
-                border-radius: 12px;
+                border-radius: 2px;
             }
 
             .header {
@@ -533,7 +533,7 @@
                 box-shadow: none;
             }
             .header, .ticket-header, .summary-total, .footer {
-                background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+                background: #202127 !important;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
@@ -548,12 +548,13 @@
             }
         }
     </style>
+@include('emails.partials.lunar-style')
 </head>
 <body style="margin: 0; padding: 0; background: #f3f4f6; color: #1f2937;">
     <div class="email-container" style="background: #ffffff; color: #1f2937;">
         <!-- Premium Header -->
-        <div class="header" style="background: #4f46e5; color: #ffffff;">
-            <div class="brand-badge">9YT !TRYBE</div>
+        <div class="header" style="background: #202127; color: #ffffff;">
+            <div class="brand-badge">9YT !TRYBE<sup style="font-size:12px;vertical-align:super">°</sup></div>
             <h1>Your Tickets Are Ready!</h1>
             <p>Get ready for an amazing experience</p>
         </div>
@@ -564,7 +565,7 @@
             <p>Great news! Your registration for <strong>{{ $order->event->title }}</strong> has been confirmed. We can't wait to see you there!</p>
 
             <!-- Event Details Card -->
-            <div class="event-card" style="background: #ffffff; color: #1e293b;">
+            <div class="event-card" style="background: #ffffff; color: #202127;">
                 <h2>Event Details</h2>
 
                 <div class="info-grid">
@@ -591,16 +592,16 @@
                             @if($order->event->location_type === 'venue')
                                 {{ $order->event->venue_name }}<br>
                                 @if($order->event->venue_address)
-                                <span style="color: #64748b; font-weight: normal; font-size: 14px;">{{ $order->event->venue_address }}</span><br>
+                                <span style="color: #202127; font-weight: normal; font-size: 14px;">{{ $order->event->venue_address }}</span><br>
                                 <a href="@if($order->event->venue_latitude && $order->event->venue_longitude)https://www.google.com/maps/dir/?api=1&destination={{ $order->event->venue_latitude }},{{ $order->event->venue_longitude }}@else https://www.google.com/maps/search/?api=1&query={{ urlencode($order->event->venue_address) }}@endif"
                                    target="_blank"
-                                   style="color: #4f46e5; text-decoration: none; font-size: 14px; font-weight: 500;">
+                                   style="color: #202127; text-decoration: none; font-size: 14px; font-weight: 500;">
                                     Get Directions &rarr;
                                 </a>
                                 @endif
                             @elseif($order->event->location_type === 'online')
                                 Online Event<br>
-                                <span style="color: #64748b; font-weight: normal; font-size: 14px;">Meeting link will be sent closer to the event date</span>
+                                <span style="color: #202127; font-weight: normal; font-size: 14px;">Meeting link will be sent closer to the event date</span>
                             @else
                                 To Be Announced
                             @endif
@@ -615,7 +616,7 @@
             </div>
 
             <!-- Tickets -->
-            <h2 style="color: #1e293b; font-size: 22px; margin: 30px 0 20px 0; font-weight: 700;">Your Tickets</h2>
+            <h2 style="color: #202127; font-size: 22px; margin: 30px 0 20px 0; font-weight: 700;">Your Tickets</h2>
 
             @foreach($order->attendees as $index => $attendee)
             <div class="premium-ticket">
@@ -633,16 +634,16 @@
                                 <p class="attendee-name">{{ $attendee->attendee_name }}</p>
                                 <p class="attendee-email">{{ $attendee->attendee_email }}</p>
                                 @if($attendee->transport_reserved)
-                                <p style="color: #0e7490; font-weight: 700; margin-top: 8px;">Coaster Bus: Badge {{ $attendee->transport_badge_number }} · Seat {{ $attendee->transport_seat_number }}</p>
+                                <p style="color: #202127; font-weight: 700; margin-top: 8px;">{{ $order->event->transport_seat_capacity }}-seat bus: Badge {{ $attendee->transport_badge_number }} · Seat {{ $attendee->transport_seat_number }}</p>
                                 @endif
                                 @if($attendee->price_paid > 0)
-                                <p style="color: #4f46e5; font-weight: 600; margin-top: 8px;">{{ formatPrice($attendee->price_paid) }}</p>
+                                <p style="color: #202127; font-weight: 600; margin-top: 8px;">{{ formatPrice($attendee->price_paid) }}</p>
                                 @endif
                             </div>
 
                             <!-- Event Flier -->
                             @if($order->event->banner_image)
-                            <div class="ticket-flier" style="margin: 20px 0; border-radius: 12px; overflow: hidden;">
+                            <div class="ticket-flier" style="margin: 20px 0; border-radius: 2px; overflow: hidden;">
                                 <img src="{{ $embeddedBannerCid ?? $order->event->banner_url }}" alt="{{ $order->event->title }}" style="width: 100%; height: auto; display: block;">
                             </div>
                             @endif
@@ -651,7 +652,7 @@
                             <div class="ticket-separator"></div>
 
                             <!-- QR Code -->
-                            <div class="qr-section">
+                            <div class="qr-section" style="background:#202127;color:#faf9f5;">
                                 <div class="qr-wrapper">
                                         <div class="qr-code">
                                             @if(!empty($embeddedCids[$attendee->id]))
@@ -664,21 +665,21 @@
                                                 @if($qrCode && !$isSvg)
                                                     <img src="{{ $qrCode }}" alt="QR Code">
                                                 @else
-                                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode($attendee->ticket_code) }}" alt="QR Code">
+                                                    <p>Show the ticket code below for manual entry.</p>
                                                 @endif
                                             @endif
                                         </div>
                                 </div>
-                                    <p class="qr-label">Scan at Entry</p>
-                                    <p class="qr-fallback"><a href="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode($attendee->ticket_code) }}">Open QR code</a></p>
+                                    <p class="qr-label" style="color:#faf9f5;">Scan at Entry</p>
+                                    <p class="qr-fallback" style="color:#faf9f5;">If the image is hidden, show your ticket code to the attendant.</p>
                                     <div class="ticket-code-display">{{ $attendee->ticket_code }}</div>
                             </div>
                         </div>
 
                         <!-- Ticket Footer -->
-                        <div class="ticket-footer">
+                        <div class="ticket-footer" style="background:#202127;color:#faf9f5;">
                             <span>{{ $order->event->formatted_date }}</span>
-                            <span class="brand">9yt !Trybe</span>
+                            <span class="brand" style="color:#faf9f5;">9YT !TRYBE°</span>
                             <span class="location">{{ $order->event->location_type === 'venue' ? Str::limit($order->event->venue_name, 15) : 'Online' }}</span>
                         </div>
                     </div>
@@ -691,30 +692,30 @@
                 <h3>Order Summary</h3>
 
                 <div class="summary-row">
-                    <span style="color: #64748b;">Order Number</span>
+                    <span style="color: #202127;">Order Number</span>
                     <span style="font-weight: 600; font-family: monospace;">{{ $order->order_number }}</span>
                 </div>
 
                 <div class="summary-row">
-                    <span style="color: #64748b;">Order Date</span>
+                    <span style="color: #202127;">Order Date</span>
                     <span style="font-weight: 600;">{{ $order->created_at->format('M j, Y g:i A') }}</span>
                 </div>
 
                 <div class="summary-row">
-                    <span style="color: #64748b;">Subtotal</span>
+                    <span style="color: #202127;">Subtotal</span>
                     <span style="font-weight: 600;">{{ formatPrice($order->subtotal) }}</span>
                 </div>
 
                 @if($order->service_fee > 0)
                 <div class="summary-row">
-                    <span style="color: #64748b;">Service Fee</span>
+                    <span style="color: #202127;">Service Fee</span>
                     <span style="font-weight: 600;">{{ formatPrice($order->service_fee) }}</span>
                 </div>
                 @endif
 
                 @if($order->processing_fee > 0)
                 <div class="summary-row">
-                    <span style="color: #64748b;">Processing Fee</span>
+                    <span style="color: #202127;">Processing Fee</span>
                     <span style="font-weight: 600;">{{ formatPrice($order->processing_fee) }}</span>
                 </div>
                 @endif
@@ -734,7 +735,7 @@
                     <li>Present your QR code or ticket code at the entrance for check-in</li>
                     @endif
                     @if($order->attendees->where('transport_reserved', true)->isNotEmpty())
-                    <li>Your Coaster Bus seat is reserved. The bus runs from 4:00 PM until midnight for trips to and from the event. {{ $order->event->transport_pickup_details ?: 'Pickup details will be shared by the organizer.' }}</li>
+                    <li>Your seat on the {{ $order->event->transport_seat_capacity }}-seat bus is reserved. {{ $order->event->transport_pickup_details ?: 'Pickup details will be shared by the organizer.' }}</li>
                     @endif
                     @if($order->event->age_restriction)
                     <li>Age Restriction: {{ $order->event->age_restriction }}</li>
@@ -753,26 +754,26 @@
 
             <!-- Organizer Info -->
             <div class="organizer-info">
-                <p style="font-weight: 600; color: #1e293b; margin-bottom: 12px;">Questions? Contact the organizer:</p>
+                <p style="font-weight: 600; color: #202127; margin-bottom: 12px;">Questions? Contact the organizer:</p>
                 <p><strong>{{ $order->event->company->name }}</strong></p>
-                <p>Email: <a href="mailto:{{ $order->event->company->email }}" style="color: #4f46e5; text-decoration: none;">{{ $order->event->company->email }}</a></p>
+                <p>Email: <a href="mailto:{{ $order->event->company->email }}" style="color: #202127; text-decoration: none;">{{ $order->event->company->email }}</a></p>
                 @if($order->event->company->phone)
                 <p>Phone: {{ $order->event->company->phone }}</p>
                 @endif
             </div>
 
-            <p style="font-size: 16px; color: #1e293b;">See you at the event!</p>
+            <p style="font-size: 16px; color: #202127;">See you at the event!</p>
         </div>
 
         <!-- Footer -->
-        <div class="footer">
-            <div class="footer-brand">9yt !Trybe</div>
+        <div class="footer" style="background:#202127;color:#faf9f5;">
+            <div class="footer-brand" style="color:#faf9f5;-webkit-text-fill-color:#faf9f5;">9YT !TRYBE°</div>
             <p>Ghana's Premier Event Ticketing Platform</p>
             <div class="footer-links">
-                <a href="{{ route('events.index') }}">Browse Events</a>
+                <a style="color:#faf9f5;" href="{{ route('events.index') }}">Browse Events</a>
                 <a href="{{ route('home') }}">Home</a>
             </div>
-            <p>&copy; {{ date('Y') }} 9yt !Trybe. All rights reserved.</p>
+            <p>&copy; {{ date('Y') }} 9YT !TRYBE°. All rights reserved.</p>
         </div>
     </div>
 </body>

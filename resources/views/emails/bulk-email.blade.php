@@ -13,11 +13,11 @@
             padding: 20px;
         }
         .header {
-            background-color: #4F46E5;
+            background-color: #202127;
             color: white;
             padding: 30px;
             text-align: center;
-            border-radius: 8px 8px 0 0;
+            border-radius: 2px 8px 0 0;
         }
         .content {
             background-color: #ffffff;
@@ -29,8 +29,8 @@
             background-color: #F9FAFB;
             padding: 20px;
             margin: 20px 0;
-            border-radius: 8px;
-            border-left: 4px solid #4F46E5;
+            border-radius: 2px;
+            border-left: 4px solid #202127;
         }
         .footer {
             text-align: center;
@@ -41,9 +41,10 @@
             font-size: 14px;
         }
     </style>
+@include('emails.partials.lunar-style')
 </head>
 <body>
-    <div class="header">
+    <div class="header"><div style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:800;letter-spacing:-1px;color:#faf9f5;margin-bottom:18px">9YT !TRYBE<sup style="font-size:12px;vertical-align:super">°</sup></div>
         <h1>{{ $conference->title }}</h1>
     </div>
 

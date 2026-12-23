@@ -4,6 +4,7 @@
 @section('meta_robots', 'noindex, nofollow')
 
 @section('styles')
+<link rel="stylesheet" href="{{ asset('css/lunar-booking.css') }}?v={{ filemtime(public_path('css/lunar-booking.css')) }}">
 <style>
     /* iOS 26 Liquid Glass Effect for Checkout */
     .glass-checkout-card {
@@ -45,12 +46,12 @@
 @endsection
 
 @section('content')
-<div class="min-h-screen py-12 bg-gradient-to-br from-gray-50 via-cyan-50/30 to-blue-50/30 dark:from-gray-900 dark:via-slate-900 dark:to-gray-900">
+<div class="lunar-booking lunar-event-checkout min-h-screen py-12 bg-gradient-to-br from-gray-50 via-cyan-50/30 to-blue-50/30 dark:from-gray-900 dark:via-slate-900 dark:to-gray-900">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Header with Glass Effect -->
             <div class="text-center mb-8 glass-checkout-card rounded-2xl p-6">
-                <h1 class="text-3xl font-bold gradient-text">Complete Your Registration</h1>
-                <p class="text-gray-600 dark:text-gray-400 mt-2">{{ $event->title }}</p>
+                <x-lunar-detail-heading>Complete Your Registration</x-lunar-detail-heading>
+                <p class="text-gray-600 dark:text-gray-400 mt-2" data-user-content>{{ $event->title }}</p>
             </div>
 
             @if(session('error'))
@@ -198,7 +199,7 @@
                                                        @checked(old('attendees.' . $attendeeIndex . '.transport_reserved'))
                                                        class="mt-1 h-4 w-4 rounded border-cyan-400 text-cyan-600 focus:ring-cyan-500">
                                                 <span>
-                                                    <span class="block text-sm font-semibold text-cyan-950 dark:text-cyan-100">Reserve a seat on the Vixens and Velocity Coaster Bus</span>
+                                                    <span class="block text-sm font-semibold text-cyan-950 dark:text-cyan-100">Reserve a seat on the Vixens and Velocity {{ $event->transport_seat_capacity }}-seat bus</span>
                                                     <span class="mt-1 block text-xs text-cyan-800 dark:text-cyan-300">Optional — leave this unchecked if this attendee will make their own way to the venue. The bus runs from 4:00 PM to midnight for journeys to and from the event. Your private transport badge and seat number will be sent by email.</span>
                                                 </span>
                                             </label>
@@ -221,10 +222,10 @@
                             <h2 class="text-xl font-bold gradient-text mb-4">Order Summary</h2>
 
                             <div class="mb-4 pb-4 border-b border-cyan-200/50 dark:border-cyan-800/30">
-                                <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ $event->title }}</p>
+                                <p class="text-sm font-semibold text-gray-800 dark:text-gray-200" data-user-content>{{ $event->title }}</p>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1">
-                                    <svg class="w-3 h-3 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    <svg stroke-width="1.5" class="w-3 h-3 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                     </svg>
                                     {{ $event->formatted_date }}
                                 </p>
@@ -301,15 +302,15 @@
 
                             <button type="submit"
                                     class="w-full py-4 bg-gradient-to-r from-cyan-600 via-cyan-500 to-blue-600 hover:from-cyan-700 hover:via-cyan-600 hover:to-blue-700 text-white rounded-xl font-bold transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 flex items-center justify-center gap-2">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                <svg stroke-width="1.5" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                                 </svg>
                                 Continue to Payment
                             </button>
 
                             <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-4 flex items-center justify-center gap-1">
-                                <svg class="w-4 h-4 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                <svg stroke-width="1.5" class="w-4 h-4 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                                 </svg>
                                 Secured by <strong class="text-cyan-600 dark:text-cyan-400">Paystack</strong>
                             </p>

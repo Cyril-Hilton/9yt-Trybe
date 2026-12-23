@@ -7,12 +7,12 @@
     <div class="mb-8">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-3xl font-bold text-white mb-2">Edit Event</h1>
+                <x-lunar-detail-heading>Edit Event</x-lunar-detail-heading>
                 <p class="text-gray-400">Update event information and settings</p>
             </div>
             <a href="{{ route('admin.events.index') }}" class="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                <svg stroke-width="1.5" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
                 Back to Events
             </a>
@@ -42,8 +42,8 @@
             <!-- Basic Information -->
             <div class="mb-8">
                 <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                    <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    <svg stroke-width="1.5" class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     Basic Information
                 </h3>
@@ -136,8 +136,8 @@
             <!-- Date & Time -->
             <div class="mb-8">
                 <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                    <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    <svg stroke-width="1.5" class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
                     Date & Time
                 </h3>
@@ -178,9 +178,9 @@
             <!-- Location -->
             <div class="mb-8">
                 <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                    <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <svg stroke-width="1.5" class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                     </svg>
                     Location
                 </h3>
@@ -273,11 +273,32 @@
                 </div>
             </div>
 
+            <div class="mb-8 p-6 border border-white/20 rounded-xl bg-white/5 backdrop-blur-md">
+                <h3 class="text-xl font-bold text-white mb-2">Verified admission</h3>
+                <p class="text-sm text-gray-300 mb-4">Choose Free or Paid only when an official event page explicitly confirms admission. Leave unknown prices unclassified.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="admission_type" class="block text-sm text-gray-200 mb-2">Admission</label>
+                        <select name="admission_type" id="admission_type" class="w-full px-4 py-3 bg-gray-800 text-white border border-white/20 rounded-lg">
+                            <option value="">Unknown</option>
+                            <option value="free" @selected(old('admission_type', $event->admission_type) === 'free')>Free</option>
+                            <option value="paid" @selected(old('admission_type', $event->admission_type) === 'paid')>Paid</option>
+                        </select>
+                        @error('admission_type') <p class="text-red-400 text-sm mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="admission_evidence_url" class="block text-sm text-gray-200 mb-2">Official admission source URL</label>
+                        <input type="url" name="admission_evidence_url" id="admission_evidence_url" value="{{ old('admission_evidence_url', $event->admission_evidence_url) }}" class="w-full px-4 py-3 bg-gray-800 text-white border border-white/20 rounded-lg" placeholder="https://official-event-page.example">
+                        @error('admission_evidence_url') <p class="text-red-400 text-sm mt-1">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </div>
+
             <!-- External Event Details (Shown only if external) -->
             <div x-show="isExternal" class="mb-8 p-6 bg-blue-900/20 border-2 border-blue-600 rounded-xl">
                 <h3 class="text-xl font-bold text-blue-300 mb-4 flex items-center gap-2">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    <svg stroke-width="1.5" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                     </svg>
                     External Ticketing Information
                 </h3>
@@ -339,8 +360,8 @@
                     Cancel
                 </a>
                 <button type="submit" class="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-blue-800 transition flex items-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    <svg stroke-width="1.5" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                     </svg>
                     Update Event
                 </button>

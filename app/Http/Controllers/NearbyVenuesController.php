@@ -12,10 +12,13 @@ class NearbyVenuesController extends Controller
     private $provider;
     private $mapsEnabled;
     private $apiKey;
+    private $legacyApiKey;
 
     public function __construct()
     {
-        $this->apiKey = config('services.google.maps_api_key');
+        $this->middleware('throttle:30,1')->only('searchNearby');
+        $this->legacyApiKey = config('services.google.maps_api_key');
+        $this->apiKey = config('services.google.places_server_key') ?: $this->legacyApiKey;
         $this->provider = config('services.maps.provider', 'osm');
         $this->mapsEnabled = config('services.maps.enabled', true);
     }
@@ -28,7 +31,7 @@ class NearbyVenuesController extends Controller
         // Nearby discovery must never make the page wait on a third-party map API.
         // A short request budget plus cached/fallback results keeps this feature usable
         // even when Overpass or Google Places is under load.
-        set_time_limit(12);
+        set_time_limit(25);
 
         if (!$this->mapsEnabled) {
             return response()->json([
@@ -46,19 +49,23 @@ class NearbyVenuesController extends Controller
         $validated = $request->validate([
             'lat' => 'required|numeric|between:-90,90',
             'lng' => 'required|numeric|between:-180,180',
-            'category' => 'required|in:club,restaurant,lounge,arcade,hotel,lodging',
+            'category' => 'required|in:all,bar,club,restaurant,lounge,arcade,hotel,lodging',
             'radius' => 'nullable|integer|min:100|max:50000',
         ]);
 
+        if ($this->provider === 'geoapify') {
+            return response()->json($this->photoFirstNearby($validated))->header('Cache-Control', 'private, no-store');
+        }
+
         $cacheKey = sprintf(
-            'nearby:v2:%s:%s:%s:%s',
-            round($validated['lat'], 2),
-            round($validated['lng'], 2),
+            'nearby:lunar:v3:%s:%s:%s:%s',
+            round($validated['lat'], 3),
+            round($validated['lng'], 3),
             $validated['category'],
             $validated['radius'] ?? 15000
         );
 
-        $cached = Cache::get($cacheKey);
+        $cached = $this->provider === 'google' ? null : Cache::get($cacheKey);
         if ($cached) {
             return response()
                 ->json($cached)
@@ -66,7 +73,10 @@ class NearbyVenuesController extends Controller
         }
 
         if ($this->provider === 'google') {
-            $response = $this->fetchFromGooglePlaces($validated);
+            $response = $this->fetchFromGooglePlacesNew($validated);
+            $newPayload = $response->getData(true);
+            // Existing keys may only have the legacy Places API enabled.
+            if (($newPayload['status'] ?? '') === 'REQUEST_DENIED') $response = $this->fetchFromGooglePlaces($validated);
             $payload = $response->getData(true);
 
             if ($this->shouldFallbackToOsm($payload)) {
@@ -81,9 +91,58 @@ class NearbyVenuesController extends Controller
 
         $payload = $response->getData(true);
         // Keep a usable result (including a fallback) warm for the browser and server.
-        Cache::put($cacheKey, $payload, now()->addMinutes(30));
+        if (($payload['provider'] ?? '') === 'osm' && !empty($payload['places'])) Cache::put($cacheKey, $payload, now()->addMinutes(15));
 
-        return $response->header('Cache-Control', 'public, max-age=900, stale-while-revalidate=3600');
+        return $response->header('Cache-Control', ($payload['provider'] ?? '') === 'google' ? 'private, no-store' : 'public, max-age=900');
+    }
+
+    /** A shared cooldown prevents a failed photo provider being hammered by visitors. */
+    private function photoFirstNearby(array $params): array
+    {
+        $photoAvailable = app(\App\Services\GooglePlacesBudget::class)->available('photo');
+        $photoRetryAt = (int) Cache::get('places:google:retry-after:v1', 0);
+        $primaryKey = 'places:google:new:retry-after:v1';
+        $secondaryKey = 'places:google:legacy:retry-after:v1';
+        $primaryRetryAt = (int) Cache::get($primaryKey, 0);
+        $secondaryRetryAt = (int) Cache::get($secondaryKey, 0);
+        if ($photoAvailable && $this->apiKey && time() >= $photoRetryAt &&
+            (time() >= $primaryRetryAt || ($this->legacyApiKey && time() >= $secondaryRetryAt))) {
+            $lock = Cache::lock('places:google:recovery-probe:v1', 20);
+            if ($lock->get()) {
+                try {
+                    $result = ['places' => [], 'status' => 'UNAVAILABLE'];
+                    $primaryFailed = time() < $primaryRetryAt;
+                    if (!$primaryFailed) {
+                        $result = $this->fetchFromGooglePlacesNew($params)->getData(true);
+                        $primaryFailed = empty($result['places']) && !in_array($result['status'] ?? '', ['OK', 'ZERO_RESULTS'], true);
+                        if ($primaryFailed) Cache::put($primaryKey, time() + 300, 300);
+                        else Cache::forget($primaryKey);
+                    }
+                    // The second, separately authorized key is used only when the
+                    // primary provider fails. An empty but valid result is not an outage.
+                    if ($primaryFailed && $this->legacyApiKey && time() >= $secondaryRetryAt) {
+                        $result = $this->fetchFromGooglePlaces($params)->getData(true);
+                        if (empty($result['places']) && !in_array($result['status'] ?? '', ['OK', 'ZERO_RESULTS'], true))
+                            Cache::put($secondaryKey, time() + 300, 300);
+                        else Cache::forget($secondaryKey);
+                    }
+                    if (!empty($result['places'])) {
+                        Cache::forget('places:google:retry-after:v1');
+                        return $result;
+                    }
+                } finally {
+                    $lock->release();
+                }
+            }
+        }
+        $fallback = app(\App\Services\GeoapifyPlaces::class)->nearby($params);
+        $fallback['places'] = app(\App\Services\PlaceDiscoveryRanking::class)->rank($fallback['places'] ?? []);
+        $fallback['fallback_from'] = 'google';
+        $nextGoogleAttempt = max($photoRetryAt, $this->legacyApiKey
+            ? min($primaryRetryAt, $secondaryRetryAt) : $primaryRetryAt);
+        $fallback['photo_provider_retry_after'] = $photoAvailable
+            ? max(30, $nextGoogleAttempt - time()) : 3600;
+        return $fallback;
     }
 
     /**
@@ -142,6 +201,7 @@ class NearbyVenuesController extends Controller
 
                     $distance = $this->calculateDistance($userLat, $userLng, $lat, $lon);
                     $tags = $element['tags'] ?? [];
+                    if ($distance * 1000 > $radiusMeters) continue;
                     
                     // Construct address from tags
                     $addressParts = [];
@@ -178,14 +238,15 @@ class NearbyVenuesController extends Controller
                         'phone' => $tags['phone'] ?? ($tags['contact:phone'] ?? null),
                         'maps_url' => "https://www.google.com/maps/search/?api=1&query=" . urlencode($venueName . " @ " . $lat . "," . $lon),
                         'photo_reference' => null,
-                        'photo_url' => $this->getCategoryPlaceholderImage($params['category'], $element['id']),
+                        'photo_url' => null,
+                        'photo_is_placeholder' => true,
                         'distance_km' => round($distance, 2),
                         'is_open_now' => null,
-                        'category' => $params['category'],
+                        'category' => $params['category'] === 'all' ? match ($tags['amenity'] ?? '') { 'nightclub' => 'club', 'bar', 'pub' => 'bar', 'restaurant', 'cafe' => 'restaurant', default => 'arcade' } : $params['category'],
                     ];
                 }
 
-                $sortedPlaces = collect($allPlaces)->sortBy('distance_km')->values()->toArray();
+                $sortedPlaces = app(\App\Services\PlaceDiscoveryRanking::class)->rank(array_values($allPlaces));
 
                 return response()->json([
                     'places' => $sortedPlaces,
@@ -204,30 +265,123 @@ class NearbyVenuesController extends Controller
         \Log::error('OSM/Overpass Error (All servers failed): ' . ($lastException ? $lastException->getMessage() : 'Unknown error'));
         
         // Return fallback venues so the UI is not empty
-        $fallbackVenues = $this->getFallbackVenues($params['category']);
+        $fallbackVenues = []; // Never present static sample venues as nearby results.
         
         return response()->json([
             'places' => $fallbackVenues,
             'total_results' => count($fallbackVenues),
-            'provider' => 'fallback',
+            'provider' => 'unavailable',
+            'error' => 'Nearby discovery is temporarily unavailable. Please retry.',
             'cached' => false,
         ]);
     }
 
+    /** Resolve a user-selected city/neighbourhood, without assuming it is GPS. */
+    public function resolveLocation(Request $request)
+    {
+        $validated = $request->validate(['q' => 'required|string|min:2|max:100']);
+        if ($this->provider === 'geoapify') { try { return response()->json(app(\App\Services\GeoapifyPlaces::class)->resolve($validated['q']))->header('Cache-Control','private, no-store'); } catch (\Throwable $e) { return response()->json(['error'=>'Location search is temporarily unavailable.'],503); } }
+        if (!$this->apiKey) return response()->json(['error' => 'Location search is unavailable. Use your device location.'], 503);
+        try {
+            $response = Http::connectTimeout(2)->timeout(5)->withHeaders([
+                'X-Goog-Api-Key' => $this->apiKey,
+                'X-Goog-FieldMask' => 'places.displayName,places.formattedAddress,places.location',
+            ])->post('https://places.googleapis.com/v1/places:searchText', [
+                'textQuery' => $validated['q'], 'languageCode' => 'en', 'maxResultCount' => 1,
+            ]);
+            $place = $response->json('places.0');
+            if (!$response->successful() || empty($place['location'])) return response()->json(['error' => 'No area found. Try a city and country, or use your device location.'], 404);
+            return response()->json([
+                'label' => $place['displayName']['text'] ?? $validated['q'],
+                'address' => $place['formattedAddress'] ?? '',
+                'latitude' => $place['location']['latitude'], 'longitude' => $place['location']['longitude'],
+            ])->header('Cache-Control', 'private, no-store');
+        } catch (\Throwable $e) {
+            return response()->json(['error' => 'Location search is temporarily unavailable.'], 503);
+        }
+    }
+
+    private function fetchFromGooglePlacesNew(array $params)
+    {
+        if (!app(\App\Services\GooglePlacesBudget::class)->available('photo') || !app(\App\Services\GooglePlacesBudget::class)->reserve('rated_nearby')) return response()->json(['places'=>[], 'provider'=>'google', 'status'=>'OVER_QUERY_LIMIT']);
+        $types = match ($params['category']) {
+            'bar' => ['bar', 'pub'],
+            'club' => ['night_club'],
+            'lounge' => ['bar', 'wine_bar'],
+            'restaurant' => ['restaurant', 'cafe'],
+            'arcade' => ['amusement_center', 'bowling_alley', 'movie_theater', 'tourist_attraction'],
+            'hotel' => ['hotel'],
+            'lodging' => ['guest_house', 'bed_and_breakfast'],
+            default => ['bar', 'night_club', 'restaurant', 'amusement_center', 'tourist_attraction', 'hotel', 'guest_house'],
+        };
+        try {
+            $response = Http::connectTimeout(2)->timeout(5)->withHeaders([
+                'X-Goog-Api-Key' => $this->apiKey,
+                'X-Goog-FieldMask' => 'places.id,places.displayName,places.formattedAddress,places.location,places.types,places.googleMapsUri,places.photos,places.attributions,places.businessStatus,places.rating,places.userRatingCount',
+            ])->post('https://places.googleapis.com/v1/places:searchNearby', [
+                'includedTypes' => $types,
+                'maxResultCount' => 20,
+                // Discover established venues inside the chosen radius, then rank locally by proximity and quality.
+                'rankPreference' => 'POPULARITY',
+                'languageCode' => 'en',
+                'locationRestriction' => ['circle' => [
+                    'center' => ['latitude' => (float) $params['lat'], 'longitude' => (float) $params['lng']],
+                    'radius' => (float) ($params['radius'] ?? 15000),
+                ]],
+            ]);
+            if (!$response->successful()) {
+                return response()->json(['places' => [], 'total_results' => 0, 'provider' => 'google', 'status' => 'REQUEST_DENIED', 'error_message' => 'Google Places is unavailable or not enabled for this key.']);
+            }
+            $places = [];
+            foreach ($response->json('places', []) as $place) {
+                if (($place['businessStatus'] ?? '') === 'CLOSED_PERMANENTLY') continue;
+                $lat = $place['location']['latitude'] ?? null;
+                $lng = $place['location']['longitude'] ?? null;
+                if ($lat === null || $lng === null) continue;
+                $distance = $this->calculateDistance($params['lat'], $params['lng'], $lat, $lng);
+                if ($distance * 1000 > ($params['radius'] ?? 15000)) continue;
+                $photo = $place['photos'][0] ?? null;
+                $photoToken = $photo ? 'new_' . rtrim(strtr(base64_encode($photo['name']), '+/', '-_'), '=') : null;
+                $category = $params['category'];
+                if ($category === 'all') {
+                    $placeTypes = $place['types'] ?? [];
+                    $category = in_array('night_club', $placeTypes) ? 'club' : (in_array('bar', $placeTypes) ? 'bar' : (in_array('hotel', $placeTypes) ? 'hotel' : (in_array('guest_house', $placeTypes) || in_array('bed_and_breakfast', $placeTypes) ? 'lodging' : (in_array('restaurant', $placeTypes) ? 'restaurant' : 'arcade'))));
+                }
+                $places[] = [
+                    'id' => $place['id'], 'name' => $place['displayName']['text'] ?? 'Venue',
+                    'address' => $place['formattedAddress'] ?? '',
+                    'latitude' => $lat, 'longitude' => $lng, 'distance_km' => round($distance, 2),
+                    'category' => $category, 'rating' => $place['rating'] ?? null, 'user_ratings_total' => $place['userRatingCount'] ?? 0, 'is_open_now' => $place['currentOpeningHours']['openNow'] ?? null,
+                    'maps_url' => $place['googleMapsUri'] ?? ('https://www.google.com/maps/search/?api=1&query=' . urlencode($place['displayName']['text'] ?? 'Venue') . '&query_place_id=' . urlencode($place['id'])),
+                    'photo_url' => $photoToken ? url('/api/venue-photo/' . $photoToken) : null,
+                    'photo_is_placeholder' => !$photo,
+                    'photo_attributions' => $photo['authorAttributions'] ?? [],
+                    'attributions' => $place['attributions'] ?? [],
+                ];
+            }
+            $places = app(\App\Services\PlaceDiscoveryRanking::class)->rank($places);
+            return response()->json(['places' => $places, 'total_results' => count($places), 'provider' => 'google', 'api_version' => 'new', 'status' => count($places) ? 'OK' : 'ZERO_RESULTS']);
+        } catch (\Throwable $e) {
+            return response()->json(['places' => [], 'total_results' => 0, 'provider' => 'google', 'status' => 'UNAVAILABLE', 'error_message' => 'Google Places did not respond in time.']);
+        }
+    }
+
     private function fetchFromGooglePlaces($params)
     {
+        if (!$this->legacyApiKey || !app(\App\Services\GooglePlacesBudget::class)->available('photo')) return response()->json(['places'=>[], 'provider'=>'google', 'status'=>'UNAVAILABLE']);
         $configs = $this->getSearchConfigs($params['category']);
         $allPlaces = [];
         $photoReferences = [];
-        $lastStatus = null;
-        $lastErrorMessage = null;
+        $lastStatus = 'UNAVAILABLE';
+        $lastErrorMessage = 'Google Places did not return a usable response.';
 
         $url = 'https://maps.googleapis.com/maps/api/place/nearbysearch/json';
         $requests = array_map(function (array $config) use ($params) {
             $query = [
                 'location' => "{$params['lat']},{$params['lng']}",
-                'radius' => $params['radius'] ?? 15000,
-                'key' => $this->apiKey,
+                'rankby' => 'distance',
+                'language' => 'en',
+                'key' => $this->legacyApiKey,
             ];
 
             if (isset($config['type'])) $query['type'] = $config['type'];
@@ -236,6 +390,8 @@ class NearbyVenuesController extends Controller
             return $query;
         }, $configs);
 
+        $requests = array_values(array_filter($requests, fn() => app(\App\Services\GooglePlacesBudget::class)->reserve('legacy')));
+        if (!$requests) return response()->json(['places'=>[], 'provider'=>'google', 'status'=>'OVER_QUERY_LIMIT']);
         try {
             // Categories may have several useful Google searches. Run them concurrently
             // so a broader result set does not multiply the time the user waits.
@@ -259,7 +415,7 @@ class NearbyVenuesController extends Controller
                     $payload = $response->json();
                     $status = $payload['status'] ?? null;
                     $lastStatus = $status ?? $lastStatus;
-                    $lastErrorMessage = $payload['error_message'] ?? $lastErrorMessage;
+                    $lastErrorMessage = $payload['error_message'] ?? (($status === 'OK' || $status === 'ZERO_RESULTS') ? null : $lastErrorMessage);
 
                     if (!empty($status) && $status !== 'OK' && $status !== 'ZERO_RESULTS') {
                         continue;
@@ -276,6 +432,8 @@ class NearbyVenuesController extends Controller
                                 $place['geometry']['location']['lng']
                             );
 
+                            if ($distance * 1000 > ($params['radius'] ?? 15000) || ($place['business_status'] ?? '') === 'CLOSED_PERMANENTLY') continue;
+
                             $allPlaces[$place['place_id']] = [
                                 'id' => $place['place_id'],
                                 'name' => $place['name'],
@@ -286,6 +444,9 @@ class NearbyVenuesController extends Controller
                                 'user_ratings_total' => $place['user_ratings_total'] ?? 0,
                                 'price_level' => $place['price_level'] ?? null,
                                 'photo_reference' => $place['photos'][0]['photo_reference'] ?? null,
+                                'photo_url' => isset($place['photos'][0]['photo_reference']) ? url('/api/venue-photo/' . $place['photos'][0]['photo_reference']) : null,
+                                'photo_attributions' => $place['photos'][0]['html_attributions'] ?? [],
+                                'photo_is_placeholder' => empty($place['photos']),
                                 'distance_km' => round($distance, 2),
                                 'is_open_now' => $place['opening_hours']['open_now'] ?? null,
                                 'category' => $params['category'],
@@ -297,15 +458,16 @@ class NearbyVenuesController extends Controller
             }
         } catch (\Throwable $e) {
             \Log::warning('Google Places Error: ' . $e->getMessage());
-            $lastErrorMessage = $e->getMessage();
+            $lastErrorMessage = 'Places provider unavailable.';
         }
 
-        $sortedPlaces = collect($allPlaces)->sortBy('distance_km')->values()->toArray();
+        $sortedPlaces = app(\App\Services\PlaceDiscoveryRanking::class)->rank(array_values($allPlaces));
 
         return response()->json([
             'places' => $sortedPlaces,
             'total_results' => count($sortedPlaces),
             'provider' => 'google',
+            'api_version' => 'legacy',
             'status' => $lastStatus,
             'error_message' => $lastErrorMessage,
         ]);
@@ -333,12 +495,21 @@ class NearbyVenuesController extends Controller
             return true;
         }
 
-        return $errorMessage !== '';
+        return $errorMessage !== '' || $status === 'UNAVAILABLE';
     }
 
     private function getOSMTagConfigs($category)
     {
         return match($category) {
+            'all' => [
+                ['name' => 'amenity', 'value' => 'nightclub'], ['name' => 'amenity', 'value' => 'bar'],
+                ['name' => 'amenity', 'value' => 'pub'], ['name' => 'amenity', 'value' => 'restaurant'],
+                ['name' => 'leisure', 'value' => 'amusement_arcade'], ['name' => 'tourism', 'value' => 'attraction'],
+            ],
+            'bar' => [
+                ['name' => 'amenity', 'value' => 'bar'],
+                ['name' => 'amenity', 'value' => 'pub'],
+            ],
             'club' => [
                 ['name' => 'amenity', 'value' => 'nightclub']
             ],
@@ -375,6 +546,11 @@ class NearbyVenuesController extends Controller
     private function getSearchConfigs($category)
     {
         return match($category) {
+        'all' => [['type' => 'night_club'], ['type' => 'bar'], ['type' => 'restaurant'], ['keyword' => 'arcade']],
+        'bar' => [
+            ['type' => 'bar'],
+            ['keyword' => 'pub'],
+        ],
         'club' => [
             ['type' => 'night_club'],
             ['type' => 'bar', 'keyword' => 'nightclub'],
@@ -432,10 +608,80 @@ class NearbyVenuesController extends Controller
      */
     public function getPhoto($photoReference)
     {
-        $url = "https://maps.googleapis.com/maps/api/place/photo";
-        $url .= "?maxwidth=800&photo_reference={$photoReference}&key={$this->apiKey}";
+        if (!$this->apiKey) abort(404);
+        $new = str_starts_with($photoReference, 'new_');
+        $name = $new ? base64_decode(strtr(substr($photoReference, 4), '-_', '+/'), true) : null;
+        if ($new ? (!$name || !preg_match('~^places/[A-Za-z0-9_-]+/photos/[A-Za-z0-9_-]+$~', $name)) : !preg_match('/^[A-Za-z0-9_-]{10,2048}$/', $photoReference)) abort(404);
+        if (!app(\App\Services\GooglePlacesBudget::class)->reserve('photo')) {
+            Cache::put('places:google:retry-after:v1', time()+300, 300);
+            abort(429);
+        }
+        try {
+            $response = $new
+                ? Http::connectTimeout(2)->timeout(5)->withHeaders(['X-Goog-Api-Key'=>$this->apiKey])->get('https://places.googleapis.com/v1/'.$name.'/media', ['maxWidthPx'=>800])
+                : Http::connectTimeout(2)->timeout(5)->get('https://maps.googleapis.com/maps/api/place/photo', ['maxwidth'=>800,'photo_reference'=>$photoReference,'key'=>$this->legacyApiKey]);
+            if ($response->successful() && str_starts_with($response->header('Content-Type') ?? '', 'image/')) {
+                return response($response->body())->header('Content-Type', $response->header('Content-Type'))->header('Cache-Control','private, no-store');
+            }
+            if ($response->status() !== 404) Cache::put('places:google:retry-after:v1', time()+300, 300);
+        } catch (\Throwable $e) {
+            Cache::put('places:google:retry-after:v1', time()+300, 300);
+        }
+        abort(404);
+    }
 
-        return redirect($url);
+    /** A location-accurate, clearly labelled map when a licensed venue photo is unavailable. */
+    public function getMapPreview(Request $request)
+    {
+        $point = $request->validate(['lat' => 'required|numeric|between:-90,90', 'lng' => 'required|numeric|between:-180,180']);
+        $lat = round((float) $point['lat'], 5);
+        $lng = round((float) $point['lng'], 5);
+        $directory = storage_path('app/private/venue-map-previews');
+        $path = $directory.'/'.hash('sha256', $lat.','.$lng.',v1').'.jpg';
+        if (!is_file($path)) {
+            $lock = Cache::lock('venue-map-preview:'.hash('sha256', $path), 15);
+            if (!$lock->block(2)) abort(503);
+            try {
+                if (!is_file($path)) {
+                    $key = config('services.geoapify.key');
+                    if (!$key) abort(503);
+                    // A failed static-map provider must not make every visible card
+                    // wait for the same network timeout on a slow connection.
+                    if ((int) Cache::get('places:geoapify:static-retry-after', 0) > time()) abort(503);
+                    $allowed = Cache::lock('places:geoapify:budget-lock', 10)->block(2, function () {
+                        $day = 'places:geoapify:map-budget:'.gmdate('Y-m-d');
+                        $used = (int) Cache::get($day, 0);
+                        if ($used >= 200) return false;
+                        Cache::put($day, $used + 1, now()->addDays(2));
+                        return true;
+                    });
+                    if (!$allowed) abort(429);
+                    try {
+                        $response = Http::connectTimeout(2)->timeout(5)->get('https://maps.geoapify.com/v1/staticmap', [
+                            'style' => 'osm-carto', 'width' => 600, 'height' => 360,
+                            'center' => 'lonlat:'.$lng.','.$lat, 'zoom' => 16, 'apiKey' => $key,
+                        ]);
+                    } catch (\Illuminate\Http\Client\ConnectionException $e) {
+                        Cache::put('places:geoapify:static-retry-after', time() + 60, 60);
+                        abort(503, 'Map preview provider temporarily unavailable.');
+                    }
+                    if (!$response->successful() || !str_starts_with((string) $response->header('Content-Type'), 'image/jpeg')
+                        || strlen($response->body()) > 500000) {
+                        Cache::put('places:geoapify:static-retry-after', time() + 60, 60);
+                        abort(503, 'Map preview provider temporarily unavailable.');
+                    }
+                    if (!is_dir($directory)) mkdir($directory, 0700, true);
+                    $temp = tempnam($directory, 'map-');
+                    if (!$temp || file_put_contents($temp, $response->body()) === false) abort(503);
+                    chmod($temp, 0600);
+                    rename($temp, $path);
+                }
+            } finally {
+                $lock->release();
+            }
+        }
+        return response()->file($path, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'public, max-age=604800',
+            'X-Content-Type-Options' => 'nosniff']);
     }
 
     /**

@@ -6,14 +6,14 @@
 <div class="max-w-4xl mx-auto">
     <div class="mb-6">
         <a href="{{ route('admin.admins.index') }}" class="inline-flex items-center text-indigo-600 hover:text-indigo-800 font-medium">
-            <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            <svg stroke-width="1.5" class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
             Back to Admin Users
         </a>
     </div>
 
-    <div class="bg-white rounded-2xl shadow-2xl border-4 border-indigo-100 overflow-hidden">
+    <div class="lunar-panel bg-white rounded-2xl shadow-2xl border-4 border-indigo-100 overflow-hidden">
         <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-6">
             <h3 class="text-2xl font-bold text-white">Edit Admin User</h3>
             <p class="text-indigo-100 text-sm mt-1">Update admin account details</p>

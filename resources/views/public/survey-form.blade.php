@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.languages.'.app()->getLocale().'.direction', 'ltr') }}">
 <head>
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<script defer src="{{ asset('js/ui-localization.js') }}?v={{ filemtime(public_path('js/ui-localization.js')) }}"></script>
+<script src="{{ asset('js/lunar-theme.js') }}?v={{ filemtime(public_path('js/lunar-theme.js')) }}"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $survey->meta_title ?: $survey->title }}</title>
@@ -10,12 +13,23 @@
         [x-cloak] { display: none !important; }
         .survey-theme { --theme-color: {{ $survey->theme_color }}; }
     </style>
+<link rel="stylesheet" href="{{ asset('css/app-night.css') }}?v={{ filemtime(public_path('css/app-night.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-system.css') }}?v={{ filemtime(public_path('css/lunar-system.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-chrome.css') }}?v={{ filemtime(public_path('css/lunar-chrome.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-pages.css') }}?v={{ filemtime(public_path('css/lunar-pages.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/landing-sky.css') }}?v={{ filemtime(public_path('css/landing-sky.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/app-sky.css') }}?v={{ filemtime(public_path('css/app-sky.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-controls.css') }}?v={{ filemtime(public_path('css/lunar-controls.css')) }}">
+
+<link rel="stylesheet" href="{{ asset('css/lunar-theme.css') }}?v={{ filemtime(public_path('css/lunar-theme.css')) }}">
 </head>
-<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen py-12 survey-theme">
+<body class="trybe-night lunar-standalone bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen py-12 survey-theme">
+@include('components.night-sky')
+@include('components.lunar-shell')
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="bg-white rounded-t-2xl shadow-xl p-8 text-center" style="background: linear-gradient(135deg, {{ $survey->theme_color }} 0%, {{ $survey->theme_color }}dd 100%)">
-            <h1 class="text-3xl font-bold text-white mb-3">{{ $survey->title }}</h1>
+            <x-lunar-detail-heading>{{ $survey->title }}</x-lunar-detail-heading>
             @if($survey->description)
                 <p class="text-white text-opacity-90">{{ $survey->description }}</p>
             @endif
@@ -29,16 +43,16 @@
             @if(!$survey->allow_anonymous)
                 <div class="pb-8 border-b-4 border-indigo-100 bg-indigo-50 rounded-xl p-6 -mx-2">
                     <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
-                        <svg class="h-6 w-6 mr-3 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        <svg stroke-width="1.5" class="h-6 w-6 mr-3 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                         </svg>
                         Your Information
                     </h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center">
-                                <svg class="h-4 w-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                <svg stroke-width="1.5" class="h-4 w-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                                 </svg>
                                 Name *
                             </label>
@@ -47,8 +61,8 @@
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center">
-                                <svg class="h-4 w-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                <svg stroke-width="1.5" class="h-4 w-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                                 </svg>
                                 Email *
                             </label>
@@ -58,10 +72,10 @@
                     </div>
                 </div>
             @else
-                <div class="pb-8 border-b-4 border-gray-200 bg-gray-50 rounded-xl p-6 -mx-2">
+                <div class="lunar-panel pb-8 border-b-4 border-gray-200 bg-gray-50 rounded-xl p-6 -mx-2">
                     <h3 class="text-xl font-bold text-gray-900 mb-2 flex items-center">
-                        <svg class="h-6 w-6 mr-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        <svg stroke-width="1.5" class="h-6 w-6 mr-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                         </svg>
                         Your Information
                         <span class="ml-2 text-sm text-gray-500 font-normal">(Optional)</span>
@@ -84,7 +98,7 @@
 
             <!-- Questions -->
             @foreach($questions as $index => $question)
-                <div class="space-y-4 bg-gray-50 rounded-xl p-6 border-2 border-gray-200 hover:border-indigo-300 transition-all duration-200">
+                <div class="lunar-panel space-y-4 bg-gray-50 rounded-xl p-6 border-2 border-gray-200 hover:border-indigo-300 transition-all duration-200">
                     <label class="block text-lg font-bold text-gray-900 flex items-center">
                         <span class="flex items-center justify-center w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold mr-3">
                             {{ $loop->iteration }}
@@ -104,19 +118,19 @@
                         <input type="{{ $question->type === 'email' ? 'email' : 'text' }}"
                                name="{{ $fieldName }}"
                                {{ $question->required ? 'required' : '' }}
-                               class="w-full rounded-xl border-3 border-gray-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-200 px-5 py-4 text-gray-900 font-medium shadow-md transition-all duration-200 hover:border-indigo-500 bg-white">
+                               class="lunar-panel w-full rounded-xl border-3 border-gray-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-200 px-5 py-4 text-gray-900 font-medium shadow-md transition-all duration-200 hover:border-indigo-500 bg-white">
 
                     @elseif($question->type === 'long_text')
                         <textarea name="{{ $fieldName }}"
                                   {{ $question->required ? 'required' : '' }}
                                   rows="4"
-                                  class="w-full rounded-xl border-3 border-gray-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-200 px-5 py-4 text-gray-900 font-medium shadow-md transition-all duration-200 hover:border-indigo-500 bg-white"></textarea>
+                                  class="lunar-panel w-full rounded-xl border-3 border-gray-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-200 px-5 py-4 text-gray-900 font-medium shadow-md transition-all duration-200 hover:border-indigo-500 bg-white"></textarea>
 
                     @elseif($question->type === 'single_choice' || $question->type === 'dropdown')
                         @if($question->type === 'dropdown')
                             <select name="{{ $fieldName }}"
                                     {{ $question->required ? 'required' : '' }}
-                                    class="w-full rounded-xl border-3 border-gray-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-200 px-5 py-4 text-gray-900 font-medium shadow-md transition-all duration-200 hover:border-indigo-500 bg-white">
+                                    class="lunar-panel w-full rounded-xl border-3 border-gray-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-200 px-5 py-4 text-gray-900 font-medium shadow-md transition-all duration-200 hover:border-indigo-500 bg-white">
                                 <option value="">Select an option</option>
                                 @foreach($question->getOptionsArray() as $option)
                                     <option value="{{ $option }}">{{ $option }}</option>
@@ -187,12 +201,12 @@
                     @elseif($question->type === 'date')
                         <input type="date" name="{{ $fieldName }}"
                                {{ $question->required ? 'required' : '' }}
-                               class="w-full rounded-xl border-3 border-gray-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-200 px-5 py-4 text-gray-900 font-medium shadow-md transition-all duration-200 hover:border-indigo-500 bg-white">
+                               class="lunar-panel w-full rounded-xl border-3 border-gray-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-200 px-5 py-4 text-gray-900 font-medium shadow-md transition-all duration-200 hover:border-indigo-500 bg-white">
 
                     @elseif($question->type === 'number')
                         <input type="number" name="{{ $fieldName }}"
                                {{ $question->required ? 'required' : '' }}
-                               class="w-full rounded-xl border-3 border-gray-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-200 px-5 py-4 text-gray-900 font-medium shadow-md transition-all duration-200 hover:border-indigo-500 bg-white">
+                               class="lunar-panel w-full rounded-xl border-3 border-gray-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-200 px-5 py-4 text-gray-900 font-medium shadow-md transition-all duration-200 hover:border-indigo-500 bg-white">
                     @endif
 
                     @error($fieldName)
@@ -216,5 +230,7 @@
                 Powered by {{ $survey->company ? $survey->company->name : '9yt !Trybe' }}
         </div>
     </div>
+<script src="{{ asset('js/app-night.js') }}" defer></script>
+<script src="{{ asset('js/landing-sky.js') }}?v={{ filemtime(public_path('js/landing-sky.js')) }}" defer></script>
 </body>
 </html>

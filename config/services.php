@@ -1,6 +1,17 @@
 <?php
 
 return [
+    'translation' => ['azure' => [
+        'key' => env('AZURE_TRANSLATOR_KEY', ''),
+        'region' => env('AZURE_TRANSLATOR_REGION', ''),
+        'monthly_budget' => (int) env('AZURE_TRANSLATOR_MONTHLY_BUDGET', 1800000),
+    ]],
+    'outreach' => [
+        'daily_limit' => (int) env('OUTREACH_DAILY_LIMIT', 25),
+    ],
+    'public_health' => [
+        'url' => env('PUBLIC_HEALTH_URL', 'https://9yttrybe.com'),
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -16,6 +27,22 @@ return [
 
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
+    ],
+
+    'support_agent' => [
+        'enabled' => env('SUPPORT_AGENT_ENABLED', true),
+        'conversation_enabled' => env('SUPPORT_CONVERSATION_ENABLED', true),
+        'ai_daily_limit' => (int) env('SUPPORT_AI_DAILY_LIMIT', 100),
+        'ai_visitor_limit' => (int) env('SUPPORT_AI_VISITOR_LIMIT', 12),
+    ],
+
+    'support_web_search' => [
+        'enabled' => env('SUPPORT_WEB_SEARCH_ENABLED', false),
+        'wikimedia_enabled' => env('SUPPORT_WIKIMEDIA_SEARCH_ENABLED', true),
+        'api_key' => env('TAVILY_API_KEY'),
+        'daily_limit' => (int) env('SUPPORT_WEB_SEARCH_DAILY_LIMIT', 20),
+        'monthly_limit' => (int) env('SUPPORT_WEB_SEARCH_MONTHLY_LIMIT', 500),
+        'visitor_daily_limit' => (int) env('SUPPORT_WEB_SEARCH_VISITOR_DAILY_LIMIT', 3),
     ],
 
     'support_inbox' => [
@@ -66,6 +93,8 @@ return [
 
     'google' => [
         'maps_api_key' => env('GOOGLE_MAPS_API_KEY', ''),
+        'maps_browser_key' => env('GOOGLE_MAPS_BROWSER_KEY', ''),
+        'places_server_key' => env('GOOGLE_PLACES_SERVER_KEY', ''),
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL') . '/auth/google/callback'),
@@ -88,6 +117,8 @@ return [
     ],
 
     'news' => [
+        'free_only' => env('NEWS_FREE_ONLY', true),
+        'currents' => ['api_key' => env('CURRENTS_API_KEY', ''), 'daily_budget' => env('CURRENTS_DAILY_BUDGET', 200)],
         'provider' => env('NEWS_PROVIDER', 'gnews'),
         'gnews' => [
             'api_key' => env('GNEWS_API_KEY', ''),
@@ -110,9 +141,6 @@ return [
             'https://www.refinery29.com/en-us/rss.xml',
             'https://www.rollingstone.com/culture/feed/',
             'https://people.com/feed/',
-            'https://www.travelandleisure.com/feed',
-            'https://www.nationalgeographic.com/content/natgeo/en_us/travel/_jcr_content/rss',
-            'https://www.cntraveler.com/feed/rss',
             'https://www.thecut.com/rss/index.xml',
             'https://www.vanityfair.com/style/rss',
             'https://www.complex.com/feeds/rss/all',
@@ -125,13 +153,15 @@ return [
             'access_token_secret' => env('X_ACCESS_TOKEN_SECRET', ''),
             'default_query' => env('NEWS_X_DEFAULT_QUERY', 'entertainment OR culture OR pop culture OR music OR film OR celebrity'),
         ],
-        'default_query' => env('NEWS_DEFAULT_QUERY', 'fashion OR lifestyle OR entertainment OR culture OR travel'),
+        'default_query' => env('NEWS_DEFAULT_QUERY', 'fashion OR entertainment OR music OR film OR television'),
         'language' => env('NEWS_LANGUAGE', 'en'),
         'country' => env('NEWS_COUNTRY', 'us'),
         'max_results' => env('NEWS_MAX_RESULTS', 20),
         'max_age_days' => env('NEWS_MAX_AGE_DAYS', 21),
         'cache_minutes' => env('NEWS_CACHE_MINUTES', 60),
     ],
+
+    'geoapify' => ['key' => env('GEOAPIFY_API_KEY', '')],
 
     'maps' => [
         'enabled' => env('MAPS_ENABLED', true),
@@ -145,6 +175,7 @@ return [
     ],
 
     'ai' => [
+        'timeout' => env('9YTTRYBE_AI_TIMEOUT', 30),
         'provider' => env('9YTTRYBE_AI_PROVIDER', 'auto'), // auto|openai|gemini
         'model' => env('9YTTRYBE_AI_MODEL', 'gpt-4o-mini'),
         'review_threshold' => env('9YTTRYBE_AI_REVIEW_THRESHOLD', 0.45),
@@ -196,9 +227,11 @@ return [
     ],
 
     'gemini' => [
+        'secondary_api_key' => env('GEMINI_API_KEY_SECONDARY'),
         'api_key' => env('GEMINI_API_KEY', ''),
         'api_base_url' => env('GEMINI_API_BASE_URL', 'https://generativelanguage.googleapis.com'),
-        'model' => env('9YTTRYBE_GEMINI_MODEL', 'gemini-1.5-flash'),
+        'model' => env('9YTTRYBE_GEMINI_MODEL', 'gemini-flash-latest'),
+        'fallback_model' => env('GEMINI_FALLBACK_MODEL', 'gemini-3.1-flash-lite'),
     ],
 
 ];

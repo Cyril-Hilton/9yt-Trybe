@@ -9,85 +9,48 @@
 @endif
 
 
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/lunar-shop.css') }}?v={{ filemtime(public_path('css/lunar-shop.css')) }}">
+@endpush
+
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-slate-50 via-gray-50 to-blue-50 dark:from-gray-900 dark:via-slate-900/20 dark:to-slate-800/20 py-12">
+<div class="lunar-shop-flow lunar-storefront min-h-screen py-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Hero Header -->
-        <div class="text-center mb-16">
-            <h1 class="text-5xl md:text-7xl font-extrabold gradient-text mb-6 pb-2">
-                9yt !Trybe Shop
-            </h1>
-            <p class="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-6">
-                Get your exclusive merch & represent the vibe
-            </p>
-            <div class="w-32 h-1 bg-gradient-to-r from-cyan-600 via-cyan-500 to-blue-600 mx-auto rounded-full"></div>
-        </div>
-
-        <!-- Products Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
+        <x-lunar-page-heading eyebrow="02 / THE TRYBE STORE" lead="WEAR" outline="THE" tail="NIGHT." description="Official merchandise and event essentials. Make the vibe your own." />
+        <div class="store-index"><span>THE AFTER DARK COLLECTION</span><span>{{ $products->total() }} ITEMS</span></div>
+        <div class="store-grid">
             @forelse($products as $product)
-            <a href="{{ route('shop.show', $product) }}" class="group">
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden hover-lift card-glow border-2 border-transparent hover:border-cyan-500 transition-all duration-300">
-                    <!-- Product Image -->
-                    <div class="relative overflow-hidden h-64">
-                        @if($product->image_url)
-                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}"
-                             class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
-                        @else
-                        <div class="w-full h-full animated-gradient-bg flex items-center justify-center">
-                            <svg class="w-20 h-20 text-white opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                            </svg>
-                        </div>
-                        @endif
-                        <!-- Stock Badge -->
-                        @if($product->stock < 5 && $product->stock > 0)
-                        <div class="absolute top-3 right-3 px-3 py-1 bg-red-500 text-white text-xs font-bold rounded-full pulse-button">
-                            Only {{ $product->stock }} left!
-                        </div>
-                        @elseif($product->stock == 0)
-                        <div class="absolute top-3 right-3 px-3 py-1 bg-gray-800 text-white text-xs font-bold rounded-full">
-                            Sold Out
-                        </div>
-                        @endif
-                    </div>
-
-                    <!-- Product Info -->
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition line-clamp-2">
-                            {{ $product->name }}
-                        </h3>
-                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">
-                            {{ $product->description }}
-                        </p>
-                        <div class="flex items-center justify-between mt-4">
-                            <span class="text-2xl font-bold gradient-text">
-                                GH₵{{ number_format($product->price, 2) }}
-                            </span>
-                            <span class="px-5 py-2.5 bg-gradient-to-r from-cyan-600 via-cyan-500 to-blue-600 text-white rounded-lg font-bold group-hover:shadow-lg group-hover:scale-105 transition-all">
-                                BUY
-                            </span>
-                        </div>
-                    </div>
+            <a href="{{ route('shop.show', $product) }}" class="store-product">
+                <div class="store-product-image">
+                    @if($product->image_url)
+                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy" decoding="async">
+                    @else
+                    <span class="store-image-placeholder">IMAGE COMING SOON</span>
+                    @endif
+                    @if($product->stock < 5 && $product->stock > 0)
+                    <span class="store-stock">Only {{ $product->stock }} left</span>
+                    @elseif($product->stock == 0)
+                    <span class="store-stock">Sold out</span>
+                    @endif
+                </div>
+                <div class="store-product-copy">
+                    <h2 data-user-content>{{ $product->name }}</h2>
+                    <p>{{ Str::limit($product->description, 110) }}</p>
+                    <div><strong>{{ formatPrice($product->price) }}</strong><span class="store-view">View item <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-left:6px;flex-shrink:0"><path d="M7 17 17 7M7 7h10v10"/></svg></span></div>
                 </div>
             </a>
             @empty
-            <div class="col-span-full text-center py-20">
-                <div class="relative inline-block">
-                    <svg class="w-32 h-32 text-cyan-400 mx-auto mb-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                    </svg>
-                </div>
-                <h3 class="text-3xl font-bold gradient-text mb-3">No Products Available Yet</h3>
-                <p class="text-gray-600 dark:text-gray-400 text-lg">Stay tuned! Fresh merch dropping soon 🔥</p>
-            </div>
+            <section class="store-empty" aria-labelledby="store-empty-title">
+                <div class="store-empty-art" aria-hidden="true"><img src="{{ asset('ui/lunar/realistic-moon-v2.webp') }}" alt="" width="200" height="200"><span></span></div>
+                <p class="store-microcopy">THE NEXT DROP / ON THE HORIZON</p>
+                <h2 id="store-empty-title">Good things.<br><span>After dark.</span></h2>
+                <p>New merchandise will appear here when it is available.</p>
+                <a href="{{ route('events.index') }}" class="store-explore">Explore the nights ahead <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-left:6px;flex-shrink:0"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+            </section>
             @endforelse
         </div>
-
         @if($products->hasPages())
-        <div class="mt-8">
-            {{ $products->links() }}
-        </div>
+        <div class="mt-8">{{ $products->links() }}</div>
         @endif
     </div>
 </div>

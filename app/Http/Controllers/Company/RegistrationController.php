@@ -123,6 +123,18 @@ class RegistrationController extends Controller
         return back()->with('success', "Attendance marked for {$registration->name} (ID: {$registration->unique_id})");
     }
 
+    public function bulkMarkAttendance(Request $request, Conference $conference)
+    {
+        abort_unless($conference->company_id === auth()->guard('company')->id(), 403);
+        $validated = $request->validate([
+            'registration_ids' => ['required', 'array', 'min:1', 'max:500'],
+            'registration_ids.*' => ['required', 'integer', 'distinct', \Illuminate\Validation\Rule::exists('registrations', 'id')->where('conference_id', $conference->id)],
+        ]);
+        $count = $conference->registrations()->whereIn('id', $validated['registration_ids'])
+            ->where('attendance_type', 'in_person')->where('attended', false)->update(['attended' => true]);
+        return back()->with('success', "Attendance marked for {$count} registrants.");
+    }
+
     public function showBulkEmailForm(Conference $conference)
     {
         // Direct ownership check

@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" x-data="{ darkMode: localStorage.getItem('darkMode') !== 'false' }" x-init="$watch('darkMode', val => localStorage.setItem('darkMode', val))" :class="{ 'dark': darkMode }">
+<html @trybe-theme.window="darkMode = $event.detail.dark" lang="{{ app()->getLocale() }}" dir="{{ config('localization.languages.'.app()->getLocale().'.direction', 'ltr') }}" x-data="{ darkMode: localStorage.getItem('darkMode') !== 'false' }" x-init="$watch('darkMode', val => localStorage.setItem('darkMode', val))" :class="{ 'dark': darkMode }">
 <head>
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<script defer src="{{ asset('js/ui-localization.js') }}?v={{ filemtime(public_path('js/ui-localization.js')) }}"></script>
+<script src="{{ asset('js/lunar-theme.js') }}?v={{ filemtime(public_path('js/lunar-theme.js')) }}"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ticket Scanner - {{ $staff->name }}</title>
-    <link rel="icon" type="image/png" href="{{ asset('ui/logo/9yt-trybe-logo-light.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('ui/logo/favicon-192.png') }}">
     <!-- CRITICAL: Set dark mode BEFORE any rendering to prevent flash -->
     <script>
         (function() {
@@ -37,10 +40,21 @@
             box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
         }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/glassmorphism.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/glassmorphism.css') }}?v={{ filemtime(public_path('css/glassmorphism.css')) }}">
     <script src="https://unpkg.com/html5-qrcode"></script>
+<link rel="stylesheet" href="{{ asset('css/app-night.css') }}?v={{ filemtime(public_path('css/app-night.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-system.css') }}?v={{ filemtime(public_path('css/lunar-system.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-chrome.css') }}?v={{ filemtime(public_path('css/lunar-chrome.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-pages.css') }}?v={{ filemtime(public_path('css/lunar-pages.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/landing-sky.css') }}?v={{ filemtime(public_path('css/landing-sky.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/app-sky.css') }}?v={{ filemtime(public_path('css/app-sky.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-controls.css') }}?v={{ filemtime(public_path('css/lunar-controls.css')) }}">
+
+<link rel="stylesheet" href="{{ asset('css/lunar-theme.css') }}?v={{ filemtime(public_path('css/lunar-theme.css')) }}">
 </head>
-<body class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+<body class="trybe-night lunar-standalone min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+@include('components.night-sky')
+@include('components.lunar-shell')
 
     <div class="min-h-screen" x-data="ticketScanner()">
         {{-- Header --}}
@@ -48,25 +62,18 @@
             <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
                 <div class="flex justify-between items-center h-16 sm:h-20">
                     <div class="min-w-0 flex-1">
-                        <h1 class="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white truncate">Ticket Scanner</h1>
+                        <h1 class="lunar-section-heading text-lg sm:text-2xl font-bold text-gray-900 dark:text-white truncate">Ticket Scanner</h1>
                         <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">{{ $staff->name }}</p>
                     </div>
                     <div class="flex items-center space-x-2 sm:space-x-4">
                         <!-- Dark Mode Toggle -->
-                        <button @click="darkMode = !darkMode" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition">
-                            <svg x-show="!darkMode" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-                            </svg>
-                            <svg x-show="darkMode" x-cloak class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-                            </svg>
-                        </button>
+                        @include('components.theme-switch')
                         <!-- Logout Button -->
                         <form action="{{ route('staff.logout') }}" method="POST">
                             @csrf
                             <button type="submit" class="glass-btn-secondary px-2 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5 inline sm:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                <svg stroke-width="1.5" class="w-4 h-4 sm:w-5 sm:h-5 inline sm:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                                 </svg>
                                 <span class="hidden sm:inline">Logout</span>
                             </button>
@@ -106,6 +113,7 @@
                     </div>
                 </div>
 
+                <p x-cloak x-show="scannerError" x-text="scannerError" role="alert" class="lunar-panel p-4 mb-4 text-sm"></p>
                 {{-- QR Scanner --}}
                 <div x-show="scanMethod === 'qr'" x-transition>
                     <div id="qr-reader" class="rounded-lg overflow-hidden mb-4"></div>
@@ -118,13 +126,13 @@
                         <input type="text"
                                x-model="ticketCode"
                                @keyup.enter="verifyTicket()"
-                               placeholder="Enter ticket code"
+                               aria-label="Ticket code" placeholder="Enter ticket code"
                                class="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 text-base sm:text-lg font-mono uppercase">
                         <button @click="verifyTicket()" class="glass-btn-primary w-full py-2.5 sm:py-3 text-sm sm:text-base" :disabled="verifying">
                             <span x-show="!verifying">Verify Ticket</span>
                             <span x-show="verifying" class="flex items-center justify-center">
-                                <svg class="animate-spin h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <svg stroke-width="1.5" class="animate-spin h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             </span>
@@ -195,6 +203,7 @@
                 result: null,
                 verifying: false,
                 scannerActive: false,
+                scannerError: '',
                 html5QrCode: null,
 
                 eventChanged() {
@@ -214,8 +223,9 @@
                 },
 
                 async startScanner() {
+                    this.scannerError = "";
                     if (!this.selectedEventId) {
-                        alert('Please select an event first');
+                        this.scannerError = 'Choose an event before scanning or entering a ticket.';
                         return;
                     }
 
@@ -234,7 +244,7 @@
                         this.scannerActive = true;
                     } catch (err) {
                         console.error('Failed to start scanner:', err);
-                        alert('Failed to start camera. Please check permissions.');
+                        this.scannerError = 'Camera unavailable. Allow camera access, or use Manual Entry.';
                     }
                 },
 
@@ -247,7 +257,7 @@
 
                 async verifyTicket() {
                     if (!this.selectedEventId) {
-                        alert('Please select an event first');
+                        this.scannerError = 'Choose an event before scanning or entering a ticket.';
                         return;
                     }
 
@@ -306,5 +316,7 @@
             }
         }
     </script>
+<script src="{{ asset('js/app-night.js') }}" defer></script>
+<script src="{{ asset('js/landing-sky.js') }}?v={{ filemtime(public_path('js/landing-sky.js')) }}" defer></script>
 </body>
 </html>

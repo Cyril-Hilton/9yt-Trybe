@@ -226,9 +226,9 @@ class UserSmsContactController extends Controller
 
         $callback = function() use ($columns, $sampleData) {
             $file = fopen('php://output', 'w');
-            fputcsv($file, $columns);
+            \App\Support\CsvWriter::writeRow($file, $columns);
             foreach ($sampleData as $row) {
-                fputcsv($file, $row);
+                \App\Support\CsvWriter::writeRow($file, $row);
             }
             fclose($file);
         };

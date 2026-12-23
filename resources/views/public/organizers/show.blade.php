@@ -4,7 +4,7 @@
     $metaTitle = $metaOverrides['meta_title'] ?? ($organizer->meta_title ?: ($organizer->name . ' - Organizer'));
     $metaDescription = $metaOverrides['meta_description'] ?? ($organizer->meta_description ?: ($organizer->description ? Str::limit($organizer->description, 150) : 'Organizer profile and events on 9yt !Trybe.'));
     $metaKeywords = !empty($organizer->ai_tags) ? implode(', ', $organizer->ai_tags) : $organizer->name . ', event organizer, events, tickets';
-    $shareImage = $organizer->logo_url ?: asset('ui/logo/9yt-trybe-logo-light.png');
+    $shareImage = $organizer->logo_url ?: asset('ui/logo/wordmark-512.png');
 @endphp
 
 @section('title', $metaTitle)
@@ -38,7 +38,7 @@
 @endphp
 @if(!empty($faqItems))
     <script type="application/ld+json">
-    {!! json_encode(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $faqItems], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) !!}
+    {!! json_encode(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $faqItems], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}
     </script>
 @endif
 @endpush
@@ -54,7 +54,7 @@
             </div>
         @endif
         <div class="flex-1 text-center md:text-left">
-            <h1 class="text-3xl md:text-4xl font-extrabold mb-2">{{ $organizer->name }}</h1>
+            <x-lunar-detail-heading>{{ $organizer->name }}</x-lunar-detail-heading>
             @if($organizer->description)
                 <p class="text-blue-100 dark:text-slate-300 max-w-2xl">{{ $organizer->description }}</p>
             @endif
@@ -82,10 +82,10 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($upcomingEvents as $event)
                     <a href="{{ route('events.show', $event->slug) }}" class="group">
-                        <div class="glass-card rounded-2xl overflow-hidden hover-lift transition-all duration-300 h-full">
+                        <div class="lunar-panel glass-card rounded-2xl overflow-hidden hover-lift transition-all duration-300 h-full">
                             <img src="{{ $event->banner_url }}" alt="{{ $event->title }}" class="w-full h-40 object-cover">
                             <div class="p-5">
-                                <h3 class="font-bold text-lg text-gray-900 dark:text-white mb-2 group-hover:text-cyan-600 transition-colors line-clamp-2">
+                                <h3 class="font-bold text-lg text-gray-900 dark:text-white mb-2 group-hover:text-cyan-600 transition-colors line-clamp-2" data-user-content>
                                     {{ $event->title }}
                                 </h3>
                                 <p class="text-sm text-gray-600 dark:text-gray-400">
@@ -97,7 +97,7 @@
                 @endforeach
             </div>
         @else
-            <div class="glass-card rounded-2xl p-6 text-center">
+            <div class="lunar-panel glass-card rounded-2xl p-6 text-center">
                 <p class="text-gray-600 dark:text-gray-400">No upcoming events at the moment.</p>
             </div>
         @endif
@@ -109,10 +109,10 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($pastEvents as $event)
                     <a href="{{ route('events.show', $event->slug) }}" class="group">
-                        <div class="glass-card rounded-2xl overflow-hidden hover-lift transition-all duration-300 h-full">
+                        <div class="lunar-panel glass-card rounded-2xl overflow-hidden hover-lift transition-all duration-300 h-full">
                             <img src="{{ $event->banner_url }}" alt="{{ $event->title }}" class="w-full h-40 object-cover">
                             <div class="p-5">
-                                <h3 class="font-bold text-lg text-gray-900 dark:text-white mb-2 group-hover:text-cyan-600 transition-colors line-clamp-2">
+                                <h3 class="font-bold text-lg text-gray-900 dark:text-white mb-2 group-hover:text-cyan-600 transition-colors line-clamp-2" data-user-content>
                                     {{ $event->title }}
                                 </h3>
                                 <p class="text-sm text-gray-600 dark:text-gray-400">
@@ -124,7 +124,7 @@
                 @endforeach
             </div>
         @else
-            <div class="glass-card rounded-2xl p-6 text-center">
+            <div class="lunar-panel glass-card rounded-2xl p-6 text-center">
                 <p class="text-gray-600 dark:text-gray-400">No past events yet.</p>
             </div>
         @endif
@@ -133,7 +133,7 @@
     @if(!empty($organizer->ai_faqs))
         <section>
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Organizer FAQs</h2>
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 space-y-4">
+            <div class="lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 space-y-4">
                 @foreach($organizer->ai_faqs as $faq)
                     <div class="border-b border-gray-200 dark:border-gray-700 pb-4 last:border-0">
                         <h3 class="font-semibold text-gray-900 dark:text-white mb-2">{{ $faq['question'] ?? '' }}</h3>

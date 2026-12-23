@@ -7,7 +7,7 @@
     <div class="max-w-5xl mx-auto sm:px-6 lg:px-8">
         <div class="mb-6 flex items-center justify-between">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900">Payout Details</h1>
+                <x-lunar-detail-heading>Payout Details</x-lunar-detail-heading>
                 <p class="mt-2 text-gray-600">{{ $payout->event->title }}</p>
             </div>
             <a href="{{ route('organization.payouts.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
@@ -51,11 +51,11 @@
                         @if($payout->status === 'pending')
                             ⏳ Payment Setup Required
                         @elseif($payout->status === 'processing')
-                            🔄 Payout Being Processed
+                             Payout Being Processed
                         @elseif($payout->status === 'completed')
-                            ✅ Payout Completed
+                            ✓ Payout Completed
                         @elseif($payout->status === 'failed')
-                            ❌ Payout Failed
+                            × Payout Failed
                         @endif
                     </h3>
                     <p class="text-sm mt-1
@@ -87,29 +87,29 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <!-- Payout Amount Card -->
-            <div class="bg-white rounded-lg shadow-md p-6">
-                <h3 class="text-lg font-bold text-gray-900 mb-4">💰 Payout Amount</h3>
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-bold text-gray-900 mb-4"> Payout Amount</h3>
                 <div class="space-y-3">
                     <div class="flex justify-between">
                         <span class="text-gray-600">Gross Revenue:</span>
-                        <span class="font-semibold text-gray-900">GH₵{{ number_format($payout->gross_amount, 2) }}</span>
+                        <span class="font-semibold text-gray-900">{{ formatPrice($payout->gross_amount) }}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-gray-600">Platform Fee (4%):</span>
-                        <span class="font-semibold text-red-600">- GH₵{{ number_format($payout->platform_fees, 2) }}</span>
+                        <span class="font-semibold text-red-600">- {{ formatPrice($payout->platform_fees) }}</span>
                     </div>
                     <div class="border-t border-gray-200 pt-3">
                         <div class="flex justify-between">
                             <span class="text-lg font-bold text-gray-900">Net Payout:</span>
-                            <span class="text-2xl font-bold text-green-600">GH₵{{ number_format($payout->net_amount, 2) }}</span>
+                            <span class="text-2xl font-bold text-green-600">{{ formatPrice($payout->net_amount) }}</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Event Performance Card -->
-            <div class="bg-white rounded-lg shadow-md p-6">
-                <h3 class="text-lg font-bold text-gray-900 mb-4">📊 Event Performance</h3>
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-bold text-gray-900 mb-4"> Event Performance</h3>
                 <div class="space-y-3">
                     <div class="flex justify-between">
                         <span class="text-gray-600">Tickets Sold:</span>
@@ -134,7 +134,7 @@
                             <span class="text-gray-600">Average Ticket Price:</span>
                             <span class="font-semibold text-gray-900">
                                 @if($payout->total_tickets_sold > 0)
-                                    GH₵{{ number_format($payout->gross_amount / $payout->total_tickets_sold, 2) }}
+                                    {{ formatPrice($payout->gross_amount / $payout->total_tickets_sold) }}
                                 @else
                                     GH₵0.00
                                 @endif
@@ -146,17 +146,17 @@
         </div>
 
         <!-- Payment Account Details -->
-        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-            <h3 class="text-lg font-bold text-gray-900 mb-4">💳 Payment Account</h3>
+        <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
+            <h3 class="text-lg font-bold text-gray-900 mb-4"> Payment Account</h3>
             @if($payout->paymentAccount)
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <span class="text-sm text-gray-600">Payment Method:</span>
                         <p class="font-semibold text-gray-900">
                             @if($payout->payout_method === 'mobile_money')
-                                📱 Mobile Money
+                                 Mobile Money
                             @else
-                                🏦 Bank Transfer
+                                 Bank Transfer
                             @endif
                         </p>
                     </div>
@@ -197,8 +197,8 @@
                 </div>
             @else
                 <div class="text-center py-8">
-                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    <svg stroke-width="1.5" class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <p class="mt-2 text-gray-600">No payment account set up yet</p>
                     <a href="{{ route('organization.payouts.setup', $payout) }}" class="mt-4 inline-block px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
@@ -209,8 +209,8 @@
         </div>
 
         <!-- Timeline -->
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <h3 class="text-lg font-bold text-gray-900 mb-4">📅 Timeline</h3>
+        <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-lg font-bold text-gray-900 mb-4"> Timeline</h3>
             <div class="space-y-4">
                 <!-- Created -->
                 <div class="flex items-start">

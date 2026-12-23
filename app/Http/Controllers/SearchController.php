@@ -52,7 +52,12 @@ class SearchController extends Controller
         // Search must remain instant even when the AI provider is slow or offline.
         $aiSearch = app(AiSearchService::class)->rewriteCached($query);
         $searchQuery = $aiSearch['corrected_query'] ?? $query;
-        $terms = $this->buildSearchTerms($searchQuery, $aiSearch['synonyms'] ?? []);
+        // Keep the user's actual words searchable even when a cached rewrite
+        // chooses a broader synonym or changes a proper event name.
+        $terms = array_values(array_unique(array_merge(
+            $this->buildSearchTerms($query),
+            $this->buildSearchTerms($searchQuery, $aiSearch['synonyms'] ?? []),
+        )));
 
         // Normalize query for better matching
         $normalizedQuery = $this->normalizeQuery($searchQuery);
@@ -74,6 +79,7 @@ class SearchController extends Controller
                     });
                 })
                 ->with(['company:id,name', 'categories:id,name,slug'])
+                ->orderByRaw('CASE WHEN LOWER(title) LIKE ? THEN 0 ELSE 1 END', ['%'.mb_strtolower(trim($query)).'%'])
                 ->latest('start_date')
                 ->take($type === 'all' ? 12 : 24)
                 ->get();
@@ -82,7 +88,7 @@ class SearchController extends Controller
         // Search Companies/Organizers - search name and description
         $companies = collect();
         if ($type === 'all' || $type === 'organizers') {
-            $companies = Company::where(function ($q) {
+            $companies = Company::select(['id', 'name', 'slug', 'description', 'logo', 'website'])->where(function ($q) {
                     $q->where('is_suspended', false)
                       ->orWhereNull('is_suspended');
                 })
@@ -212,7 +218,8 @@ class SearchController extends Controller
                 ->get();
         }
 
-        $totalResults = $events->count() + $companies->count() + $categories->count()
+        $discoveryResults = $type === 'all' ? app(\App\Services\Search\DiscoverySearchService::class)->search($query) : collect();
+        $totalResults = $discoveryResults->count() + $events->count() + $companies->count() + $categories->count()
             + $products->count() + $polls->count() + $contestants->count() + $speakers->count()
             + $surveys->count() + $conferences->count() + $blogs->count();
 
@@ -221,6 +228,30 @@ class SearchController extends Controller
         if ($totalResults === 0) {
             $suggestions = $this->generateSuggestions($query);
         }
+
+        // Aggregate result coverage without retaining anyone's search words.
+        $searchGroups = [];
+        foreach (['events' => $events, 'articles' => $blogs, 'organizers' => $companies,
+            'shop' => $products, 'community' => $polls] as $group => $results) {
+            if ($results->isNotEmpty()) {
+                $searchGroups[] = $group;
+            }
+        }
+        if ($categories->isNotEmpty() || $contestants->isNotEmpty() || $speakers->isNotEmpty()
+            || $surveys->isNotEmpty() || $conferences->isNotEmpty()) {
+            $searchGroups[] = 'community';
+        }
+        foreach ($discoveryResults as $result) {
+            $group = match ($result['type'] ?? null) {
+                'news' => 'news', 'place' => 'places', 'page' => 'features', default => null,
+            };
+            if ($group !== null) {
+                $searchGroups[] = $group;
+            }
+        }
+        $request->attributes->set('growth_search_outcome', [
+            'empty' => $totalResults === 0, 'groups' => array_values(array_unique($searchGroups)),
+        ]);
 
         // Return JSON for AJAX requests
         if ($request->ajax()) {
@@ -234,6 +265,7 @@ class SearchController extends Controller
                 'speakers' => $speakers,
                 'surveys' => $surveys,
                 'conferences' => $conferences,
+                'discoveryResults' => $discoveryResults,
                 'blogs' => $blogs,
                 'totalResults' => $totalResults,
                 'suggestions' => $suggestions,
@@ -253,6 +285,7 @@ class SearchController extends Controller
             'speakers' => $speakers,
             'surveys' => $surveys,
             'conferences' => $conferences,
+            'discoveryResults' => $discoveryResults,
             'blogs' => $blogs,
             'totalResults' => $totalResults,
             'type' => $type,
@@ -283,41 +316,7 @@ class SearchController extends Controller
         $variations = $this->getFuzzyVariations($query);
         $likeAny = '%' . $query . '%';
 
-        $staticPageRoutes = [
-            ['route' => 'home', 'icon' => 'home', 'title' => 'Home'],
-            ['route' => 'events.index', 'icon' => 'calendar', 'title' => 'Events'],
-            ['route' => 'shop.index', 'icon' => 'shopping-bag', 'title' => 'Shop'],
-            ['route' => 'organizers.index', 'icon' => 'building', 'title' => 'Organizers'],
-            ['route' => 'about', 'icon' => 'info', 'title' => 'About'],
-            ['route' => 'contact', 'icon' => 'mail', 'title' => 'Contact'],
-        ];
-
-        $staticPages = collect($staticPageRoutes)
-            ->filter(fn($page) => Route::has($page['route']))
-            ->map(fn($page) => [
-                'type' => 'page',
-                'icon' => $page['icon'],
-                'title' => $page['title'],
-                'url' => route($page['route']),
-            ])
-            ->values()
-            ->all();
-
-        $pageMatches = collect($staticPages)->filter(function ($page) use ($queryLower) {
-            return str_contains(strtolower($page['title']), $queryLower);
-        })->map(function ($page) {
-            return [
-                'type' => 'page',
-                'icon' => $page['icon'],
-                'id' => $page['title'],
-                'title' => $page['title'],
-                'subtitle' => 'Main Page',
-                'url' => $page['url'],
-                'image' => null,
-            ];
-        });
-
-        $suggestions = $suggestions->concat($pageMatches);
+        $suggestions = app(\App\Services\Search\DiscoverySearchService::class)->search($query)->take(10);
 
         // Get events with fuzzy logic
         try {
@@ -330,6 +329,7 @@ class SearchController extends Controller
                 })
                 ->select('id', 'title', 'slug', 'start_date', 'banner_image', 'venue_name')
                 ->with('company:id,name')
+                ->orderByRaw('CASE WHEN LOWER(title) LIKE ? THEN 0 ELSE 1 END', ['%'.mb_strtolower($query).'%'])
                 ->latest('start_date')
                 ->take($primaryTake)
                 ->get()
@@ -349,7 +349,7 @@ class SearchController extends Controller
 
         // Get companies with fuzzy logic
         try {
-            $companies = Company::where(function ($q) {
+            $companies = Company::select(['id', 'name', 'slug', 'description', 'logo', 'website'])->where(function ($q) {
                     $q->where('is_suspended', false)->orWhereNull('is_suspended');
                 })
                 ->whereNotNull('slug')
@@ -567,7 +567,7 @@ class SearchController extends Controller
             if (strlen($term) < 3) continue;
 
             // Find similar events - search ALL
-            $similarEvents = Event::where(function ($q) use ($term) {
+            $similarEvents = Event::where('status', 'approved')->where(function ($q) use ($term) {
                     $q->where('title', 'LIKE', "%{$term}%")
                       ->orWhere('summary', 'LIKE', "%{$term}%");
                 })
@@ -602,7 +602,7 @@ class SearchController extends Controller
 
         // Get popular searches / trending content as fallback suggestions
         if (empty($suggestions)) {
-            $popularEvents = Event::orderBy('views_count', 'desc')
+            $popularEvents = Event::where('status', 'approved')->orderBy('views_count', 'desc')
                 ->select('title')
                 ->take(3)
                 ->pluck('title')

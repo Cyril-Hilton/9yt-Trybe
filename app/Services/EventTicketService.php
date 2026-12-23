@@ -88,18 +88,20 @@ class EventTicketService
 
             // Create attendees with individual information
             if (!empty($attendees)) {
+                $transportCount = count(array_filter($attendees, fn ($person) => !empty($person['transport_reserved'])));
+                $transport = $this->nextTransportAssignment($lockedEvent, $transportCount);
                 foreach ($attendees as $attendeeData) {
                     $ticket = $lockedTickets->get($attendeeData['ticket_id']);
-                    $transport = $this->nextTransportAssignment($lockedEvent, !empty($attendeeData['transport_reserved']));
+                    $hasTransport = !empty($attendeeData['transport_reserved']) && $transport['reserved'];
                     $this->createAttendee(
                         $order,
                         $ticket,
                         $attendeeData['name'],
                         $attendeeData['email'],
                         $attendeeData['phone'],
-                        $transport['reserved'],
-                        $transport['badge_number'],
-                        $transport['seat_number'],
+                        $hasTransport,
+                        $hasTransport ? $transport['badge_number'] : null,
+                        $hasTransport ? $transport['seat_number']++ : null,
                     );
                 }
             } else {
@@ -160,29 +162,32 @@ class EventTicketService
     }
 
     /**
-     * Assign transport seats privately in the order reservations are confirmed.
-     * A 30-seat Coaster fills one badge before the next return trip begins.
+     * Reserve contiguous seats for one order so a travelling party is not split.
      */
-    protected function nextTransportAssignment(Event $event, bool $requested): array
+    protected function nextTransportAssignment(Event $event, int $quantity): array
     {
-        if (!$requested || !$event->transportation_enabled) {
+        if ($quantity === 0 || !$event->transportation_enabled) {
             return ['reserved' => false, 'badge_number' => null, 'seat_number' => null];
         }
 
-        $lastReservation = EventAttendee::where('event_id', $event->id)
-            ->where('transport_reserved', true)
-            ->orderByDesc('id')
-            ->first();
-
-        $capacity = $event->transport_seat_capacity ?? 30;
-        $lastBadge = $lastReservation?->transport_badge_number ?? 1;
-        $lastSeat = $lastReservation?->transport_seat_number ?? 0;
-
-        if ($lastSeat >= $capacity) {
-            return ['reserved' => true, 'badge_number' => $lastBadge + 1, 'seat_number' => 1];
+        $capacity = max(1, (int) ($event->transport_seat_capacity ?? 15));
+        if ($quantity > $capacity) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'attendees' => "A booking party of {$quantity} cannot fit in one {$capacity}-seat bus. Please make separate bookings.",
+            ]);
         }
 
-        return ['reserved' => true, 'badge_number' => $lastBadge, 'seat_number' => $lastSeat + 1];
+        $occupancy = EventAttendee::where('event_id', $event->id)
+            ->where('transport_reserved', true)
+            ->selectRaw('transport_badge_number, MAX(transport_seat_number) AS last_seat')
+            ->groupBy('transport_badge_number')
+            ->pluck('last_seat', 'transport_badge_number');
+        $badge = 1;
+        while (($occupancy[$badge] ?? 0) + $quantity > $capacity) {
+            $badge++;
+        }
+
+        return ['reserved' => true, 'badge_number' => $badge, 'seat_number' => (int) ($occupancy[$badge] ?? 0) + 1];
     }
 
     /**
@@ -194,7 +199,25 @@ class EventTicketService
      */
     public function completeOrder(EventOrder $order, array $paymentData): void
     {
-        DB::transaction(function () use ($order, $paymentData) {
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            try {
+                DB::transaction(function () use ($order, $paymentData) {
+            $order = EventOrder::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if ($order->payment_status === 'completed') return;
+            if (in_array($order->status, ['cancelled', 'refunded'], true)) {
+                throw new \RuntimeException('This order is no longer available for confirmation.');
+            }
+            // Recheck finite inventory at confirmation: pending orders have not sold seats yet.
+            $ticketCounts = $order->attendees()->selectRaw('event_ticket_id, COUNT(*) AS attendee_count')
+                ->groupBy('event_ticket_id')->pluck('attendee_count', 'event_ticket_id');
+            $confirmedTickets = EventTicket::whereIn('id', $ticketCounts->keys())
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            foreach ($ticketCounts as $ticketId => $count) {
+                $ticket = $confirmedTickets->get($ticketId);
+                if (!$ticket || ($ticket->quantity !== null && $ticket->sold + $count > $ticket->quantity)) {
+                    throw new \RuntimeException('Ticket availability changed. Please contact support if you were charged.');
+                }
+            }
             // Update order status
             $order->update([
                 'payment_status' => 'completed',
@@ -225,8 +248,16 @@ class EventTicketService
             $order->event->increment('total_revenue', $order->subtotal);
 
             // Send confirmation email
-            $this->sendTicketConfirmationEmail($order);
-        });
+            DB::afterCommit(fn () => $this->sendTicketConfirmationEmail($order));
+                });
+                return;
+            } catch (\Illuminate\Database\QueryException $exception) {
+                if ($attempt === 4 || !(new \Illuminate\Database\ConcurrencyErrorDetector)->causedByConcurrencyError($exception)) {
+                    throw $exception;
+                }
+                usleep(25000 * ($attempt + 1));
+            }
+        }
     }
 
     /**

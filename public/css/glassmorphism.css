@@ -102,12 +102,11 @@
 }
 
 .glass-input:focus {
-    background: rgba(255, 255, 255, 0.85);
-    border-color: rgba(99, 102, 241, 0.5);
-    box-shadow: inset 0 2px 4px 0 rgba(31, 38, 135, 0.05),
-                0 0 0 3px rgba(99, 102, 241, 0.1),
-                0 1px 3px 0 rgba(0, 0, 0, 0.05);
-    outline: none;
+    background: var(--theme-panel, rgba(255, 255, 252, 0.85));
+    border-color: var(--theme-ink, #202127);
+    box-shadow: none;
+    outline: 2px solid var(--theme-ink, #202127);
+    outline-offset: 2px;
 }
 
 .dark .glass-input {
@@ -120,30 +119,27 @@
 }
 
 .dark .glass-input:focus {
-    background: rgba(30, 41, 59, 0.85);
-    border-color: rgba(99, 102, 241, 0.4);
-    box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.3),
-                0 0 0 3px rgba(99, 102, 241, 0.15),
-                0 1px 3px 0 rgba(0, 0, 0, 0.2);
+    background: var(--theme-panel, rgba(20, 21, 29, 0.85));
+    border-color: var(--theme-ink, #eeeee9);
+    box-shadow: none;
 }
 
 /* Glass Button */
 .glass-button {
-    background: rgba(99, 102, 241, 0.15);
+    background: var(--theme-panel, rgba(255, 255, 252, 0.82));
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(99, 102, 241, 0.3);
-    box-shadow: 0 2px 8px 0 rgba(99, 102, 241, 0.15),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--theme-line, rgba(32, 33, 39, 0.2));
+    color: var(--theme-ink, #202127);
+    box-shadow: var(--theme-shadow, 0 8px 24px #0002);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass-button:hover {
-    background: rgba(99, 102, 241, 0.25);
-    border-color: rgba(99, 102, 241, 0.5);
+    background: var(--theme-soft, #e6e5df);
+    border-color: var(--theme-ink, #202127);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px 0 rgba(99, 102, 241, 0.3),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.3);
+    box-shadow: var(--theme-shadow, 0 8px 24px #0002);
 }
 
 /* Glass Modal/Overlay */
@@ -175,7 +171,7 @@
 }
 .hover-lift:hover {
     transform: translateY(-5px);
-    box-shadow: 0 12px 40px rgba(6, 182, 212, 0.3);
+    box-shadow: var(--theme-shadow, 0 12px 30px #0002);
 }
 
 /* Card Glow on Hover */
@@ -183,9 +179,8 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .card-glow:hover {
-    box-shadow: 0 0 30px rgba(6, 182, 212, 0.4),
-                0 0 60px rgba(124, 58, 237, 0.2);
-    border-color: rgba(6, 182, 212, 0.5);
+    box-shadow: var(--theme-shadow, 0 12px 30px #0002);
+    border-color: var(--theme-ink, #202127);
 }
 
 /* Smooth Scale on Hover */
@@ -763,25 +758,21 @@
    ============================================ */
 
 .btn-liquid {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(139, 92, 246, 0.9));
+    background: var(--theme-action, #202127);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    color: white;
+    color: var(--theme-on-action, #faf9f5);
     font-weight: 600;
     padding: 0.75rem 1.5rem;
     border-radius: 12px;
-    box-shadow:
-        0 4px 16px rgba(99, 102, 241, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    box-shadow: var(--theme-shadow, 0 8px 24px #0002);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-liquid:hover {
     transform: translateY(-2px);
-    box-shadow:
-        0 8px 24px rgba(99, 102, 241, 0.4),
-        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    box-shadow: var(--theme-shadow, 0 8px 24px #0002);
 }
 
 .btn-liquid:active {
@@ -1475,20 +1466,20 @@
 .btn-liquid-ripple {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #06b6d4, #0891b2);
-    color: white;
+    background: var(--theme-action, #202127);
+    color: var(--theme-on-action, #faf9f5);
     padding: 0.875rem 2rem;
     border-radius: 14px;
     font-weight: 600;
     border: none;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 16px rgba(6, 182, 212, 0.3);
+    box-shadow: var(--theme-shadow, 0 8px 24px #0002);
 }
 
 .btn-liquid-ripple:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(6, 182, 212, 0.4);
+    box-shadow: var(--theme-shadow, 0 8px 24px #0002);
 }
 
 .btn-liquid-ripple::after {
@@ -2467,9 +2458,10 @@
 .glass-effect button:hover,
 .glass-effect-intense button:hover,
 .frosted-glass-premium button:hover {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    background: var(--theme-action, #202127);
+    color: var(--theme-on-action, #faf9f5);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    box-shadow: var(--theme-shadow, 0 8px 24px #0002);
 }
 
 /* Muted text visibility */
@@ -2532,398 +2524,32 @@
     }
 }
 
-/* ============================================
-   LIQUID GLASS BUTTON SYSTEM - SHINY GLOSS FINISH
-   Thick lip gloss effect with various colors
-   ============================================ */
-
-/* Primary Action Buttons - Cyan/Blue Glass */
-.glass-btn-primary,
-button.glass-btn-primary,
-a.glass-btn-primary {
-    position: relative;
-    background: linear-gradient(135deg, rgba(6, 182, 212, 0.85) 0%, rgba(59, 130, 246, 0.8) 100%) !important;
-    backdrop-filter: blur(20px) saturate(200%) brightness(110%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(110%) !important;
-    border: 1px solid rgba(6, 182, 212, 0.6) !important;
-    color: #ffffff !important;
-    font-weight: 600;
-    box-shadow: 0 4px 20px rgba(6, 182, 212, 0.35),
-                0 2px 10px rgba(59, 130, 246, 0.25),
-                inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
+/* Shared editorial controls. Semantic labels retain their meaning without coloured gloss. */
+:is(.glass-btn-primary,.glass-btn-success,.glass-btn-info,.glass-btn-warning,.glass-btn-danger,.glass-btn-secondary) {
+    display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+    font-family:'DM Sans',Arial,sans-serif;font-weight:500;line-height:1.4;
+    min-height:44px;border-radius:3px!important;
+    background:var(--theme-action,#202127)!important;background-image:none!important;
+    color:var(--theme-on-action,#faf9f5)!important;border:1px solid var(--theme-action,#202127)!important;
+    box-shadow:none!important;text-shadow:none!important;filter:none!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    transition:opacity .18s ease,border-color .18s ease,transform .18s ease;
 }
-
-.glass-btn-primary::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-    transition: left 0.5s;
+.glass-btn-secondary {
+    background:var(--theme-panel,rgba(255,255,252,.82))!important;
+    color:var(--theme-ink,#202127)!important;border-color:var(--theme-line,rgba(32,33,39,.2))!important;
 }
-
-.glass-btn-primary:hover::before {
-    left: 100%;
-}
-
-.glass-btn-primary:hover {
-    background: linear-gradient(135deg, rgba(6, 182, 212, 0.95) 0%, rgba(59, 130, 246, 0.9) 100%) !important;
-    border: 1px solid rgba(6, 182, 212, 0.8) !important;
-    transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 6px 28px rgba(6, 182, 212, 0.45),
-                0 3px 14px rgba(59, 130, 246, 0.35),
-                inset 0 1px 3px rgba(255, 255, 255, 0.6) !important;
-}
-
-.glass-btn-primary:active {
-    transform: translateY(0) scale(0.98);
-}
-
-.dark .glass-btn-primary {
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.5) 0%, rgba(59, 130, 246, 0.4) 100%) !important;
-    border: 1px solid rgba(34, 211, 238, 0.4) !important;
-    box-shadow: 0 8px 32px rgba(34, 211, 238, 0.25),
-                0 4px 16px rgba(59, 130, 246, 0.2),
-                inset 0 2px 4px rgba(255, 255, 255, 0.3),
-                inset 0 -2px 4px rgba(34, 211, 238, 0.3) !important;
-}
-
-.dark .glass-btn-primary:hover {
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.7) 0%, rgba(59, 130, 246, 0.6) 100%) !important;
-    border: 1px solid rgba(34, 211, 238, 0.6) !important;
-    box-shadow: 0 12px 48px rgba(34, 211, 238, 0.35),
-                0 8px 24px rgba(59, 130, 246, 0.3),
-                inset 0 2px 6px rgba(255, 255, 255, 0.4),
-                inset 0 -2px 6px rgba(34, 211, 238, 0.4) !important;
-}
-
-/* Success Buttons - Green Glass */
-.glass-btn-success,
-button.glass-btn-success,
-a.glass-btn-success {
-    position: relative;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.6) 0%, rgba(34, 197, 94, 0.5) 100%) !important;
-    backdrop-filter: blur(20px) saturate(200%) brightness(120%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(120%) !important;
-    border: 1px solid rgba(16, 185, 129, 0.5) !important;
-    color: #ffffff !important;
-    font-weight: 600;
-    box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3),
-                0 4px 16px rgba(34, 197, 94, 0.2),
-                inset 0 2px 4px rgba(255, 255, 255, 0.4),
-                inset 0 -2px 4px rgba(16, 185, 129, 0.3) !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-}
-
-.glass-btn-success::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-    transition: left 0.5s;
-}
-
-.glass-btn-success:hover::before {
-    left: 100%;
-}
-
-.glass-btn-success:hover {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.8) 0%, rgba(34, 197, 94, 0.7) 100%) !important;
-    border: 1px solid rgba(16, 185, 129, 0.8) !important;
-    transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 12px 48px rgba(16, 185, 129, 0.4),
-                0 8px 24px rgba(34, 197, 94, 0.3),
-                inset 0 2px 6px rgba(255, 255, 255, 0.5),
-                inset 0 -2px 6px rgba(16, 185, 129, 0.4) !important;
-}
-
-.glass-btn-success:active {
-    transform: translateY(0) scale(0.98);
-}
-
-.dark .glass-btn-success {
-    background: linear-gradient(135deg, rgba(34, 197, 94, 0.5) 0%, rgba(74, 222, 128, 0.4) 100%) !important;
-    border: 1px solid rgba(34, 197, 94, 0.4) !important;
-}
-
-.dark .glass-btn-success:hover {
-    background: linear-gradient(135deg, rgba(34, 197, 94, 0.7) 0%, rgba(74, 222, 128, 0.6) 100%) !important;
-    border: 1px solid rgba(34, 197, 94, 0.6) !important;
-}
-
-/* Info Buttons - Purple/Indigo Glass */
-.glass-btn-info,
-button.glass-btn-info,
-a.glass-btn-info {
-    position: relative;
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.6) 0%, rgba(139, 92, 246, 0.5) 100%) !important;
-    backdrop-filter: blur(20px) saturate(200%) brightness(120%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(120%) !important;
-    border: 1px solid rgba(99, 102, 241, 0.5) !important;
-    color: #ffffff !important;
-    font-weight: 600;
-    box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3),
-                0 4px 16px rgba(139, 92, 246, 0.2),
-                inset 0 2px 4px rgba(255, 255, 255, 0.4),
-                inset 0 -2px 4px rgba(99, 102, 241, 0.3) !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-}
-
-.glass-btn-info::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-    transition: left 0.5s;
-}
-
-.glass-btn-info:hover::before {
-    left: 100%;
-}
-
-.glass-btn-info:hover {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.8) 0%, rgba(139, 92, 246, 0.7) 100%) !important;
-    border: 1px solid rgba(99, 102, 241, 0.8) !important;
-    transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 12px 48px rgba(99, 102, 241, 0.4),
-                0 8px 24px rgba(139, 92, 246, 0.3),
-                inset 0 2px 6px rgba(255, 255, 255, 0.5),
-                inset 0 -2px 6px rgba(99, 102, 241, 0.4) !important;
-}
-
-.glass-btn-info:active {
-    transform: translateY(0) scale(0.98);
-}
-
-.dark .glass-btn-info {
-    background: linear-gradient(135deg, rgba(129, 140, 248, 0.5) 0%, rgba(167, 139, 250, 0.4) 100%) !important;
-    border: 1px solid rgba(129, 140, 248, 0.4) !important;
-}
-
-.dark .glass-btn-info:hover {
-    background: linear-gradient(135deg, rgba(129, 140, 248, 0.7) 0%, rgba(167, 139, 250, 0.6) 100%) !important;
-    border: 1px solid rgba(129, 140, 248, 0.6) !important;
-}
-
-/* Warning Buttons - Orange/Amber Glass */
-.glass-btn-warning,
-button.glass-btn-warning,
-a.glass-btn-warning {
-    position: relative;
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.6) 0%, rgba(251, 191, 36, 0.5) 100%) !important;
-    backdrop-filter: blur(20px) saturate(200%) brightness(120%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(120%) !important;
-    border: 1px solid rgba(245, 158, 11, 0.5) !important;
-    color: #ffffff !important;
-    font-weight: 600;
-    box-shadow: 0 8px 32px rgba(245, 158, 11, 0.3),
-                0 4px 16px rgba(251, 191, 36, 0.2),
-                inset 0 2px 4px rgba(255, 255, 255, 0.4),
-                inset 0 -2px 4px rgba(245, 158, 11, 0.3) !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-}
-
-.glass-btn-warning::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-    transition: left 0.5s;
-}
-
-.glass-btn-warning:hover::before {
-    left: 100%;
-}
-
-.glass-btn-warning:hover {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.8) 0%, rgba(251, 191, 36, 0.7) 100%) !important;
-    border: 1px solid rgba(245, 158, 11, 0.8) !important;
-    transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 12px 48px rgba(245, 158, 11, 0.4),
-                0 8px 24px rgba(251, 191, 36, 0.3),
-                inset 0 2px 6px rgba(255, 255, 255, 0.5),
-                inset 0 -2px 6px rgba(245, 158, 11, 0.4) !important;
-}
-
-.glass-btn-warning:active {
-    transform: translateY(0) scale(0.98);
-}
-
-/* Danger Buttons - Red/Rose Glass */
-.glass-btn-danger,
-button.glass-btn-danger,
-a.glass-btn-danger {
-    position: relative;
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.6) 0%, rgba(244, 63, 94, 0.5) 100%) !important;
-    backdrop-filter: blur(20px) saturate(200%) brightness(120%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(120%) !important;
-    border: 1px solid rgba(239, 68, 68, 0.5) !important;
-    color: #ffffff !important;
-    font-weight: 600;
-    box-shadow: 0 8px 32px rgba(239, 68, 68, 0.3),
-                0 4px 16px rgba(244, 63, 94, 0.2),
-                inset 0 2px 4px rgba(255, 255, 255, 0.4),
-                inset 0 -2px 4px rgba(239, 68, 68, 0.3) !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-}
-
-.glass-btn-danger::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-    transition: left 0.5s;
-}
-
-.glass-btn-danger:hover::before {
-    left: 100%;
-}
-
-.glass-btn-danger:hover {
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.8) 0%, rgba(244, 63, 94, 0.7) 100%) !important;
-    border: 1px solid rgba(239, 68, 68, 0.8) !important;
-    transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 12px 48px rgba(239, 68, 68, 0.4),
-                0 8px 24px rgba(244, 63, 94, 0.3),
-                inset 0 2px 6px rgba(255, 255, 255, 0.5),
-                inset 0 -2px 6px rgba(239, 68, 68, 0.4) !important;
-}
-
-.glass-btn-danger:active {
-    transform: translateY(0) scale(0.98);
-}
-
-/* Secondary/Outline Glass Buttons */
-.glass-btn-secondary,
-button.glass-btn-secondary,
-a.glass-btn-secondary {
-    position: relative;
-    background: rgba(241, 245, 249, 0.7) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-    border: 2px solid rgba(148, 163, 184, 0.4) !important;
-    color: #475569 !important;
-    font-weight: 600;
-    box-shadow: 0 2px 10px rgba(100, 116, 139, 0.12),
-                inset 0 1px 2px rgba(255, 255, 255, 0.6) !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-}
-
-.glass-btn-secondary::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-    transition: left 0.5s;
-}
-
-.glass-btn-secondary:hover::before {
-    left: 100%;
-}
-
-.glass-btn-secondary:hover {
-    background: rgba(226, 232, 240, 0.85) !important;
-    border: 2px solid rgba(148, 163, 184, 0.6) !important;
-    transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 4px 16px rgba(100, 116, 139, 0.18),
-                inset 0 1px 3px rgba(255, 255, 255, 0.7) !important;
-    color: #334155 !important;
-}
-
-.glass-btn-secondary:active {
-    transform: translateY(0) scale(0.98);
-}
-
-.dark .glass-btn-secondary {
-    background: rgba(255, 255, 255, 0.1) !important;
-    border: 2px solid rgba(255, 255, 255, 0.3) !important;
-    color: #ffffff !important;
-}
-
-.dark .glass-btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.2) !important;
-    border: 2px solid rgba(255, 255, 255, 0.5) !important;
-    color: #ffffff !important;
-}
-
-/* Small Glass Buttons */
-.glass-btn-sm {
-    padding: 0.5rem 1rem !important;
-    font-size: 0.875rem !important;
-    border-radius: 0.5rem !important;
-}
-
-/* Medium Glass Buttons (Default) */
-.glass-btn-md {
-    padding: 0.75rem 1.5rem !important;
-    font-size: 1rem !important;
-    border-radius: 0.75rem !important;
-}
-
-/* Large Glass Buttons */
-.glass-btn-lg {
-    padding: 1rem 2rem !important;
-    font-size: 1.125rem !important;
-    border-radius: 1rem !important;
-}
-
-/* Extra Large Glass Buttons */
-.glass-btn-xl {
-    padding: 1.25rem 2.5rem !important;
-    font-size: 1.25rem !important;
-    border-radius: 1.25rem !important;
-}
-
-/* Full Width Glass Buttons */
-.glass-btn-block {
-    display: block !important;
-    width: 100% !important;
-}
-
-/* Disabled Glass Buttons */
-.glass-btn-primary:disabled,
-.glass-btn-success:disabled,
-.glass-btn-info:disabled,
-.glass-btn-warning:disabled,
-.glass-btn-danger:disabled,
-.glass-btn-secondary:disabled {
-    opacity: 0.5 !important;
-    cursor: not-allowed !important;
-    transform: none !important;
-    pointer-events: none;
-}
-
-/* Icon Button Variants */
-.glass-btn-icon {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 0.5rem !important;
-}
+:is(.glass-btn-primary,.glass-btn-success,.glass-btn-info,.glass-btn-warning,.glass-btn-danger,.glass-btn-secondary)::before { display:none!important; }
+:is(.glass-btn-primary,.glass-btn-success,.glass-btn-info,.glass-btn-warning,.glass-btn-danger,.glass-btn-secondary):hover { opacity:.88; }
+:is(.glass-btn-primary,.glass-btn-success,.glass-btn-info,.glass-btn-warning,.glass-btn-danger,.glass-btn-secondary):focus-visible { outline:1px solid var(--theme-ink,#202127);outline-offset:3px; }
+.glass-btn-sm { padding:.5rem .85rem!important;font-size:.8125rem!important; }
+.glass-btn-md { padding:.7rem 1rem!important;font-size:.875rem!important; }
+.glass-btn-lg { padding:.85rem 1.25rem!important;font-size:.9375rem!important; }
+.glass-btn-xl { padding:1rem 1.5rem!important;font-size:1rem!important; }
+.glass-btn-block { display:flex!important;width:100%!important; }
+:is(.glass-btn-primary,.glass-btn-success,.glass-btn-info,.glass-btn-warning,.glass-btn-danger,.glass-btn-secondary):disabled { opacity:.45!important;cursor:not-allowed!important;transform:none!important; }
+.glass-btn-icon { display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:.5rem!important; }
+@media(prefers-reduced-motion:reduce) { :is(.glass-btn-primary,.glass-btn-success,.glass-btn-info,.glass-btn-warning,.glass-btn-danger,.glass-btn-secondary) { transition:none; } }
 
 /* ===================================
    PROFESSIONAL LOADING SPINNERS

@@ -53,12 +53,7 @@
     <div class="loader-content">
         {{-- Logo with Heartbeat Animation --}}
         <div class="loader-logo-container">
-            <img src="{{ asset('ui/logo/9yt-trybe-logo-dark.png') }}"
-                 alt="9yt !Trybe"
-                 class="loader-logo dark:block hidden">
-            <img src="{{ asset('ui/logo/9yt-trybe-logo-light.png') }}"
-                 alt="9yt !Trybe"
-                 class="loader-logo dark:hidden block">
+            <x-brand-wordmark />
 
             {{-- Animated Ring Around Logo --}}
             <div class="loader-ring"></div>

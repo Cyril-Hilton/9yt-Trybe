@@ -49,18 +49,7 @@ class UserAuthController extends Controller
         // Merge any cart items from session
         $this->mergeCartItems();
 
-        // Check if there's a redirect parameter or use home as default
-        // Security: Validate redirect URL to prevent open redirect vulnerability
-        $redirect = $request->input('redirect', route('home'));
-        $appHost = parse_url(config('app.url'), PHP_URL_HOST);
-        $redirectHost = parse_url($redirect, PHP_URL_HOST);
-
-        // Only allow redirects to same host or relative URLs
-        if ($redirectHost !== null && $redirectHost !== $appHost) {
-            $redirect = route('home');
-        }
-
-        return redirect($redirect)
+        return redirect($this->safeReturnUrl($request))
             ->with('success', 'Welcome! Your account has been created successfully. Please check your email to verify your account.');
     }
 
@@ -82,24 +71,37 @@ class UserAuthController extends Controller
             // Merge cart items from session to user
             $this->mergeCartItems();
 
-            // Check if there's a redirect parameter or use home as default
-            // Security: Validate redirect URL to prevent open redirect vulnerability
-            $redirect = $request->input('redirect', route('home'));
-            $appHost = parse_url(config('app.url'), PHP_URL_HOST);
-            $redirectHost = parse_url($redirect, PHP_URL_HOST);
-
-            // Only allow redirects to same host or relative URLs
-            if ($redirectHost !== null && $redirectHost !== $appHost) {
-                $redirect = route('home');
-            }
-
-            return redirect($redirect)
+            return redirect($this->safeReturnUrl($request))
                 ->with('success', 'Welcome back!');
         }
 
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
         ])->onlyInput('email');
+    }
+
+    private function safeReturnUrl(Request $request): string
+    {
+        $value = $request->input('redirect');
+        $intended = $request->session()->pull('url.intended');
+        $url = is_string($value) && $value !== '' ? $value : $intended;
+        if (! is_string($url) || $url === '' || preg_match('/[\\x00-\\x1F\\x7F\\\\]/', $url)) {
+            return route('home');
+        }
+        if (str_starts_with($url, '/') && ! str_starts_with($url, '//')) {
+            return $url;
+        }
+        $parts = parse_url($url);
+        $host = is_array($parts) ? strtolower($parts['host'] ?? '') : '';
+        $allowed = array_filter([strtolower($request->getHost()), strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST))]);
+
+        $scheme = strtolower((string) parse_url(route('home'), PHP_URL_SCHEME));
+
+        return is_array($parts)
+            && strtolower($parts['scheme'] ?? '') === $scheme
+            && in_array($host, $allowed, true)
+            && ! isset($parts['user']) && ! isset($parts['pass'])
+                ? $url : route('home');
     }
 
     /**

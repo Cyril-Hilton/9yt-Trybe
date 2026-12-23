@@ -7,13 +7,13 @@
     <div class="mb-8">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <h1 class="text-3xl font-bold text-white mb-2">Job Portfolio Management</h1>
+                <x-lunar-detail-heading>Job Portfolio Management</x-lunar-detail-heading>
                 <p class="text-gray-400">Review and approve job portfolios from applicants</p>
             </div>
             <a href="{{ route('admin.jobs.create') }}"
                class="inline-flex items-center justify-center px-5 py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">
-                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                <svg stroke-width="1.5" class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                 </svg>
                 Add Portfolio
             </a>
@@ -110,8 +110,8 @@
                     <td class="px-6 py-4 whitespace-nowrap">
                         <a href="{{ $portfolio->portfolio_link }}" target="_blank"
                            class="text-indigo-400 hover:text-indigo-300 text-sm flex items-center">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            <svg stroke-width="1.5" class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                             </svg>
                             View Portfolio
                         </a>
@@ -161,8 +161,8 @@
                 @empty
                 <tr>
                     <td colspan="7" class="px-6 py-12 text-center">
-                        <svg class="mx-auto h-12 w-12 text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        <svg stroke-width="1.5" class="mx-auto h-12 w-12 text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                         </svg>
                         <p class="text-gray-400">No portfolios found</p>
                     </td>
@@ -222,8 +222,8 @@
 </div>
 
 <script>
-function approvePortfolio(id) {
-    if (confirm('Are you sure you want to approve this portfolio?')) {
+async function approvePortfolio(id) {
+    if (await TrybeUI.confirm('Are you sure you want to approve this portfolio?')) {
         document.getElementById('approve-form-' + id).submit();
     }
 }
@@ -238,8 +238,8 @@ function closeRejectModal() {
     document.getElementById('rejectModal').style.display = 'none';
 }
 
-function deletePortfolio(id, name) {
-    if (confirm('Are you sure you want to delete ' + name + '\'s portfolio? This action cannot be undone.')) {
+async function deletePortfolio(id, name) {
+    if (await TrybeUI.confirm('Are you sure you want to delete ' + name + '\'s portfolio? This action cannot be undone.')) {
         document.getElementById('delete-form-' + id).submit();
     }
 }

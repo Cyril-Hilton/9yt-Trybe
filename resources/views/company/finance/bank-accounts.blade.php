@@ -8,14 +8,14 @@
         <!-- Header -->
         <div class="mb-6 flex justify-between items-center">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900">Payment Accounts</h1>
+                <x-lunar-detail-heading>Payment Accounts</x-lunar-detail-heading>
                 <p class="mt-2 text-gray-600">Manage where you receive your payouts</p>
             </div>
             <button @click="showAddModal = true; accountType = 'bank'"
                     class="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg font-semibold hover:from-indigo-700 hover:to-purple-700 transition shadow-lg">
                 <span class="flex items-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    <svg stroke-width="1.5" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
                     </svg>
                     Add Account
                 </span>
@@ -36,16 +36,16 @@
 
         <!-- Accounts Grid -->
         @if($accounts->isEmpty())
-        <div class="bg-white rounded-lg shadow-md p-12 text-center">
-            <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+        <div class="lunar-panel bg-white rounded-lg shadow-md p-12 text-center">
+            <svg stroke-width="1.5" class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
             </svg>
             <h3 class="text-xl font-semibold text-gray-900 mb-2">No Payment Accounts</h3>
             <p class="text-gray-600 mb-6">Add a bank account or mobile money number to receive payouts</p>
             <button @click="showAddModal = true"
                     class="inline-flex items-center px-6 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                <svg stroke-width="1.5" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
                 </svg>
                 Add Your First Account
             </button>
@@ -53,7 +53,7 @@
         @else
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             @foreach($accounts as $account)
-            <div class="bg-white rounded-lg shadow-md p-6 relative {{ $account->is_default ? 'border-2 border-indigo-500' : '' }}">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6 relative {{ $account->is_default ? 'border-2 border-indigo-500' : '' }}">
                 @if($account->is_default)
                 <div class="absolute top-4 right-4">
                     <span class="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-bold rounded-full">DEFAULT</span>
@@ -64,12 +64,12 @@
                 <div class="flex items-start gap-4 mb-4">
                     <div class="p-3 {{ $account->account_type === 'bank' ? 'bg-blue-100' : 'bg-green-100' }} rounded-lg">
                         @if($account->account_type === 'bank')
-                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/>
                         </svg>
                         @else
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                         </svg>
                         @endif
                     </div>
@@ -86,7 +86,7 @@
                 </div>
 
                 <!-- Account Details -->
-                <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                <div class="lunar-panel bg-gray-50 rounded-lg p-4 mb-4">
                     @if($account->account_type === 'bank')
                     <div class="space-y-2">
                         <div class="flex justify-between text-sm">
@@ -129,7 +129,7 @@
                     </form>
                     @endif
                     <form action="{{ route('organization.finance.bank-accounts.delete', $account) }}" method="POST"
-                          onsubmit="return confirm('Are you sure you want to delete this payment account?')">
+                          onsubmit="return !!window.TrybeUI && TrybeUI.confirmForm(this,event,'Are you sure you want to delete this payment account?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="px-4 py-2 border-2 border-red-300 text-red-700 rounded-lg font-semibold hover:bg-red-50 transition text-sm">
@@ -145,8 +145,8 @@
         <!-- Info Box -->
         <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-6">
             <div class="flex items-start gap-3">
-                <svg class="w-6 h-6 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <svg stroke-width="1.5" class="w-6 h-6 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <div class="text-sm text-blue-900">
                     <p class="font-semibold mb-2">Payment Account Information</p>
@@ -167,12 +167,12 @@
          x-cloak
          class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
          @click.self="showAddModal = false">
-        <div class="bg-white rounded-xl max-w-2xl w-full p-8 max-h-[90vh] overflow-y-auto" @click.stop>
+        <div class="lunar-panel bg-white rounded-xl max-w-2xl w-full p-8 max-h-[90vh] overflow-y-auto" @click.stop>
             <div class="flex justify-between items-center mb-6">
                 <h2 class="text-2xl font-bold text-gray-900">Add Payment Account</h2>
                 <button @click="showAddModal = false" class="text-gray-400 hover:text-gray-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    <svg stroke-width="1.5" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
             </div>
@@ -188,8 +188,8 @@
                                 :class="accountType === 'bank' ? 'bg-indigo-50 border-indigo-500' : 'bg-white border-gray-300'"
                                 class="p-4 border-2 rounded-lg text-left hover:bg-gray-50 transition">
                             <div class="flex items-center gap-3">
-                                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/>
+                                <svg stroke-width="1.5" class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/>
                                 </svg>
                                 <div>
                                     <div class="font-semibold text-gray-900">Bank Account</div>
@@ -201,8 +201,8 @@
                                 :class="accountType === 'mobile_money' ? 'bg-green-50 border-green-500' : 'bg-white border-gray-300'"
                                 class="p-4 border-2 rounded-lg text-left hover:bg-gray-50 transition">
                             <div class="flex items-center gap-3">
-                                <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                <svg stroke-width="1.5" class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                                 </svg>
                                 <div>
                                     <div class="font-semibold text-gray-900">Mobile Money</div>

@@ -783,14 +783,20 @@ class ComplementaryTicketController extends Controller
         }
 
         $capacity = max(1, (int) $event->transport_seat_capacity);
-        $reservationCount = EventAttendee::query()
+        $occupancy = EventAttendee::query()
             ->where('event_id', $event->id)
             ->where('transport_reserved', true)
-            ->count();
+            ->selectRaw('transport_badge_number, MAX(transport_seat_number) AS last_seat')
+            ->groupBy('transport_badge_number')
+            ->pluck('last_seat', 'transport_badge_number');
+        $badge = 1;
+        while (($occupancy[$badge] ?? 0) >= $capacity) {
+            $badge++;
+        }
 
         return [
-            'badge' => intdiv($reservationCount, $capacity) + 1,
-            'seat' => ($reservationCount % $capacity) + 1,
+            'badge' => $badge,
+            'seat' => (int) ($occupancy[$badge] ?? 0) + 1,
         ];
     }
 }

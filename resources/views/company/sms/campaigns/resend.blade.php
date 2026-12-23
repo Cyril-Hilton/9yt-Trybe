@@ -3,16 +3,16 @@
 @section('title', 'Resend Campaign')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 py-8">
+<div class="page-collection min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 py-8">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-8">
             <a href="{{ route('organization.sms.campaigns.show', $campaign->id) }}" class="text-indigo-600 hover:text-indigo-700 font-semibold mb-4 inline-block">
                 ← Back to Campaign
             </a>
-            <h1 class="text-4xl font-black bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+            <x-lunar-detail-heading>
                 Resend Campaign
-            </h1>
+            </x-lunar-detail-heading>
             <p class="mt-2 text-gray-600">Edit and resend: {{ $campaign->name }}</p>
         </div>
 
@@ -31,8 +31,8 @@
         <!-- Info Box -->
         <div class="mb-6 bg-blue-50 border-2 border-blue-200 rounded-2xl p-6">
             <div class="flex items-start">
-                <svg class="w-6 h-6 text-blue-600 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <svg stroke-width="1.5" class="w-6 h-6 text-blue-600 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <div>
                     <h3 class="text-lg font-bold text-blue-900 mb-2">Resend Campaign</h3>
@@ -44,7 +44,7 @@
         </div>
 
         <!-- Resend Form -->
-        <div class="bg-white rounded-2xl shadow-xl border-2 border-indigo-100 overflow-hidden">
+        <div class="lunar-panel bg-white rounded-2xl shadow-xl border-2 border-indigo-100 overflow-hidden">
             <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-6">
                 <h2 class="text-xl font-bold text-white">Campaign Details</h2>
             </div>
@@ -53,7 +53,7 @@
                 @csrf
 
                 <!-- Campaign Name (Read-only info) -->
-                <div class="bg-gray-50 border-2 border-gray-200 rounded-xl p-4">
+                <div class="lunar-panel bg-gray-50 border-2 border-gray-200 rounded-xl p-4">
                     <p class="text-sm text-gray-600 mb-1">Original Campaign</p>
                     <p class="text-lg font-bold text-gray-900">{{ $campaign->name }}</p>
                 </div>
@@ -117,20 +117,20 @@
                             <p class="text-sm text-indigo-600 font-semibold">Your SMS Credit Balance</p>
                             <p class="text-2xl font-black text-indigo-900">{{ number_format((float) $creditBalanceValue) }} Credits</p>
                         </div>
-                        <svg class="w-12 h-12 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                        <svg stroke-width="1.5" class="w-12 h-12 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
                         </svg>
                     </div>
                 </div>
 
                 <!-- Action Buttons -->
                 <div class="flex items-center justify-between pt-6 border-t-2 border-gray-200">
-                    <a href="{{ route('organization.sms.campaigns.show', $campaign->id) }}" class="px-6 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all duration-200">
+                    <a href="{{ route('organization.sms.campaigns.show', $campaign->id) }}" class="lunar-panel px-6 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all duration-200">
                         Cancel
                     </a>
                     <button type="submit" class="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-xl hover:from-indigo-700 hover:to-purple-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
-                        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        <svg stroke-width="1.5" class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
                         </svg>
                         Send Campaign
                     </button>
@@ -139,7 +139,7 @@
         </div>
 
         <!-- Original Campaign Stats -->
-        <div class="mt-6 bg-white rounded-xl shadow-md border border-gray-200 p-6">
+        <div class="lunar-panel mt-6 bg-white rounded-xl shadow-md border border-gray-200 p-6">
             <h3 class="text-lg font-bold text-gray-900 mb-4">Original Campaign Stats</h3>
             <div class="grid grid-cols-3 gap-4">
                 <div>

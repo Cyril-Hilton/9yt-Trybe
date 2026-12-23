@@ -95,7 +95,11 @@ class AdminEventController extends Controller
             'external_ussd_code' => 'nullable|string|max:50',
             'external_reservation_phone' => 'nullable|string|max:20',
             'external_description' => 'nullable|string',
+            'admission_type' => 'nullable|in:free,paid',
+            'admission_evidence_url' => 'required_with:admission_type|nullable|url|max:500',
         ]);
+
+        $validated['admission_verified_at'] = ! empty($validated['admission_type']) ? now() : null;
 
         // Handle banner image upload
         if ($request->hasFile('banner_image')) {
@@ -175,8 +179,15 @@ class AdminEventController extends Controller
             'external_ussd_code' => 'nullable|string|max:50',
             'external_reservation_phone' => 'nullable|string|max:20',
             'external_description' => 'nullable|string',
+            'admission_type' => 'nullable|in:free,paid',
+            'admission_evidence_url' => 'required_with:admission_type|nullable|url|max:500',
             'status' => 'nullable|in:pending,approved,rejected',
         ]);
+
+        $validated['admission_verified_at'] = ! empty($validated['admission_type'])
+            ? (($event->admission_type === $validated['admission_type'] && $event->admission_evidence_url === $validated['admission_evidence_url'])
+                ? $event->admission_verified_at : now())
+            : null;
 
         // Handle banner image upload
         if ($request->hasFile('banner_image')) {

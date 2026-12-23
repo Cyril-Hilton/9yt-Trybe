@@ -1,6 +1,6 @@
 Hello Admin,
 
-You have received a new chat message on 9yt !Trybe.
+You have received a new chat message on 9YT !TRYBE°.
 
 From: {{ $chatMessage->sender_name }}
 Email: {{ $chatMessage->sender_email }}
@@ -16,5 +16,5 @@ Please log in to the admin dashboard to reply to this message:
 Sent at: {{ $chatMessage->created_at->format('F d, Y h:i A') }}
 
 ---
-9yt !Trybe
+9YT !TRYBE°
 {{ config('app.url') }}

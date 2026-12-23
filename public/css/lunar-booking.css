@@ -1,0 +1,31 @@
+/* Event media keeps its original colour; the booking framework follows the lunar shell. */
+.event-detail-navigation { display:flex;justify-content:space-between;gap:16px;padding:22px max(5%,calc((100vw - 1280px)/2));font:10px 'IBM Plex Mono',monospace;letter-spacing:.14em;border-bottom:1px solid var(--lunar-border); }
+.trybe-night .lunar-event-detail > .event-detail-banner { background:rgba(12,12,16,.55)!important;background-image:none!important;border-bottom:1px solid var(--lunar-border); }
+.lunar-event-detail .banner-image { filter:none!important; }
+.lunar-event-detail .banner-image + .absolute { display:none; }
+.trybe-night .lunar-event-detail > .event-detail-intro,.trybe-night .lunar-event-checkout { background:transparent!important;background-image:none!important;border-color:var(--lunar-border)!important; }
+.lunar-booking :is(.lunar-panel,.glass-checkout-card,.glass-modal) { background:var(--lunar-panel)!important;border:1px solid var(--lunar-border)!important;border-radius:4px!important;backdrop-filter:blur(var(--night-blur));box-shadow:0 20px 55px #0002!important; }
+.lunar-booking .gradient-text { background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--lunar-ink)!important; }
+.lunar-booking :is(.neon-glow,.card-glow) { text-shadow:none!important; }
+.lunar-booking h2 { letter-spacing:.01em;font-size:28px; }
+.lunar-booking .input-glass { background:var(--lunar-panel)!important;border-color:var(--lunar-border)!important; }
+.lunar-booking :is([class*="border-cyan-"],[class*="border-indigo-"]) { border-color:var(--lunar-border)!important; }
+.lunar-booking .pulse-button { animation:none!important; }
+.lunar-order-confirmation { --lunar-paper:#09090c;--lunar-ink:#f3f2ed;--lunar-panel:#151518bd;--lunar-border:#ffffff26;background:#060609!important;color:#f3f2ed!important; }
+.lunar-order-confirmation :is(.text-gray-900,.text-gray-800) { color:#f3f2ed!important; }
+.lunar-order-confirmation :is(.text-gray-600,.text-gray-500) { color:#b0b0ba!important; }
+.lunar-order-confirmation [class*="border-gray-"] { border-color:var(--lunar-border)!important; }
+@media(max-width:640px) { .event-detail-navigation { padding:18px 5%;font-size:9px; }.event-detail-navigation span { display:none; }.lunar-event-detail .banner-container { height:300px; }.lunar-event-detail .lunar-detail-heading { padding-right:0; }.lunar-booking h2 { font-size:25px; } }
+
+.lunar-event-detail .banner-container.event-banner-empty { height:160px; }
+.lunar-event-detail .event-banner-empty .banner-image { background:transparent!important;background-image:none!important; }
+.lunar-event-detail .event-banner-empty svg { width:48px;height:48px;opacity:.25; }
+
+/* Social actions and unavailable tickets share the editorial control system. */
+.trybe-night .lunar-event-detail .event-action { display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:12px 18px;background:rgba(18,18,22,.6)!important;background-image:none!important;color:#e9e9e5!important;border:1px solid #ffffff30!important;border-radius:2px!important;box-shadow:none!important;font:11px 'IBM Plex Mono',monospace;letter-spacing:.06em;transform:none;backdrop-filter:blur(14px); }
+.trybe-night .lunar-event-detail .event-action svg { width:16px;height:16px;margin:0; }
+.trybe-night .lunar-event-detail .event-action:hover { background:#ffffff12!important;border-color:#ffffff70!important; }
+.trybe-night .lunar-event-detail .event-action[aria-pressed="true"] { background:#eeeee8!important;color:#111114!important;border-color:#eeeee8!important; }
+.trybe-night .lunar-event-detail .event-action:focus-visible { outline:2px solid #f1f1ec;outline-offset:4px; }
+.trybe-night .lunar-event-detail .event-sold-out { min-height:56px;background:#ffffff06!important;background-image:none!important;color:#a2a2a9!important;border:1px solid #ffffff1f!important;border-radius:2px!important;box-shadow:none!important;font:12px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:1; }
+.lunar-event-detail .event-sold-out svg { width:17px;height:17px; }

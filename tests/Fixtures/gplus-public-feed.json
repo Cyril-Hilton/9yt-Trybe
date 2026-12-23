@@ -1,0 +1,594 @@
+[
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/rej9BeU0xTAD4jLnenBz",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-06T21:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": false
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/flyer_uploads/cbXV7EDiyLhuWjlHYhGESpFe1CN2/1794247398426.jpg"
+        },
+        "description": {
+          "stringValue": "Birthday party event at G+ Night Club, Upsa Road, featuring free entry. Presented by Show Plugs."
+        },
+        "title": {
+          "stringValue": "From Me To You Birthday Party"
+        },
+        "slug": {
+          "stringValue": "from-me-to-you-birthday-party-2026-12-06"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/FuK0qiXZyDHdc72HejDC",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-10T23:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": false
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/flyer_uploads/Do7YhyNoW3caA5XlJ2BGUvEqtjn1/1791002780426.jpg"
+        },
+        "description": {
+          "stringValue": "Motion SZN nightclub event at G+ Nightclub, hosted by Gelo."
+        },
+        "title": {
+          "stringValue": "Motion SZN"
+        },
+        "slug": {
+          "stringValue": "motion-szn-2026-12-10"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/IGgi2m1VMutVj4Z2HILl",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-11T00:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/flyer_uploads/cbXV7EDiyLhuWjlHYhGESpFe1CN2/1791488761694.jpg"
+        },
+        "description": {
+          "stringValue": "Event presented by Team Esketti and GPlus Night Club, hosted by Essketii. Early bird tickets are 60 GHS. Table reservations available via phone."
+        },
+        "title": {
+          "stringValue": "The Hidden Xperience"
+        },
+        "slug": {
+          "stringValue": "the-hidden-xperience-2026-12-11"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/K82tOV4fCiw0H6LU7be5",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-12T10:59:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/flyer_uploads/O1rAqFd7rPY4ZBY1NRTALwKey9k2/1791370733419.png"
+        },
+        "description": {
+          "stringValue": "Festa Para Vida event at G Plus, Upsa Road. No specific date or time provided; flyer indicates 'Coming Soon'."
+        },
+        "title": {
+          "stringValue": "Festa Para Vida"
+        },
+        "slug": {
+          "stringValue": "festa-para-vida-2026-12-12"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/GF5bUYC5PtkTsZzmyIss",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-13T22:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/GF5bUYC5PtkTsZzmyIss_1794342688782.jpg"
+        },
+        "description": {
+          "stringValue": "NIGHT WITH THE STARS"
+        },
+        "title": {
+          "stringValue": "SYNC 233"
+        },
+        "slug": {
+          "stringValue": "sync-233-2026-12-13"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/sQzw76DBl1S15irNB1tE",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-17T23:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/flyer_uploads/Do7YhyNoW3caA5XlJ2BGUvEqtjn1/1790969076888.jpg"
+        },
+        "description": {
+          "stringValue": "A Ghana-themed nightlife event at G+ Nightclub on UPSA Road in Accra, welcoming all foreigners to Ghana"
+        },
+        "title": {
+          "stringValue": "Akwaaba SZN"
+        },
+        "slug": {
+          "stringValue": "akwaaba-szn-2026-12-17"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/nwuB6FqF6crbQijt0xmZ",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-18T22:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/nwuB6FqF6crbQijt0xmZ_1790755026042.jpg"
+        },
+        "description": {
+          "stringValue": "Drip festival and celebrity birthday bash at GPlus Night Club, headlined by Dollah Boi and co-hosted by Samedy."
+        },
+        "title": {
+          "stringValue": "Flyfest"
+        },
+        "slug": {
+          "stringValue": "flyfest-2026-12-18"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/qdpmPliG5KVkwsvC0NSO",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-19T22:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/qdpmPliG5KVkwsvC0NSO_1791566677607.jpg"
+        },
+        "description": {
+          "stringValue": "Upcoming Aloha Beach themed party."
+        },
+        "title": {
+          "stringValue": "ALOHA"
+        },
+        "slug": {
+          "stringValue": "aloha-2026-12-19"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/KOXdboPyiWn2XCDPgKkX",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-24T23:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/flyer_uploads/Do7YhyNoW3caA5XlJ2BGUvEqtjn1/1791176344694.png"
+        },
+        "description": {
+          "stringValue": "Christmas Eve nightclub event at G+ Nightclub, hosted by Gelo."
+        },
+        "title": {
+          "stringValue": "Frosty SZN"
+        },
+        "slug": {
+          "stringValue": "frosty-szn-2026-12-24"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/Uc4qMWtEXd1xnYLTh6UN",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-25T23:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/flyer_uploads/Do7YhyNoW3caA5XlJ2BGUvEqtjn1/1785840900772.jpg"
+        },
+        "description": {
+          "stringValue": "Christmas event at G+ Nightclub."
+        },
+        "title": {
+          "stringValue": "Night Crawlers Navidad"
+        },
+        "slug": {
+          "stringValue": "night-crawlers-navidad-2026-12-25"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/Lwc1EorNqW5WEO0ehCmd",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-26T22:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": false
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/flyer_uploads/O1rAqFd7rPY4ZBY1NRTALwKey9k2/1793038803299.png"
+        },
+        "description": {
+          "stringValue": "details coming soon"
+        },
+        "title": {
+          "stringValue": "COMING SOON"
+        },
+        "slug": {
+          "stringValue": "coming-soon-2026-12-26"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/bnrOs8EF6ONwjXVQ5CtV",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-27T23:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/bnrOs8EF6ONwjXVQ5CtV_1794493109145.jpg"
+        },
+        "description": {
+          "stringValue": "Club mask party at GPlus Night Club, East Legon, Accra. Doors open at 11:00 PM on December 27, 2026, and run until late. Presented by Outcast."
+        },
+        "title": {
+          "stringValue": "Mask & Mischief 2.0"
+        },
+        "slug": {
+          "stringValue": "mask-mischief-2-0-2026-12-27"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/jYf3sZ3xiUQUhtAtEjzM",
+      "fields": {
+        "date": {
+          "timestampValue": "2026-12-31T23:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/flyer_uploads/Do7YhyNoW3caA5XlJ2BGUvEqtjn1/1791222772445.png"
+        },
+        "description": {
+          "stringValue": "New Year's Eve celebration hosted by Gelo at G+ Nightclub, starting at 23:00."
+        },
+        "title": {
+          "stringValue": "2027 SZN"
+        },
+        "slug": {
+          "stringValue": "2027-szn-2026-12-31"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/RFHmj43yqUXJrJCOayFq",
+      "fields": {
+        "date": {
+          "timestampValue": "2027-01-02T22:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/flyer_uploads/O1rAqFd7rPY4ZBY1NRTALwKey9k2/1793040562851.png"
+        },
+        "description": {
+          "stringValue": "New Year Party"
+        },
+        "title": {
+          "stringValue": "FREE FOREVER : ALL WHITE PARTY"
+        },
+        "slug": {
+          "stringValue": "free-forever-all-white-party-2027-01-02"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/AOEtA9Vs4kvCHqCb9DUz",
+      "fields": {
+        "date": {
+          "timestampValue": "2027-03-06T10:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/flyer_uploads/O1rAqFd7rPY4ZBY1NRTALwKey9k2/1793060675873.png"
+        },
+        "description": {
+          "stringValue": "FREEDOM IS OURS !"
+        },
+        "title": {
+          "stringValue": "FREE FOREVER : INDEPENDENCE DAY AFTER PARTY"
+        },
+        "slug": {
+          "stringValue": "free-forever-independence-day-after-party-2027-03-06"
+        }
+      }
+    }
+  },
+  {
+    "document": {
+      "name": "projects/gplus-admin/databases/(default)/documents/events/yAniRoDXhYaseg6wOQsz",
+      "fields": {
+        "date": {
+          "timestampValue": "2028-12-30T22:00:00Z"
+        },
+        "venue": {
+          "stringValue": "G+ Nightclub, Accra"
+        },
+        "visibility": {
+          "stringValue": "Public"
+        },
+        "ticketing": {
+          "mapValue": {
+            "fields": {
+              "enabled": {
+                "booleanValue": true
+              }
+            }
+          }
+        },
+        "flyerUrl": {
+          "stringValue": "https://media.gplusnightclub.com/events/flyer_uploads/Do7YhyNoW3caA5XlJ2BGUvEqtjn1/1789688225225.jpg"
+        },
+        "description": {
+          "stringValue": "Diaspora party hosted by Celebrity Blogger at G+ Nightclub."
+        },
+        "title": {
+          "stringValue": "Dcemba Ta Rmemba"
+        },
+        "slug": {
+          "stringValue": "dcemba-ta-rmemba-2028-12-30"
+        }
+      }
+    }
+  }
+]

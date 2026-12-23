@@ -12,7 +12,7 @@
 <div class="py-12" x-data="eventForm()">
     <div class="max-w-5xl mx-auto sm:px-6 lg:px-8">
         <div class="mb-6">
-            <h1 class="text-3xl font-bold text-gray-900">Create New Event</h1>
+            <x-lunar-detail-heading>Create New Event</x-lunar-detail-heading>
             <p class="mt-2 text-gray-600">Fill in the details to create your event</p>
         </div>
 
@@ -42,7 +42,7 @@
             @endif
 
             <!-- Basic Information -->
-            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
                 <h2 class="text-xl font-bold text-gray-900 mb-4">Basic Information</h2>
 
                 <div class="mb-4">
@@ -189,7 +189,7 @@
             </div>
 
             <!-- Date & Time -->
-            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
                 <h2 class="text-xl font-bold text-gray-900 mb-4">Date & Time</h2>
 
                 <div class="mb-4">
@@ -225,7 +225,7 @@
             </div>
 
             <!-- Location -->
-            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
                 <h2 class="text-xl font-bold text-gray-900 mb-4">Location</h2>
 
                 <div class="mb-4">
@@ -285,7 +285,7 @@
                             
                             <!-- OSM Suggestions -->
                             <template x-if="provider === 'osm' && suggestions.length > 0">
-                                <div class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-xl max-h-60 overflow-y-auto">
+                                <div class="lunar-panel absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-xl max-h-60 overflow-y-auto">
                                     <template x-for="item in suggestions" :key="item.place_id">
                                         <button type="button" @click="selectAddress(item)" 
                                                 class="w-full text-left px-4 py-2 hover:bg-gray-100 border-b border-gray-100 last:border-0">
@@ -356,7 +356,7 @@
             </div>
 
             <!-- Overview -->
-            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
                 <h2 class="text-xl font-bold text-gray-900 mb-4">Overview</h2>
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Event Description</label>
@@ -369,7 +369,7 @@
             </div>
 
             <!-- Videos -->
-            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
                 <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
                     Videos
                     <span class="ml-2 text-sm font-normal text-gray-500">(YouTube & Vimeo only)</span>
@@ -391,8 +391,8 @@
                 </div>
                 <div class="mt-2 bg-blue-50 border border-blue-200 rounded-lg p-3">
                     <p class="text-sm text-blue-800 flex items-center gap-1">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <svg stroke-width="1.5" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                         We only support YouTube and Vimeo video URLs
                     </p>
@@ -400,7 +400,7 @@
             </div>
 
             <!-- FAQs -->
-            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
                 <h2 class="text-xl font-bold text-gray-900 mb-4">Frequently Asked Questions</h2>
                 <div x-data="{ faqs: [{ question: '', answer: '' }] }">
                     <template x-for="(faq, index) in faqs" :key="index">
@@ -427,7 +427,7 @@
             </div>
 
             <!-- Good to Know -->
-            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
                 <h2 class="text-xl font-bold text-gray-900 mb-4">Good to Know</h2>
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Age Restriction</label>
@@ -438,7 +438,7 @@
             </div>
 
             <!-- Tickets -->
-            <div class="bg-white rounded-lg shadow-md p-6 mb-6" x-data="ticketManager()">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6" x-data="ticketManager()">
                 <h2 class="text-xl font-bold text-gray-900 mb-4">Tickets</h2>
                 <p class="text-sm text-gray-600 mb-4">Create different ticket types for your event. You must add at least one ticket to publish the event.</p>
 
@@ -552,7 +552,7 @@
             </div>
 
             <!-- Fee Settings -->
-            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
                 <h2 class="text-xl font-bold text-gray-900 mb-4">Ticket Fees</h2>
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Who pays the fees? <span class="text-red-500">*</span></label>
@@ -717,7 +717,7 @@ function aiEventCopy() {
 
                 const data = await response.json();
                 if (!response.ok || !data.success) {
-                    this.statusMessage = data.message || 'AI is unavailable right now.';
+                    this.statusMessage = data.message || 'AI drafting is temporarily unavailable. You can keep writing and try again shortly.';
                     return;
                 }
 
@@ -733,7 +733,7 @@ function aiEventCopy() {
                 this.statusMessage = 'Copy generated. Review and edit as needed.';
             } catch (error) {
                 console.error('AI copy error:', error);
-                this.statusMessage = 'AI request failed. Please try again.';
+                this.statusMessage = 'We couldn’t generate your draft just now. Your event details are unchanged. Please try again shortly.';
             } finally {
                 this.loading = false;
             }
@@ -936,7 +936,7 @@ function updateGoogleMap(location) {
 // Load appropriate API
 (function() {
     if (mapsProvider === 'google') {
-        const apiKey = '{{ env('GOOGLE_MAPS_API_KEY') }}';
+        const apiKey = @json(config('services.google.maps_browser_key'));
         if (apiKey) {
             const script = document.createElement('script');
             script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&callback=initMap`;
@@ -1022,8 +1022,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     notification.innerHTML = `
                         <div class="flex items-start gap-3">
                             <div class="flex-shrink-0">
-                                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                <svg stroke-width="1.5" class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
                             </div>
                             <div class="flex-1">
@@ -1037,8 +1037,8 @@ document.addEventListener('DOMContentLoaded', function() {
                                 </button>
                             </div>
                             <button onclick="this.closest('.animate-slide-in').remove()" class="text-gray-400 hover:text-gray-600">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                <svg stroke-width="1.5" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                                 </svg>
                             </button>
                         </div>

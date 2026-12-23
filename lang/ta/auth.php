@@ -1,0 +1,7 @@
+<?php
+// Laravel-Lang MIT-licensed translations; see ../LICENSE-Laravel-Lang.txt.
+return array (
+  'failed' => 'இந்த சான்றுகள் எங்கள் பதிவுகளுடன் பொருந்தவில்லை.',
+  'password' => 'வழங்கப்பட்ட கடவுச்சொல் தவறானது.',
+  'throttle' => 'அதிக அளவு உள்நுழைவு முயற்சிகள். :seconds வினாடிகளில் மீண்டும் முயற்சிக்கவும்.',
+);

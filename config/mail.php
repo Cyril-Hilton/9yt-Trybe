@@ -110,6 +110,11 @@ return [
     |
     */
 
+    'markdown' => [
+        'theme' => 'trybe',
+        'paths' => [resource_path('views/vendor/mail')],
+    ],
+
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', 'Example'),

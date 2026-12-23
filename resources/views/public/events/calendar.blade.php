@@ -1,263 +1,65 @@
 @extends('layouts.app')
-
-@section('title', 'Event Calendar - ' . $date->format('F Y') . ' - 9yt !Trybe')
-@section('meta_description', 'Browse upcoming events in Ghana by date with the 9yt !Trybe event calendar. Find concerts, festivals, nightlife, and business events.')
-
+@section('title', 'Event Calendar - '.$date->format('F Y').' - 9YT !TRYBE')
+@section('meta_description', 'Plan your next night with the 9YT !TRYBE calendar. Explore concerts, festivals, culture and events by date.')
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/lunar-events.css') }}?v={{ filemtime(public_path('css/lunar-events.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-calendar.css') }}?v={{ filemtime(public_path('css/lunar-calendar.css')) }}">
+@endpush
+@php
+$previous=$date->copy()->startOfMonth()->subMonth();
+$next=$date->copy()->startOfMonth()->addMonth();
+$first=$date->copy()->startOfMonth();
+$gridStart=$first->copy()->subDays($first->dayOfWeek);
+$cells=(int)(ceil(($first->dayOfWeek+$first->daysInMonth)/7)*7);
+$eventCount=$events->sum(fn($dayEvents)=>$dayEvents->count());
+@endphp
 @section('content')
-<!-- Hero Section -->
-<div class="bg-gradient-to-br from-blue-600 via-slate-600 to-gray-700 dark:from-slate-900 dark:via-blue-900 dark:to-gray-900 text-white py-12 relative overflow-hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <h1 class="text-4xl md:text-5xl font-extrabold mb-4 pb-2 text-white drop-shadow-lg">Event Calendar</h1>
-        <p class="text-lg md:text-xl text-blue-100 dark:text-slate-300 mb-6">Browse events by date</p>
-
-        <!-- View Switcher -->
-        <div class="flex justify-center gap-4">
-            <a href="{{ route('events.index', ['view' => 'list']) }}"
-               class="px-6 py-3 rounded-xl font-semibold transition-all flex items-center gap-2 bg-white/20 text-white hover:bg-white/30">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
-                </svg>
-                List View
-            </a>
-            <a href="{{ route('events.calendar', ['year' => $date->year, 'month' => $date->month]) }}"
-               class="px-6 py-3 rounded-xl font-semibold transition-all flex items-center gap-2 bg-white text-blue-700 shadow-lg">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                </svg>
-                Calendar View
-            </a>
-        </div>
-    </div>
+<div class="events-experience calendar-experience" x-data="{ selectedDate: '' }">
+<section class="events-hero" aria-labelledby="calendar-title">
+<div class="events-hero-layout"><div><p class="events-kicker">01 / MAKE ROOM FOR THE NIGHT</p><h1 id="calendar-title">YOUR MONTH.<br><span>YOUR</span> MOMENTS.</h1><p class="events-intro">Find a date. Make a plan. Live music, culture and everything in between.</p><div class="events-view-switch"><a href="{{ route('events.index') }}">List View <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-left:6px;flex-shrink:0"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a aria-current="page" href="{{ route('events.calendar', ['year'=>$date->year,'month'=>$date->month]) }}">Calendar View</a></div></div><div class="events-lunar-scene" aria-hidden="true"><div class="events-orbit"></div><img src="{{ asset('ui/lunar/realistic-moon-v2.webp') }}" alt="" width="220" height="220"><span>✦</span><i>09° / THE NIGHT AHEAD</i></div></div>
+</section>
+<div class="calendar-content">
+<section class="calendar-board" aria-labelledby="calendar-month">
+<div class="calendar-toolbar"><div><p class="events-kicker">02 / THE NIGHT INDEX</p><h2 id="calendar-month">{{ $date->format('F Y') }}</h2></div><div class="calendar-navigation"><a aria-label="Previous month, {{ $previous->format('F Y') }}" href="{{ route('events.calendar',['year'=>$previous->year,'month'=>$previous->month]) }}">←</a><a class="calendar-today" href="{{ route('events.calendar',['year'=>now()->year,'month'=>now()->month]) }}">This month</a><a aria-label="Next month, {{ $next->format('F Y') }}" href="{{ route('events.calendar',['year'=>$next->year,'month'=>$next->month]) }}">→</a></div></div>
+<nav class="calendar-months" aria-label="Months in {{ $date->year }}">@foreach(range(1,12) as $m)<a href="{{ route('events.calendar',['year'=>$date->year,'month'=>$m]) }}" @if($m===$date->month) aria-current="date" @endif>{{ \Carbon\Carbon::create($date->year,$m,1)->format('M') }}</a>@endforeach</nav>
+<div class="calendar-key"><span><i></i>Today</span><span><b>•</b> Events scheduled</span><span>{{ $eventCount }} {{ Str::plural('event',$eventCount) }} this month</span></div>
+<div class="calendar-weekdays" aria-hidden="true">@foreach(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] as $weekday)<span>{{ $weekday }}</span>@endforeach</div>
+<div class="calendar-grid" aria-label="Dates in {{ $date->format('F Y') }}">
+@for($i=0;$i<$cells;$i++)
+@php
+$cell=$gridStart->copy()->addDays($i);$key=$cell->format('Y-m-d');$inMonth=$cell->month===$date->month;$dayEvents=$events->get($key,collect());
+@endphp
+@if(!$inMonth)<div class="calendar-day calendar-outside" aria-hidden="true"><span>{{ $cell->day }}</span></div>
+@else
+<div class="calendar-day {{ $cell->isToday()?'is-today':'' }}" :class="{ 'is-selected': selectedDate === '{{ $key }}' }">
+<button type="button" class="calendar-date" @click="selectedDate = selectedDate === '{{ $key }}' ? '' : '{{ $key }}'" :aria-pressed="selectedDate === '{{ $key }}'" aria-label="{{ $cell->format('l, F j, Y') }}, {{ $dayEvents->count() }} {{ Str::plural('event',$dayEvents->count()) }}" @if($cell->isToday()) aria-current="date" @endif><span>{{ $cell->day }}</span>@if($dayEvents->isNotEmpty())<span class="calendar-count">{{ $dayEvents->count() }}</span>@endif</button>
+<div class="calendar-cell-events">@foreach($dayEvents->take(2) as $event)<a href="{{ route('events.show',$event->slug) }}" title="{{ $event->title }}"><time>{{ $event->time_to_be_confirmed ? 'Time to be confirmed' : $event->start_date->copy()->setTimezone($event->timezone ?: 'UTC')->format('g:i A') }}</time><span data-user-content>{{ $event->title }}</span></a>@endforeach @if($dayEvents->count()>2)<button type="button" @click="selectedDate='{{ $key }}'">+{{ $dayEvents->count()-2 }} more</button>@endif</div>
 </div>
-
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-
-    <div class="flex flex-col lg:flex-row gap-8">
-        <!-- Main Calendar Area -->
-        <div class="flex-1">
-            <!-- Month Navigation -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6 transition-colors">
-                <div class="flex items-center justify-between">
-                    <a href="{{ route('events.calendar', ['year' => $date->copy()->subMonth()->year, 'month' => $date->copy()->subMonth()->month]) }}"
-                       class="px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg transition">
-                        <svg class="w-5 h-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-                        </svg>
-                        Previous
-                    </a>
-
-                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">{{ $date->format('F Y') }}</h2>
-
-                    <a href="{{ route('events.calendar', ['year' => $date->copy()->addMonth()->year, 'month' => $date->copy()->addMonth()->month]) }}"
-                       class="px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg transition">
-                        Next
-                        <svg class="w-5 h-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </a>
-                </div>
-
-                <!-- Quick Month Jumps -->
-                <div class="mt-4 flex flex-wrap gap-2">
-                    @foreach(range(1, 12) as $m)
-                    <a href="{{ route('events.calendar', ['year' => now()->year, 'month' => $m]) }}"
-                       class="px-3 py-1 text-sm rounded {{ $date->month == $m && $date->year == now()->year ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600' }} transition">
-                        {{ \Carbon\Carbon::create()->month($m)->format('M') }}
-                    </a>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Calendar Grid -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6 transition-colors">
-                <div class="grid grid-cols-7 gap-2">
-                    <!-- Day Headers -->
-                    @foreach(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as $day)
-                    <div class="text-center font-semibold text-gray-700 dark:text-gray-300 py-2">{{ $day }}</div>
-                    @endforeach
-
-                    <!-- Calendar Days -->
-                    @php
-                        $firstDayOfMonth = $date->copy()->startOfMonth();
-                        $lastDayOfMonth = $date->copy()->endOfMonth();
-                        $startPadding = $firstDayOfMonth->dayOfWeek;
-                        $daysInMonth = $firstDayOfMonth->daysInMonth;
-                    @endphp
-
-                    <!-- Padding for days before month starts -->
-                    @for($i = 0; $i < $startPadding; $i++)
-                    <div class="bg-gray-50 dark:bg-gray-900 rounded p-2 h-24"></div>
-                    @endfor
-
-                    <!-- Actual days of the month -->
-                    @for($day = 1; $day <= $daysInMonth; $day++)
-                        @php
-                            $currentDate = $date->copy()->day($day);
-                            $dateKey = $currentDate->format('Y-m-d');
-                            $dayEvents = $events->get($dateKey, collect());
-                            $isToday = $currentDate->isToday();
-                        @endphp
-                        <div class="border rounded p-2 h-24 overflow-y-auto {{ $isToday ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900' : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800' }} hover:shadow-md transition">
-                            <div class="font-semibold {{ $isToday ? 'text-indigo-700 dark:text-indigo-300' : 'text-gray-900 dark:text-white' }} mb-1">
-                                {{ $day }}
-                                @if($isToday)
-                                <span class="ml-1 px-1 text-xs bg-indigo-600 text-white rounded">Today</span>
-                                @endif
-                            </div>
-                            @if($dayEvents->count() > 0)
-                                @foreach($dayEvents->take(2) as $event)
-                                <a href="{{ route('events.show', $event->slug) }}"
-                                   class="block text-xs bg-indigo-100 dark:bg-indigo-800 text-indigo-800 dark:text-indigo-200 rounded px-1 py-0.5 mb-1 truncate hover:bg-indigo-200 dark:hover:bg-indigo-700 transition"
-                                   title="{{ $event->title }}">
-                                    • {{ Str::limit($event->title, 15) }}
-                                </a>
-                                @endforeach
-                                @if($dayEvents->count() > 2)
-                                <div class="text-xs text-gray-600 dark:text-gray-400">+{{ $dayEvents->count() - 2 }} more</div>
-                                @endif
-                            @endif
-                        </div>
-                    @endfor
-
-                    <!-- Padding for days after month ends -->
-                    @php
-                        $endPadding = 7 - (($startPadding + $daysInMonth) % 7);
-                        if($endPadding == 7) $endPadding = 0;
-                    @endphp
-                    @for($i = 0; $i < $endPadding; $i++)
-                    <div class="bg-gray-50 dark:bg-gray-900 rounded p-2 h-24"></div>
-                    @endfor
-                </div>
-            </div>
-
-            <!-- Event List View -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 transition-colors">
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">All Events in {{ $date->format('F Y') }}</h3>
-
-                @if($events->isEmpty())
-                <div class="text-center py-12">
-                    <svg class="mx-auto h-12 w-12 text-gray-400 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                    <p class="text-gray-600 dark:text-gray-400">No events scheduled for this month</p>
-                    <a href="{{ route('events.index') }}" class="mt-4 inline-block text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300">
-                        Browse all events →
-                    </a>
-                </div>
-                @else
-                <div class="space-y-4">
-                    @foreach($events as $dateKey => $dayEvents)
-                        <div class="border-l-4 border-indigo-500 pl-4">
-                            <h4 class="font-bold text-gray-900 dark:text-white mb-2">
-                                {{ \Carbon\Carbon::parse($dateKey)->format('l, F j, Y') }}
-                            </h4>
-                            <div class="space-y-3">
-                                @foreach($dayEvents as $event)
-                                <a href="{{ route('events.show', $event->slug) }}"
-                                   class="block bg-gray-50 dark:bg-gray-700 rounded-lg p-4 hover:bg-gray-100 dark:hover:bg-gray-600 transition">
-                                    <div class="flex items-start gap-4">
-                                        @if($event->banner_image)
-                                        <div class="w-24 bg-gradient-to-br from-indigo-500 to-blue-600 rounded overflow-hidden flex-shrink-0">
-                                            <img src="{{ $event->banner_url }}" alt="{{ $event->title }}"
-                                                 class="w-full h-auto">
-                                        </div>
-                                        @else
-                                        <div class="w-24 h-16 bg-gradient-to-br from-indigo-500 to-blue-600 rounded flex items-center justify-center text-white text-xs flex-shrink-0">
-                                            No Image
-                                        </div>
-                                        @endif
-                                        <div class="flex-1">
-                                            <h5 class="font-semibold text-gray-900 dark:text-white">{{ $event->title }}</h5>
-                                            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                                                <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                                </svg>
-                                                {{ $event->start_date->format('g:i A') }}
-                                            </p>
-                                            <p class="text-sm text-gray-600 dark:text-gray-400">
-                                                @if($event->location_type === 'venue')
-                                                    <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                                    </svg>
-                                                    {{ $event->venue_name }}
-                                                @elseif($event->location_type === 'online')
-                                                    <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
-                                                    </svg>
-                                                    Online Event
-                                                @else
-                                                    <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                                    </svg>
-                                                    Location TBA
-                                                @endif
-                                            </p>
-                                            <div class="mt-2 flex items-center gap-2">
-                                                @if($event->hasFreeTickets())
-                                                    <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs font-bold rounded">FREE</span>
-                                                @else
-                                                    <span class="px-2 py-1 bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 text-xs font-bold rounded">From GH₵{{ number_format($event->cheapest_ticket_price, 2) }}</span>
-                                                @endif
-                                                @if($event->company)
-                                                    <span class="text-xs text-gray-500 dark:text-gray-400">by {{ $event->company->name }}</span>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div>
-                                </a>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-                @endif
-            </div>
-        </div>
-
-        <!-- Sidebar -->
-        <div class="lg:w-80">
-            <!-- Quick Actions -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6 transition-colors">
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Quick Actions</h3>
-                <div class="space-y-2">
-                    <a href="{{ route('events.index') }}"
-                       class="block w-full px-4 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-center font-semibold">
-                        Browse All Events
-                    </a>
-                    <a href="{{ route('events.calendar', ['year' => now()->year, 'month' => now()->month]) }}"
-                       class="block w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition text-center font-semibold">
-                        Current Month
-                    </a>
-                </div>
-            </div>
-
-            <!-- Trending Events -->
-            @if($trendingEvents->isNotEmpty())
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 transition-colors">
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Trending Events</h3>
-                <div class="space-y-4">
-                    @foreach($trendingEvents as $trendingEvent)
-                    <a href="{{ route('events.show', $trendingEvent->slug) }}"
-                       class="block hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg p-2 transition">
-                        <div class="relative bg-gradient-to-br from-indigo-500 to-blue-600 rounded mb-2 overflow-hidden">
-                            @if($trendingEvent->banner_image)
-                            <img src="{{ $trendingEvent->banner_url }}" alt="{{ $trendingEvent->title }}"
-                                 class="w-full h-auto rounded">
-                            @endif
-                            @if($trendingEvent->hasFreeTickets())
-                            <span class="absolute top-2 right-2 px-2 py-1 bg-green-500 text-white text-xs font-bold rounded-full">FREE</span>
-                            @endif
-                        </div>
-                        <h4 class="font-semibold text-gray-900 dark:text-white text-sm">{{ Str::limit($trendingEvent->title, 40) }}</h4>
-                        <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">{{ $trendingEvent->formatted_date }}</p>
-                        <p class="text-xs text-gray-500 dark:text-gray-500">{{ $trendingEvent->formatted_location }}</p>
-                    </a>
-                    @endforeach
-                </div>
-            </div>
-            @endif
-        </div>
-    </div>
+@endif
+@endfor
 </div>
+<p class="calendar-hint">Select a date to focus the agenda below. Select it again to see the whole month.</p>
+</section>
+<section class="calendar-agenda" aria-labelledby="agenda-title">
+<div class="events-results-heading"><div><p class="events-kicker">03 / YOUR AGENDA</p><h2 id="agenda-title">{{ $date->format('F') }}, after dark.</h2></div><button class="calendar-reset" type="button" x-show="selectedDate" x-cloak @click="selectedDate=''">Show full month <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-left:6px;flex-shrink:0"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div>
+@if($events->isEmpty())
+<div class="events-empty"><span class="events-empty-phase" aria-hidden="true"></span><p class="events-kicker">THE CITY STILL HAS STORIES</p><h3>No dates yet.<br>Plenty to discover.</h3><p>No events are scheduled for this month. Try another month, catch up on entertainment news or find somewhere new to go.</p><div class="events-discovery-links"><a href="{{ route('news.index') }}"><span>DAILY CULTURE</span><strong>Read the latest.</strong><i>Entertainment news <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-left:6px;flex-shrink:0"><path d="M7 17 17 7M7 7h10v10"/></svg></i></a><a href="{{ route('places.index') }}"><span>NEARBY DISCOVERY</span><strong>Find your next spot.</strong><i>Explore places <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-left:6px;flex-shrink:0"><path d="M7 17 17 7M7 7h10v10"/></svg></i></a></div></div>
+@else
+@foreach($events as $key=>$dayEvents)
+<div class="calendar-agenda-day" x-show="!selectedDate || selectedDate === '{{ $key }}'">
+<h3><time datetime="{{ $key }}">{{ \Carbon\Carbon::parse($key)->format('D, d M') }}</time><span>{{ $dayEvents->count() }} {{ Str::plural('event',$dayEvents->count()) }}</span></h3>
+@foreach($dayEvents as $event)
+<a class="calendar-agenda-event" href="{{ route('events.show',$event->slug) }}">@if($event->has_flyer)<img data-media-fallback="calendar" src="{{ $event->banner_url }}" alt="{{ $event->title }}" loading="lazy" width="100" height="120">@else<span class="calendar-flyer-missing" aria-hidden="true">✦</span>@endif<div><time>{{ $event->time_to_be_confirmed ? 'Time to be confirmed' : $event->start_date->copy()->setTimezone($event->timezone ?: 'UTC')->format('g:i A') }}</time><h4 data-user-content>{{ $event->title }}</h4><p>{{ $event->location_type==='venue' ? ($event->venue_name ?? 'Venue TBA') : ($event->location_type==='online' ? 'Online event' : 'Location TBA') }}</p><span>{{ $event->is_external ? 'External event' : ($event->hasFreeTickets() ? 'Free entry' : 'From '.formatPrice($event->cheapest_ticket_price)) }}</span>@if($event->company)<small> / {{ $event->company->name }}</small>@endif</div><b aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-left:6px;flex-shrink:0"><path d="M7 17 17 7M7 7h10v10"/></svg></b></a>
+@endforeach
+</div>
+@endforeach
+<p class="calendar-date-empty" x-show="selectedDate && !@js($events->keys()->values()).includes(selectedDate)" x-cloak>No events on this date. Select another day or explore <a href="{{ route('places.index') }}">places nearby <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-left:6px;flex-shrink:0"><path d="M7 17 17 7M7 7h10v10"/></svg></a>.</p>
+@endif
+</section>
+</div>
+</div>
+@endsection
+
+@section('scripts')
+<script src="{{ asset('js/media-fallback.js') }}?v={{ filemtime(public_path('js/media-fallback.js')) }}" defer></script>
 @endsection

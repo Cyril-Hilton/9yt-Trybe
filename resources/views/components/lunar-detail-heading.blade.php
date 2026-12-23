@@ -1,0 +1,1 @@
+<header class="page-heading page-heading-compact page-detail-heading"><div class="page-heading-copy"><p>9YT !TRYBE° / YOUR NEXT CHAPTER</p><h1>{{ $slot }}</h1></div><div class="page-heading-sky" aria-hidden="true"><span class="page-heading-ring"></span><img src="{{ asset('ui/lunar/realistic-moon-v2.webp') }}" alt="" width="90" height="90"><i>✦</i></div></header>

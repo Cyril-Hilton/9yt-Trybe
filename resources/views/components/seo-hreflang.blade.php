@@ -1,12 +1,7 @@
-@php
-    $languages = config('services.ai.seo.languages', ['en']);
-    $languages = array_values(array_filter(array_map(fn ($lang) => strtolower(trim((string) $lang)), $languages)));
-    $currentUrl = url()->current();
-@endphp
-
-@if(count($languages) > 1)
-    @foreach($languages as $lang)
-        <link rel="alternate" hreflang="{{ $lang }}" href="{{ request()->fullUrlWithQuery(['lang' => $lang]) }}">
-    @endforeach
-    <link rel="alternate" hreflang="x-default" href="{{ $currentUrl }}">
+{{-- Only emit alternates backed by real translated page URLs. A list of configured languages alone does not prove translations exist. --}}
+@foreach(($hreflangAlternates ?? []) as $language => $alternateUrl)
+    <link rel="alternate" hreflang="{{ $language }}" href="{{ $alternateUrl }}">
+@endforeach
+@if(!empty($hreflangAlternates))
+    <link rel="alternate" hreflang="x-default" href="{{ url()->current() }}">
 @endif

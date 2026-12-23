@@ -30,7 +30,7 @@ class NewChatMessage extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '🔔 New Chat Message from ' . $this->chatMessage->sender_name,
+            subject: 'New Chat Message from ' . $this->chatMessage->sender_name,
         );
     }
 

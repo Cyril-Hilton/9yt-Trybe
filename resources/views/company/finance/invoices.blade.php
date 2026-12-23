@@ -7,14 +7,14 @@
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-6">
-            <h1 class="text-3xl font-bold text-gray-900">Invoices & Orders</h1>
+            <x-lunar-detail-heading>Invoices & Orders</x-lunar-detail-heading>
             <p class="mt-2 text-gray-600">View all completed orders and customer transactions</p>
         </div>
 
         <!-- Stats Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <!-- Total Orders -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-600">Total Orders</p>
@@ -22,40 +22,40 @@
                         <p class="text-xs text-gray-500 mt-1">All-time</p>
                     </div>
                     <div class="p-3 bg-indigo-100 rounded-lg">
-                        <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                         </svg>
                     </div>
                 </div>
             </div>
 
             <!-- Total Revenue -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-600">Total Revenue</p>
-                        <p class="text-3xl font-bold text-green-600">GH₵{{ number_format($stats['total_revenue'], 2) }}</p>
+                        <p class="text-3xl font-bold text-green-600">{{ formatPrice($stats['total_revenue']) }}</p>
                         <p class="text-xs text-gray-500 mt-1">All-time</p>
                     </div>
                     <div class="p-3 bg-green-100 rounded-lg">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
                 </div>
             </div>
 
             <!-- This Month Revenue -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-600">This Month</p>
-                        <p class="text-3xl font-bold text-indigo-600">GH₵{{ number_format($stats['this_month_revenue'], 2) }}</p>
+                        <p class="text-3xl font-bold text-indigo-600">{{ formatPrice($stats['this_month_revenue']) }}</p>
                         <p class="text-xs text-gray-500 mt-1">{{ now()->format('F Y') }}</p>
                     </div>
                     <div class="p-3 bg-indigo-100 rounded-lg">
-                        <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        <svg stroke-width="1.5" class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
                     </div>
                 </div>
@@ -63,15 +63,15 @@
         </div>
 
         <!-- Orders Table -->
-        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="lunar-panel bg-white rounded-lg shadow-md overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200">
                 <h2 class="text-xl font-bold text-gray-900">Order History</h2>
             </div>
 
             @if($orders->isEmpty())
             <div class="text-center py-12">
-                <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                <svg stroke-width="1.5" class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                 </svg>
                 <h3 class="text-lg font-medium text-gray-900 mb-2">No orders yet</h3>
                 <p class="text-gray-600 mb-4">Orders will appear here once customers purchase tickets</p>
@@ -113,13 +113,13 @@
                                 <span class="font-semibold">{{ $order->attendees->count() }}</span> ticket(s)
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                GH₵{{ number_format($order->subtotal, 2) }}
+                                {{ formatPrice($order->subtotal) }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                GH₵{{ number_format($order->service_fee + $order->processing_fee, 2) }}
+                                {{ formatPrice($order->service_fee + $order->processing_fee) }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600">
-                                GH₵{{ number_format($order->total, 2) }}
+                                {{ formatPrice($order->total) }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                                 {{ $order->paid_at ? $order->paid_at->format('M j, Y') : $order->created_at->format('M j, Y') }}
@@ -134,13 +134,13 @@
                                 Page Total:
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
-                                GH₵{{ number_format($orders->sum('subtotal'), 2) }}
+                                {{ formatPrice($orders->sum('subtotal')) }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-600">
-                                GH₵{{ number_format($orders->sum('service_fee') + $orders->sum('processing_fee'), 2) }}
+                                {{ formatPrice($orders->sum('service_fee') + $orders->sum('processing_fee')) }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600">
-                                GH₵{{ number_format($orders->sum('total'), 2) }}
+                                {{ formatPrice($orders->sum('total')) }}
                             </td>
                             <td></td>
                         </tr>
@@ -158,19 +158,19 @@
         <!-- Export & Info -->
         <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Export Options -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Export Data</h3>
                 <p class="text-sm text-gray-600 mb-4">Download your order history for accounting purposes</p>
                 <div class="space-y-3">
                     <button class="w-full px-4 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition flex items-center justify-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        <svg stroke-width="1.5" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
                         Export as CSV
                     </button>
                     <button class="w-full px-4 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition flex items-center justify-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        <svg stroke-width="1.5" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                         </svg>
                         Export as PDF
                     </button>
@@ -180,8 +180,8 @@
             <!-- Info Box -->
             <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
                 <div class="flex items-start gap-3">
-                    <svg class="w-6 h-6 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    <svg stroke-width="1.5" class="w-6 h-6 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <div class="text-sm text-blue-900">
                         <p class="font-semibold mb-2">Understanding Your Invoices</p>

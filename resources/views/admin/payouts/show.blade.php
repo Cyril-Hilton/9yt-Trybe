@@ -6,7 +6,7 @@
 <div class="p-8" x-data="{ showCompleteModal: false, showFailModal: false }">
     <div class="mb-8 flex items-center justify-between">
         <div>
-            <h1 class="text-3xl font-bold text-white mb-2">Payout #{{ $payout->id }}</h1>
+            <x-lunar-detail-heading>Payout #{{ $payout->id }}</x-lunar-detail-heading>
             <p class="text-gray-400">{{ $payout->event ? $payout->event->title : 'Event not found' }}</p>
         </div>
         <a href="{{ route('admin.payouts.index') }}" class="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition">
@@ -54,11 +54,11 @@
                     @if($payout->status === 'pending')
                         ⏳ Pending Setup
                     @elseif($payout->status === 'processing')
-                        🔄 Processing
+                         Processing
                     @elseif($payout->status === 'completed')
-                        ✅ Completed
+                        ✓ Completed
                     @elseif($payout->status === 'failed')
-                        ❌ Failed
+                        × Failed
                     @endif
                 </h3>
                 <p class="text-sm mt-1
@@ -107,20 +107,20 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <!-- Payout Amount Card -->
         <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
-            <h3 class="text-lg font-bold text-white mb-4">💰 Payout Amount</h3>
+            <h3 class="text-lg font-bold text-white mb-4"> Payout Amount</h3>
             <div class="space-y-3">
                 <div class="flex justify-between">
                     <span class="text-gray-400">Gross Revenue:</span>
-                    <span class="font-semibold text-white">GH₵{{ number_format($payout->gross_amount, 2) }}</span>
+                    <span class="font-semibold text-white">{{ formatPrice($payout->gross_amount) }}</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-400">Platform Fee:</span>
-                    <span class="font-semibold text-red-400">- GH₵{{ number_format($payout->platform_fees, 2) }}</span>
+                    <span class="font-semibold text-red-400">- {{ formatPrice($payout->platform_fees) }}</span>
                 </div>
                 <div class="border-t border-gray-700 pt-3">
                     <div class="flex justify-between">
                         <span class="text-lg font-bold text-white">Net Payout:</span>
-                        <span class="text-2xl font-bold text-green-400">GH₵{{ number_format($payout->net_amount, 2) }}</span>
+                        <span class="text-2xl font-bold text-green-400">{{ formatPrice($payout->net_amount) }}</span>
                     </div>
                 </div>
             </div>
@@ -128,7 +128,7 @@
 
         <!-- Event Performance -->
         <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
-            <h3 class="text-lg font-bold text-white mb-4">📊 Event Performance</h3>
+            <h3 class="text-lg font-bold text-white mb-4"> Event Performance</h3>
             <div class="space-y-3">
                 <div class="flex justify-between">
                     <span class="text-gray-400">Tickets Sold:</span>
@@ -153,7 +153,7 @@
 
         <!-- Organization Info -->
         <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
-            <h3 class="text-lg font-bold text-white mb-4">🏢 Organization</h3>
+            <h3 class="text-lg font-bold text-white mb-4"> Organization</h3>
             @if($payout->company)
                 <div class="space-y-2">
                     <div>
@@ -177,16 +177,16 @@
 
     <!-- Payment Account Details -->
     <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 mb-6">
-        <h3 class="text-lg font-bold text-white mb-4">💳 Payment Account Details</h3>
+        <h3 class="text-lg font-bold text-white mb-4"> Payment Account Details</h3>
         @if($payout->paymentAccount)
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                     <span class="text-sm text-gray-400">Payment Method:</span>
                     <p class="font-semibold text-white">
                         @if($payout->payout_method === 'mobile_money')
-                            📱 Mobile Money
+                             Mobile Money
                         @else
-                            🏦 Bank Transfer
+                             Bank Transfer
                         @endif
                     </p>
                 </div>
@@ -227,8 +227,8 @@
             </div>
         @else
             <div class="text-center py-8">
-                <svg class="mx-auto h-12 w-12 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <svg stroke-width="1.5" class="mx-auto h-12 w-12 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <p class="mt-2 text-gray-400">Payment account not set up yet</p>
             </div>
@@ -239,7 +239,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Timeline -->
         <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
-            <h3 class="text-lg font-bold text-white mb-4">📅 Timeline</h3>
+            <h3 class="text-lg font-bold text-white mb-4"> Timeline</h3>
             <div class="space-y-4">
                 <div class="flex items-start">
                     <div class="flex-shrink-0 w-2 h-2 mt-2 bg-blue-500 rounded-full"></div>
@@ -296,7 +296,7 @@
 
         <!-- Admin Notes -->
         <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
-            <h3 class="text-lg font-bold text-white mb-4">📝 Admin Notes</h3>
+            <h3 class="text-lg font-bold text-white mb-4"> Admin Notes</h3>
             @if($payout->admin_notes)
                 <div class="bg-gray-900 p-4 rounded-lg border border-gray-700">
                     <p class="text-gray-300 whitespace-pre-wrap">{{ $payout->admin_notes }}</p>

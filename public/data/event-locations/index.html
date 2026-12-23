@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sources, licenses and downloadable geographic data used by the 9YT !TRYBE country, region and city selector.">
+  <title>Location data credits — 9YT !TRYBE</title>
+  <style>
+    :root { color-scheme: dark light; --bg:#101117; --ink:#efefeb; --muted:#bbbcc5; --panel:#ffffff08; --line:#ffffff25; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.65 system-ui,sans-serif; overflow-wrap:anywhere; }
+    main { width:min(52rem,100%); margin:auto; padding:clamp(1.2rem,5vw,3rem); }
+    header { display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; align-items:center; padding-bottom:2rem; border-bottom:1px solid var(--line); }
+    a { color:inherit; text-underline-offset:.2em; }
+    a:hover { text-decoration-thickness:.15em; }
+    a:focus-visible { outline:2px solid currentColor; outline-offset:5px; border-radius:2px; }
+    .brand { font-weight:900; letter-spacing:-.055em; text-decoration:none; white-space:nowrap; font-size:1.45rem; }
+    .brand sup { font-size:.65em; vertical-align:super; }
+    .eyebrow { font-size:.75rem; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); margin-top:2rem; }
+    h1 { font-size:clamp(2.2rem,8vw,4rem); line-height:1.08; letter-spacing:-.045em; margin:.5rem 0 1.5rem; }
+    h2 { font-size:1.25rem; margin-top:0; }
+    p { margin:1rem 0; }
+    section { padding:1.4rem; margin:1.5rem 0; border:1px solid var(--line); border-radius:1rem; background:var(--panel); }
+    ul { padding-left:1.35rem; }
+    li { margin:.55rem 0; }
+    .muted, footer { color:var(--muted); }
+    footer { border-top:1px solid var(--line); padding-top:1.5rem; font-size:.9rem; }
+    @media(prefers-color-scheme:light) { :root { --bg:#f4f3ee; --ink:#17181d; --muted:#53545d; --panel:#ffffff90; --line:#17181d30; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><a class="brand" href="/" translate="no">9YT !TRYBE<sup>°</sup></a><a href="/#events">Back to events</a></header>
+    <p class="eyebrow">Sources / geographic data</p>
+    <h1>Location data credits.</h1>
+    <p>Our country, state or region, and city selector uses the <a href="https://github.com/dr5hn/countries-states-cities-database">Countries States Cities Database</a>, release <a href="https://github.com/dr5hn/countries-states-cities-database/releases/tag/v6.2.0-export.1">v6.2.0-export.1</a>. This geographic database is available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>.</p>
+    <section aria-labelledby="changes">
+      <h2 id="changes">What we changed</h2>
+      <p>We selected country names and two-letter codes, administrative subdivision names and codes, and city names, then grouped them into small country files. This release contains 250 country and territory entries, 5,327 subdivisions, and 160,261 city names.</p>
+      <p class="muted">This downloadable geographic data is separate from event listings, accounts and customer information. Source names and boundaries may change; the release identifies the snapshot used.</p>
+    </section>
+    <section aria-labelledby="download">
+      <h2 id="download">Use the geographic data</h2>
+      <ul>
+        <li><a href="countries.json">Country index (JSON)</a></li>
+        <li><a href="attribution.json">Source, release and modification details (JSON)</a></li>
+        <li><a href="LICENSE.txt">Full Open Database License</a></li>
+        <li>Country files use their two-letter code: <a href="GH.json">Ghana (GH.json)</a>, <a href="FR.json">France (FR.json)</a>, <a href="US.json">United States (US.json)</a>, and the other codes in the index.</li>
+      </ul>
+      <p>The derived geographic database remains available under ODbL. Retain the license, credits and applicable notices when reusing the data.</p>
+    </section>
+    <section aria-labelledby="notices">
+      <h2 id="notices">Source credits and notices</h2>
+      <p>The upstream database includes material from multiple public sources. Their credits, changes and license links are preserved here:</p>
+      <ul>
+        <li><a href="NOTICE-SOURCES.txt">Complete source credits and reuse notices</a></li>
+        <li><a href="NOTICE-4-72-Clausula-Licencia-Abierta.txt">4-72 open-license notice</a></li>
+        <li><a href="NOTICE-Posti-postal-code-terms.txt">Posti postal-code terms</a></li>
+        <li><a href="NOTICE-Unicode-3.0.txt">Unicode 3.0 license notice</a></li>
+        <li><a href="NOTICE-pc_rebuild_7-distribution-notices.txt">pc_rebuild_7 distribution notices</a></li>
+      </ul>
+    </section>
+    <footer><span translate="no">9YT !TRYBE°</span> · Location selector data credits · <a href="/">Return to the app</a></footer>
+  </main>
+</body>
+</html>

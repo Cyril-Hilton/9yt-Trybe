@@ -15,7 +15,7 @@
     @if($teamMembers->count() > 0)
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
         <div class="text-center mb-12">
-            <h1 class="text-5xl md:text-6xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent mb-6">Meet the Trybe</h1>
+            <x-lunar-page-heading eyebrow="10 / THE PEOPLE" lead="BEHIND" outline="THE" tail="TRYBE." description="Meet the people building the next chapter. Find your place with us." />
             <div class="w-24 h-1 bg-gradient-to-r from-cyan-600 to-blue-600 mx-auto mb-8"></div>
             <p class="text-xl text-gray-600 dark:text-gray-400">The passionate people behind 9yt !Trybe</p>
         </div>
@@ -26,7 +26,7 @@
                 <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">{{ $role }}s</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     @foreach($teamMembers[$role] as $member)
-                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 hover:shadow-xl transition">
+                    <div class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 hover:shadow-xl transition">
                         <div class="mb-4">
                             <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">{{ $member->full_name }}</h3>
                             <p class="text-cyan-600 dark:text-cyan-400 font-semibold">{{ $member->title }}</p>
@@ -37,8 +37,8 @@
                         <div class="space-y-2 mb-4">
                             @if($member->portfolio_link)
                             <a href="{{ $member->portfolio_link }}" target="_blank" rel="noopener" class="flex items-center text-sm text-indigo-600 dark:text-indigo-400 hover:underline">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                <svg stroke-width="1.5" class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                                 </svg>
                                 Portfolio
                             </a>
@@ -56,8 +56,8 @@
 
                         <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
                             <a href="mailto:{{ $member->email }}" class="inline-flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                <svg stroke-width="1.5" class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                                 </svg>
                                 Contact
                             </a>
@@ -85,7 +85,7 @@
         </div>
         @endif
 
-        <form action="{{ route('team.store') }}" method="POST" class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-200 dark:border-gray-700">
+        <form action="{{ route('team.store') }}" method="POST" class="page-card lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-200 dark:border-gray-700">
             @csrf
             <div class="space-y-6">
                 <div>

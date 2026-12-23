@@ -11,7 +11,7 @@
                 <a href="{{ route('organization.conferences.index') }}" class="text-sm text-gray-600 hover:text-gray-900 mb-2 inline-block">
                     ← Back to Conferences
                 </a>
-                <h1 class="text-3xl font-bold text-gray-900">{{ $conference->title }}</h1>
+                <x-lunar-detail-heading>{{ $conference->title }}</x-lunar-detail-heading>
                 <p class="mt-2 text-gray-600">{{ $conference->start_date->format('F j, Y \a\t g:i A') }}</p>
             </div>
             <div class="flex space-x-3">
@@ -35,19 +35,19 @@
 
     <!-- Statistics Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="lunar-panel bg-white rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-600">Total Registrations</p>
                     <p class="text-3xl font-bold text-gray-900 mt-2">{{ $stats['total_registrations'] }}</p>
                 </div>
-                <svg class="w-12 h-12 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                <svg stroke-width="1.5" class="w-12 h-12 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                 </svg>
             </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="lunar-panel bg-white rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-600">Online</p>
@@ -56,13 +56,13 @@
                     <p class="text-xs text-gray-500 mt-1">of {{ $conference->online_limit }}</p>
                     @endif
                 </div>
-                <svg class="w-12 h-12 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                <svg stroke-width="1.5" class="w-12 h-12 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                 </svg>
             </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="lunar-panel bg-white rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-600">In-Person</p>
@@ -71,21 +71,21 @@
                     <p class="text-xs text-gray-500 mt-1">of {{ $conference->in_person_limit }}</p>
                     @endif
                 </div>
-                <svg class="w-12 h-12 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                <svg stroke-width="1.5" class="w-12 h-12 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                 </svg>
             </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="lunar-panel bg-white rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-600">Attended</p>
                     <p class="text-3xl font-bold text-green-600 mt-2">{{ $stats['attended_count'] }}</p>
                     <p class="text-xs text-gray-500 mt-1">{{ $stats['attendance_rate'] }}% rate</p>
                 </div>
-                <svg class="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                <svg stroke-width="1.5" class="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
             </div>
         </div>
@@ -93,7 +93,7 @@
 
     <!-- Additional Stats -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="lunar-panel bg-white rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Analytics</h3>
             <div class="space-y-3">
                 <div class="flex items-center justify-between">
@@ -107,14 +107,14 @@
             </div>
         </div>
 
-        <!-- <div class="bg-white rounded-lg shadow p-6">
+        <!-- <div class="lunar-panel bg-white rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
 
             <div class="space-y-2">
                 <a href="{{ $conference->public_url }}" target="_blank" class="block w-full text-center bg-indigo-50 text-indigo-700 px-4 py-2 rounded-lg hover:bg-indigo-100 transition">
                     View Public Form
                 </a>
-                <button onclick="copyLink('{{ $conference->public_url }}')" class="block w-full text-center bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition">
+                <button onclick="copyLink('{{ $conference->public_url }}')" class="lunar-panel block w-full text-center bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition">
                     Copy Registration Link
                 </button>
                 <a href="{{ route('organization.conferences.bulk-email', $conference) }}" class="block w-full text-center bg-green-50 text-green-700 px-4 py-2 rounded-lg hover:bg-green-100 transition">
@@ -122,19 +122,19 @@
                 </a>
             </div>
         </div> -->
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="lunar-panel bg-white rounded-lg shadow p-6">
     <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
     <div class="space-y-2">
         <a href="{{ route('organization.conferences.form-builder.index', $conference) }}" 
            class="block w-full text-center bg-purple-50 text-purple-700 px-4 py-2 rounded-lg hover:bg-purple-100 transition">
-            📝 Customize Form Fields
+             Customize Form Fields
         </a>
         <a href="{{ $conference->public_url }}" target="_blank" 
            class="block w-full text-center bg-indigo-50 text-indigo-700 px-4 py-2 rounded-lg hover:bg-indigo-100 transition">
             View Public Form
         </a>
         <button onclick="copyLink('{{ $conference->public_url }}')" 
-                class="block w-full text-center bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition">
+                class="lunar-panel block w-full text-center bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition">
             Copy Registration Link
         </button>
         <a href="{{ route('organization.conferences.bulk-email', $conference) }}" 
@@ -146,7 +146,7 @@
     </div>
 
     <!-- Share Links -->
-    <div class="bg-white rounded-lg shadow p-6 mb-8">
+    <div class="lunar-panel bg-white rounded-lg shadow p-6 mb-8">
         <h3 class="text-lg font-semibold text-gray-900 mb-4">Share Conference</h3>
         <div class="flex flex-wrap gap-3">
             <a href="https://wa.me/?text={{ urlencode($conference->title . ' - ' . $conference->public_url) }}" 
@@ -177,19 +177,19 @@
     </div>
 
     <!-- Export Options -->
-    <div class="bg-white rounded-lg shadow p-6">
+    <div class="lunar-panel bg-white rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold text-gray-900 mb-4">Export Registrations</h3>
         <div class="flex flex-wrap gap-3">
             <a href="{{ route('organization.conferences.export', [$conference, 'pdf']) }}" class="inline-flex items-center px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                <svg stroke-width="1.5" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
                 Export as PDF
             </a>
             <a href="{{ route('organization.conferences.export', [$conference, 'csv']) }}" class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <svg stroke-width="1.5" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 Export as CSV
             </a>
             <a href="{{ route('organization.conferences.export', [$conference, 'excel']) }}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <svg stroke-width="1.5" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 Export as Excel
             </a>
         </div>
@@ -199,7 +199,7 @@
 <script>
 function copyLink(url) {
     navigator.clipboard.writeText(url).then(function() {
-        alert('Link copied to clipboard!');
+        TrybeUI.alert('Link copied to clipboard!');
     }, function(err) {
         console.error('Could not copy text: ', err);
     });

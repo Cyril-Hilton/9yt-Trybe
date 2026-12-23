@@ -9,6 +9,14 @@ use Illuminate\Validation\Rules\Password;
 
 class AdminUserController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            abort_unless(auth()->guard('admin')->user()?->isSuperAdmin(), 403);
+            return $next($request);
+        });
+    }
+
     public function index()
     {
         $admins = Admin::latest()->paginate(15);
@@ -34,6 +42,11 @@ class AdminUserController extends Controller
 
         return redirect()->route('admin.admins.index')
             ->with('success', 'Admin user created successfully!');
+    }
+
+    public function show(Admin $admin)
+    {
+        return redirect()->route('admin.admins.edit', $admin);
     }
 
     public function edit(Admin $admin)

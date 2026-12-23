@@ -12,12 +12,16 @@ class SecurityHeaders
     {
         $response = $next($request);
 
+        $response->headers->set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $cameraPolicy = $request->routeIs('organization.events.scanner', 'staff.scanner')
+            ? 'camera=(self)'
+            : 'camera=()';
         $response->headers->set(
             'Permissions-Policy',
-            'camera=(), microphone=(), geolocation=(self), payment=(self)'
+            $cameraPolicy . ', microphone=(), geolocation=(self), payment=(self)'
         );
 
         if (
@@ -30,6 +34,10 @@ class SecurityHeaders
             || $request->is('checkout')
         ) {
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
+        if ($request->is('api/*') || $request->is('search') || $request->is('search/*')) {
+            $response->headers->set('X-Robots-Tag', 'noindex, follow');
         }
 
         if ($request->isSecure()) {

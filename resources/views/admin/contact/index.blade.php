@@ -7,7 +7,7 @@
     <div class="mb-8">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Contact Messages</h1>
+                <x-lunar-detail-heading>Contact Messages</x-lunar-detail-heading>
                 <p class="text-gray-400 text-sm sm:text-base">View and manage contact form submissions</p>
             </div>
         </div>
@@ -122,7 +122,7 @@
                                 </button>
                             </form>
                             @endif
-                            <form action="{{ route('admin.contact.destroy', $message) }}" method="POST" onsubmit="return confirm('Delete this message?');" class="inline">
+                            <form action="{{ route('admin.contact.destroy', $message) }}" method="POST" onsubmit="return !!window.TrybeUI && TrybeUI.confirmForm(this,event,'Delete this message?')" class="inline">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="px-3 py-1.5 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition">
@@ -135,8 +135,8 @@
                 @empty
                 <tr>
                     <td colspan="6" class="px-6 py-20 text-center">
-                        <svg class="w-24 h-24 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        <svg stroke-width="1.5" class="w-24 h-24 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                         </svg>
                         <h3 class="text-xl font-semibold text-gray-400 mb-2">No contact messages</h3>
                         <p class="text-gray-500">Contact messages will appear here when submitted</p>

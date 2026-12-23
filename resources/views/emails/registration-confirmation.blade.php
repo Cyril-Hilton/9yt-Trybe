@@ -13,11 +13,11 @@
             padding: 20px;
         }
         .header {
-            background-color: #4F46E5;
+            background-color: #202127;
             color: white;
             padding: 30px;
             text-align: center;
-            border-radius: 8px 8px 0 0;
+            border-radius: 2px 8px 0 0;
         }
         .content {
             background-color: #ffffff;
@@ -27,16 +27,16 @@
         }
         .unique-id-box {
             background-color: #F3F4F6;
-            border: 2px dashed #4F46E5;
+            border: 2px dashed #202127;
             padding: 20px;
             text-align: center;
             margin: 20px 0;
-            border-radius: 8px;
+            border-radius: 2px;
         }
         .unique-id {
             font-size: 32px;
             font-weight: bold;
-            color: #4F46E5;
+            color: #202127;
             letter-spacing: 8px;
             font-family: 'Courier New', monospace;
         }
@@ -44,8 +44,8 @@
             background-color: #F9FAFB;
             padding: 15px;
             margin: 20px 0;
-            border-radius: 8px;
-            border-left: 4px solid #4F46E5;
+            border-radius: 2px;
+            border-left: 4px solid #202127;
         }
         .footer {
             text-align: center;
@@ -56,9 +56,10 @@
             font-size: 14px;
         }
     </style>
+@include('emails.partials.lunar-style')
 </head>
 <body>
-    <div class="header">
+    <div class="header"><div style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:800;letter-spacing:-1px;color:#faf9f5;margin-bottom:18px">9YT !TRYBE<sup style="font-size:12px;vertical-align:super">°</sup></div>
         <h1>Registration Confirmed!</h1>
     </div>
 
@@ -76,21 +77,21 @@
                 </p>
             </div>
 
-            <div style="background-color: #FEF3C7; border-left: 4px solid #F59E0B; padding: 15px; margin: 20px 0; border-radius: 4px;">
-                <p style="margin: 0; color: #92400E;">
+            <div style="background-color: #e6e5df; border-left: 4px solid #202127; padding: 15px; margin: 20px 0; border-radius: 2px;">
+                <p style="margin: 0; color: #202127;">
                     <strong>Important:</strong> Please bring your Unique ID on the day of the conference. You will need to present it when checking in at the reception.
                 </p>
             </div>
         @else
-            <div style="background-color: #DBEAFE; border-left: 4px solid #3B82F6; padding: 15px; margin: 20px 0; border-radius: 4px;">
-                <p style="margin: 0; color: #1E40AF;">
+            <div style="background-color: #e6e5df; border-left: 4px solid #202127; padding: 15px; margin: 20px 0; border-radius: 2px;">
+                <p style="margin: 0; color: #202127;">
                     <strong>ℹ️ Online Attendance:</strong> You have registered for online attendance. Further details and the meeting link will be sent to you closer to the conference date.
                 </p>
             </div>
         @endif
 
         <div class="details">
-            <h3 style="margin-top: 0; color: #4F46E5;">Conference Details</h3>
+            <h3 style="margin-top: 0; color: #202127;">Conference Details</h3>
             <p><strong>Title:</strong> {{ $conference->title }}</p>
             @if($conference->description)
                 <p><strong>Description:</strong> {{ $conference->description }}</p>
@@ -104,7 +105,7 @@
         </div>
 
         <div class="details">
-            <h3 style="margin-top: 0; color: #4F46E5;">Your Registration Details</h3>
+            <h3 style="margin-top: 0; color: #202127;">Your Registration Details</h3>
             <p><strong>Name:</strong> {{ $registration->name }}</p>
             <p><strong>Email:</strong> {{ $registration->email }}</p>
             <p><strong>Phone:</strong> {{ $registration->phone }}</p>

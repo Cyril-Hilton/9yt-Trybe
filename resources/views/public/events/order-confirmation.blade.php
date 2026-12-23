@@ -1,28 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.languages.'.app()->getLocale().'.direction', 'ltr') }}">
 <head>
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<script defer src="{{ asset('js/ui-localization.js') }}?v={{ filemtime(public_path('js/ui-localization.js')) }}"></script>
+<script src="{{ asset('js/lunar-theme.js') }}?v={{ filemtime(public_path('js/lunar-theme.js')) }}"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Confirmed - {{ $order->event->title ?? 'Event' }}</title>
     <meta name="robots" content="noindex, nofollow">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+<link rel="stylesheet" href="{{ asset('css/app-night.css') }}?v={{ filemtime(public_path('css/app-night.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-system.css') }}?v={{ filemtime(public_path('css/lunar-system.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-chrome.css') }}?v={{ filemtime(public_path('css/lunar-chrome.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-pages.css') }}?v={{ filemtime(public_path('css/lunar-pages.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/landing-sky.css') }}?v={{ filemtime(public_path('css/landing-sky.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/app-sky.css') }}?v={{ filemtime(public_path('css/app-sky.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-booking.css') }}?v={{ filemtime(public_path('css/lunar-booking.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/lunar-controls.css') }}?v={{ filemtime(public_path('css/lunar-controls.css')) }}">
+
+<link rel="stylesheet" href="{{ asset('css/lunar-theme.css') }}?v={{ filemtime(public_path('css/lunar-theme.css')) }}">
 </head>
-<body class="bg-gray-50">
+<body class="trybe-night lunar-standalone lunar-booking lunar-order-confirmation bg-gray-50">
+@include('components.night-sky')
+@include('components.lunar-shell')
     <div class="min-h-screen py-12">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Success Message -->
             <div class="text-center mb-8">
                 <div class="inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full mb-4">
-                    <svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    <svg stroke-width="1.5" class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                     </svg>
                 </div>
-                <h1 class="text-3xl font-bold text-gray-900">Order Confirmed!</h1>
+                <x-lunar-detail-heading>Order Confirmed!</x-lunar-detail-heading>
                 <p class="text-lg text-gray-600 mt-2">Your tickets have been sent to your email</p>
             </div>
 
             <!-- Order Details -->
-            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="lunar-panel bg-white rounded-lg shadow-md p-6 mb-6">
                 <div class="flex justify-between items-start mb-6">
                     <div>
                         <h2 class="text-xl font-bold text-gray-900">Order Details</h2>
@@ -64,7 +79,7 @@
                     <h3 class="font-semibold text-gray-900 mb-2">Your Tickets</h3>
                     <div class="space-y-3">
                         @foreach($order->attendees as $attendee)
-                        <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="lunar-panel bg-gray-50 rounded-lg p-4">
                             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                                 <div class="flex-1">
                                     <p class="font-semibold text-gray-900">{{ $attendee->ticket->name }}</p>
@@ -75,8 +90,8 @@
                                     @endif
                                 </div>
                                 <div class="flex flex-col items-center gap-2">
-                                    <div class="bg-white p-2 rounded-lg border-2 border-gray-300">
-                                        {!! QrCode::size(120)->generate($attendee->ticket_code) !!}
+                                    <div class="lunar-panel bg-white p-2 rounded-lg border-2 border-gray-300">
+                                        {!! \App\Support\TicketQrCode::svg($attendee->ticket_code, 120) !!}
                                     </div>
                                     <p class="text-xs text-gray-500">Scan to verify</p>
                                 </div>
@@ -113,7 +128,7 @@
 
             <!-- Important Information -->
             <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
-                <h3 class="font-semibold text-blue-900 mb-2">📧 Check Your Email</h3>
+                <h3 class="font-semibold text-blue-900 mb-2"> Check Your Email</h3>
                 <p class="text-sm text-blue-800">
                     We've sent your tickets to <strong>{{ $order->customer_email }}</strong>.
                     Please check your inbox and spam folder.
@@ -129,7 +144,7 @@
             <div class="flex justify-center space-x-4">
                 @if($order->event)
                 <a href="{{ route('events.show', $order->event->slug) }}"
-                   class="px-6 py-3 bg-white border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition">
+                   class="lunar-panel px-6 py-3 bg-white border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition">
                     Back to Event
                 </a>
                 @endif
@@ -140,5 +155,7 @@
             </div>
         </div>
     </div>
+<script src="{{ asset('js/app-night.js') }}" defer></script>
+<script src="{{ asset('js/landing-sky.js') }}?v={{ filemtime(public_path('js/landing-sky.js')) }}" defer></script>
 </body>
 </html>

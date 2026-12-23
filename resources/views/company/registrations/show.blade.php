@@ -8,12 +8,12 @@
         <a href="{{ route('organization.conferences.registrations.index', $conference) }}" class="text-sm text-gray-600 hover:text-gray-900 mb-2 inline-block">
             ← Back to Registrations
         </a>
-        <h1 class="text-3xl font-bold text-gray-900">Registration Details</h1>
+        <x-lunar-detail-heading>Registration Details</x-lunar-detail-heading>
         <p class="mt-2 text-gray-600">{{ $conference->title }}</p>
     </div>
     
     <!-- Main Registration Info -->
-    <div class="bg-white rounded-lg shadow overflow-hidden mb-6">
+    <div class="lunar-panel bg-white rounded-lg shadow overflow-hidden mb-6">
         <div class="p-6 border-b border-gray-200">
             <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-6">
                 <div>
@@ -74,7 +74,7 @@
         <div class="px-6 py-4 bg-gray-50">
             <form action="{{ route('organization.conferences.registrations.destroy', [$conference, $registration]) }}" 
                   method="POST" 
-                  onsubmit="return confirm('Are you sure you want to delete this registration? This action cannot be undone.');">
+                  onsubmit="return !!window.TrybeUI && TrybeUI.confirmForm(this,event,'Are you sure you want to delete this registration? This action cannot be undone.')">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
@@ -86,7 +86,7 @@
 
     <!-- Custom Fields Data (if any) -->
     @if($registration->custom_data && count($registration->custom_data) > 0)
-    <div class="bg-white rounded-lg shadow p-6 mb-6">
+    <div class="lunar-panel bg-white rounded-lg shadow p-6 mb-6">
         <h3 class="text-lg font-semibold text-gray-900 mb-4">Additional Information</h3>
         <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
             @foreach($registration->custom_data as $fieldName => $value)
@@ -111,7 +111,7 @@
 
     <!-- Legacy Additional Fields (backward compatibility) -->
     @if($registration->additional_fields)
-    <div class="bg-white rounded-lg shadow p-6 mb-6">
+    <div class="lunar-panel bg-white rounded-lg shadow p-6 mb-6">
         <h3 class="text-sm font-medium text-gray-500 mb-2">Additional Information (Legacy)</h3>
         <div class="bg-gray-50 rounded p-4">
             <dl class="grid grid-cols-1 gap-y-4">
@@ -127,19 +127,19 @@
     @endif
 
     <!-- Quick Actions -->
-    <div class="bg-white rounded-lg shadow p-6">
+    <div class="lunar-panel bg-white rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
         <div class="space-y-2">
             <a href="{{ route('organization.conferences.form-builder.index', $conference) }}" 
                class="block w-full text-center bg-purple-50 text-purple-700 px-4 py-2 rounded-lg hover:bg-purple-100 transition">
-                📝 Customize Form Fields
+                 Customize Form Fields
             </a>
             <a href="{{ $conference->public_url }}" target="_blank" 
                class="block w-full text-center bg-indigo-50 text-indigo-700 px-4 py-2 rounded-lg hover:bg-indigo-100 transition">
                 View Public Form
             </a>
             <button onclick="copyLink('{{ $conference->public_url }}')" 
-                    class="block w-full text-center bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition">
+                    class="lunar-panel block w-full text-center bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition">
                 Copy Registration Link
             </button>
             <a href="{{ route('organization.conferences.bulk-email', $conference) }}" 
@@ -153,7 +153,7 @@
 <script>
 function copyLink(url) {
     navigator.clipboard.writeText(url).then(function() {
-        alert('Link copied to clipboard!');
+        TrybeUI.alert('Link copied to clipboard!');
     }, function(err) {
         console.error('Could not copy text: ', err);
     });

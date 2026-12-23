@@ -26,6 +26,8 @@ class ComplementaryTicket extends Model
         'status',
         'used_at',
         'scanned_by',
+        'scanned_by_staff_id',
+        'scanned_by_company_id',
         'visible_to_organizer',
     ];
 
@@ -82,6 +84,18 @@ class ComplementaryTicket extends Model
     /**
      * Mark ticket as used
      */
+    public function markAsUsedByScanner(?int $staffId, ?int $companyId): void
+    {
+        $this->update(['status'=>'used','used_at'=>now(),'scanned_by'=>null,'scanned_by_staff_id'=>$staffId,'scanned_by_company_id'=>$staffId ? null : $companyId]);
+    }
+
+    public function getScannerLabelAttribute(): string
+    {
+        if ($this->scanned_by_staff_id) return (OrganizationStaff::find($this->scanned_by_staff_id)?->name ?? 'Staff') . ' (Staff)';
+        if ($this->scanned_by_company_id) return (Company::find($this->scanned_by_company_id)?->name ?? 'Organizer') . ' (Organizer)';
+        return $this->scanned_by ? (Admin::find($this->scanned_by)?->name ?? 'Admin') . ' (Admin)' : 'Unknown';
+    }
+
     public function markAsUsed($scannedBy = null)
     {
         $this->update([

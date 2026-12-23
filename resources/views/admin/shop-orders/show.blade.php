@@ -7,7 +7,7 @@
     <div class="mb-8">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-3xl font-bold text-white mb-2">Order {{ $order->order_number }}</h1>
+                <x-lunar-detail-heading>Order {{ $order->order_number }}</x-lunar-detail-heading>
                 <p class="text-gray-400">{{ $order->created_at->format('M d, Y h:i A') }}</p>
             </div>
             <a href="{{ route('admin.shop-orders.index') }}" class="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition">
@@ -35,15 +35,15 @@
                         <img src="{{ $item->product->image_url }}" alt="{{ $item->product_name }}" class="w-20 h-20 object-cover rounded-lg">
                         @else
                         <div class="w-20 h-20 bg-gray-700 rounded-lg flex items-center justify-center">
-                            <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            <svg stroke-width="1.5" class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
                         </div>
                         @endif
                         <div class="flex-1">
                             <h3 class="text-white font-semibold">{{ $item->product_name }}</h3>
                             <p class="text-sm text-gray-400">
-                                Quantity: {{ $item->quantity }} × GH₵{{ number_format($item->price, 2) }}
+                                Quantity: {{ $item->quantity }} × {{ formatPrice($item->price) }}
                             </p>
                             @if($item->size || $item->color)
                             <p class="text-xs text-gray-500">
@@ -54,7 +54,7 @@
                             @endif
                         </div>
                         <div class="text-right">
-                            <p class="text-lg font-bold text-cyan-400">GH₵{{ number_format($item->subtotal, 2) }}</p>
+                            <p class="text-lg font-bold text-cyan-400">{{ formatPrice($item->subtotal) }}</p>
                         </div>
                     </div>
                     @endforeach
@@ -64,13 +64,13 @@
                 <div class="mt-6 pt-6 border-t border-gray-700 space-y-2">
                     <div class="flex justify-between text-gray-400">
                         <span>Subtotal:</span>
-                        <span class="text-white font-semibold">GH₵{{ number_format($order->subtotal, 2) }}</span>
+                        <span class="text-white font-semibold">{{ formatPrice($order->subtotal) }}</span>
                     </div>
                     <div class="flex justify-between text-gray-400">
                         <span>Shipping:</span>
                         <span class="text-white font-semibold">
                             @if($order->shipping_fee > 0)
-                                GH₵{{ number_format($order->shipping_fee, 2) }}
+                                {{ formatPrice($order->shipping_fee) }}
                             @else
                                 <span class="text-green-400 font-bold">FREE</span>
                             @endif
@@ -78,7 +78,7 @@
                     </div>
                     <div class="flex justify-between text-lg font-bold pt-2 border-t border-gray-700">
                         <span class="text-white">Total:</span>
-                        <span class="text-cyan-400">GH₵{{ number_format($order->total, 2) }}</span>
+                        <span class="text-cyan-400">{{ formatPrice($order->total) }}</span>
                     </div>
                 </div>
             </div>
@@ -190,7 +190,7 @@
                     <a href="mailto:{{ $order->customer_email }}?subject=Order {{ $order->order_number }}" class="block w-full px-4 py-2 bg-blue-600 text-white text-center rounded-lg hover:bg-blue-700 transition">
                         Email Customer
                     </a>
-                    <form action="{{ route('admin.shop-orders.destroy', $order) }}" method="POST" onsubmit="return confirm('Delete this order? This action cannot be undone.');">
+                    <form action="{{ route('admin.shop-orders.destroy', $order) }}" method="POST" onsubmit="return !!window.TrybeUI && TrybeUI.confirmForm(this,event,'Delete this order? This action cannot be undone.')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">

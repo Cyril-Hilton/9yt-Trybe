@@ -8,7 +8,7 @@
         <a href="{{ route('organization.conferences.show', $conference) }}" class="text-sm text-gray-600 hover:text-gray-900 mb-2 inline-block">
             ← Back to Conference
         </a>
-        <h1 class="text-3xl font-bold text-gray-900">Form Builder</h1>
+        <x-lunar-detail-heading>Form Builder</x-lunar-detail-heading>
         <p class="mt-2 text-gray-600">{{ $conference->title }}</p>
         <p class="mt-1 text-sm text-gray-500">Create custom fields for your registration form</p>
     </div>
@@ -16,7 +16,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Add New Field Form -->
         <div class="lg:col-span-1">
-            <div class="bg-white rounded-lg shadow p-6 sticky top-6">
+            <div class="lunar-panel bg-white rounded-lg shadow p-6 sticky top-6">
                 <h2 class="text-xl font-semibold text-gray-900 mb-6">Add Custom Field</h2>
                 
                 <form action="{{ route('organization.conferences.form-builder.store', $conference) }}" method="POST" class="space-y-4">
@@ -103,7 +103,7 @@
 
         <!-- Existing Fields -->
         <div class="lg:col-span-2">
-            <div class="bg-white rounded-lg shadow">
+            <div class="lunar-panel bg-white rounded-lg shadow">
                 <div class="p-6 border-b border-gray-200">
                     <h2 class="text-xl font-semibold text-gray-900">Form Fields</h2>
                     <p class="text-sm text-gray-600 mt-1">Default fields (Name, Email, Phone) are always included</p>
@@ -113,11 +113,11 @@
                 <div id="fields-list" class="divide-y divide-gray-200">
                     @foreach($fields as $field)
                     <div class="p-6 hover:bg-gray-50 transition" data-field-id="{{ $field->id }}">
-                        <div class="flex items-start justify-between">
-                            <div class="flex-1">
-                                <div class="flex items-center space-x-3">
-                                    <svg class="w-5 h-5 text-gray-400 cursor-move drag-handle" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path>
+                        <div class="flex flex-col sm:flex-row items-start justify-between gap-3">
+                            <div class="flex-1 min-w-0 w-full break-words">
+                                <div class="flex items-start gap-3 min-w-0">
+                                    <svg stroke-width="1.5" class="w-5 h-5 text-gray-400 cursor-move drag-handle" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16M4 16h16"></path>
                                     </svg>
                                     <div>
                                         <h3 class="text-lg font-medium text-gray-900">
@@ -126,7 +126,7 @@
                                             <span class="text-red-500">*</span>
                                             @endif
                                         </h3>
-                                        <div class="flex items-center space-x-4 mt-1">
+                                        <div class="flex flex-wrap items-center gap-2 mt-1">
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
                                                 {{ ucfirst($field->type) }}
                                             </span>
@@ -145,30 +145,41 @@
                                 </div>
                             </div>
                             
-                            <div class="flex items-center space-x-2">
-                                <button onclick="editField({{ $field->id }})" class="text-indigo-600 hover:text-indigo-900">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                    </svg>
-                                </button>
-                                <form action="{{ route('organization.conferences.form-builder.destroy', [$conference, $field]) }}" method="POST" onsubmit="return confirm('Delete this field?')">
+                            <div class="flex items-center gap-2 self-end sm:self-start">
+                                <button type="button" onclick="toggleFieldEditor({{ $field->id }}, this)" aria-expanded="false" aria-controls="field-editor-{{ $field->id }}" class="glass-btn-secondary min-h-11 px-3">Edit</button>
+                                <form action="{{ route('organization.conferences.form-builder.destroy', [$conference, $field]) }}" method="POST" onsubmit="return !!window.TrybeUI && TrybeUI.confirmForm(this,event,'Delete this field?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-900">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    <button type="submit" aria-label="Delete {{ $field->label }}" class="glass-btn-secondary min-h-11 min-w-11 px-3">
+                                        <svg stroke-width="1.5" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                         </svg>
                                     </button>
                                 </form>
                             </div>
+                        </div>
+                        <div id="field-editor-{{ $field->id }}" hidden class="mt-5 lunar-panel p-4">
+                            <form method="POST" action="{{ route('organization.conferences.form-builder.update', [$conference, $field]) }}" class="space-y-4">
+                                @csrf
+                                @method('PUT')
+                                <div><label for="field-label-{{ $field->id }}">Field label</label><input id="field-label-{{ $field->id }}" name="label" value="{{ $field->label }}" required maxlength="255" class="w-full px-3 py-2 mt-1 rounded-lg"></div>
+                                <div><label for="field-placeholder-{{ $field->id }}">Placeholder</label><input id="field-placeholder-{{ $field->id }}" name="placeholder" value="{{ $field->placeholder }}" maxlength="255" class="w-full px-3 py-2 mt-1 rounded-lg"></div>
+                                <div><label for="field-help-{{ $field->id }}">Help text</label><textarea id="field-help-{{ $field->id }}" name="help_text" rows="2" class="w-full px-3 py-2 mt-1 rounded-lg">{{ $field->help_text }}</textarea></div>
+                                @if(in_array($field->type, ['select', 'radio', 'checkbox']))
+                                <div><label for="field-options-{{ $field->id }}">Options, separated by commas</label><textarea id="field-options-{{ $field->id }}" name="options" required rows="3" class="w-full px-3 py-2 mt-1 rounded-lg">{{ implode(', ', $field->getOptionsArray()) }}</textarea></div>
+                                @endif
+                                <input type="hidden" name="required" value="0">
+                                <label class="flex gap-2 items-center"><input type="checkbox" name="required" value="1" @checked($field->required)>Required field</label>
+                                <button type="submit" class="glass-btn-primary min-h-11 w-full">Save field</button>
+                            </form>
                         </div>
                     </div>
                     @endforeach
                 </div>
                 @else
                 <div class="p-12 text-center text-gray-500">
-                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    <svg stroke-width="1.5" class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
                     <p class="mt-2">No custom fields yet</p>
                     <p class="text-sm">Add fields using the form on the left</p>
@@ -210,8 +221,12 @@ if (fieldsList) {
     });
 }
 
-function editField(fieldId) {
-    alert('Edit modal coming soon! For now, please delete and recreate the field.');
+function toggleFieldEditor(fieldId, trigger) {
+    const editor = document.getElementById('field-editor-' + fieldId);
+    editor.hidden = !editor.hidden;
+    trigger.setAttribute('aria-expanded', String(!editor.hidden));
+    trigger.textContent = editor.hidden ? 'Edit' : 'Close';
+    if (!editor.hidden) editor.querySelector('input[name=label]').focus();
 }
 </script>
 @endsection

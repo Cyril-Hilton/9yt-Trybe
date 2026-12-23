@@ -13,8 +13,8 @@
         <div class="flex items-center justify-between">
             <div class="flex items-center">
                 <a href="{{ route($surveyRoutePrefix . '.responses.index', $survey) }}" class="text-indigo-600 hover:text-indigo-800 mr-4">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    <svg stroke-width="1.5" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
                 </a>
                 <div>

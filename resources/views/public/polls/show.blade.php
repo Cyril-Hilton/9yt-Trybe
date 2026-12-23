@@ -10,7 +10,7 @@
         <div class="flex flex-col md:flex-row gap-6 items-center md:items-start">
             <img src="{{ $poll->banner_url }}" alt="{{ $poll->title }}" class="w-full md:w-64 h-40 md:h-44 object-cover rounded-2xl border border-white/20">
             <div class="flex-1 text-center md:text-left">
-                <h1 class="text-3xl md:text-4xl font-extrabold mb-2">{{ $poll->title }}</h1>
+                <x-lunar-detail-heading>{{ $poll->title }}</x-lunar-detail-heading>
                 @if($poll->description)
                     <p class="text-purple-100 max-w-2xl">{{ $poll->description }}</p>
                 @endif
@@ -38,7 +38,7 @@
 </div>
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
-    <section class="glass-card rounded-2xl p-6">
+    <section class="lunar-panel glass-card rounded-2xl p-6">
         @if($isActive)
             <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Voting is open</h2>
             <p class="text-gray-600 dark:text-gray-400">
@@ -64,7 +64,7 @@
         @if($poll->contestants->count() > 0)
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($poll->contestants as $contestant)
-                    <div class="glass-card rounded-2xl p-5 hover-lift transition-all duration-300">
+                    <div class="lunar-panel glass-card rounded-2xl p-5 hover-lift transition-all duration-300">
                         <div class="flex items-center gap-4">
                             <img src="{{ $contestant->photo_url }}" alt="{{ $contestant->name }}" class="w-16 h-16 rounded-xl object-cover">
                             <div>
@@ -87,7 +87,7 @@
                 @endforeach
             </div>
         @else
-            <div class="glass-card rounded-2xl p-6 text-center">
+            <div class="lunar-panel glass-card rounded-2xl p-6 text-center">
                 <p class="text-gray-600 dark:text-gray-400">No contestants have been added yet.</p>
             </div>
         @endif

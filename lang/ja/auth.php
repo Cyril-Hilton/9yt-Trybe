@@ -1,0 +1,7 @@
+<?php
+// Laravel-Lang MIT-licensed translations; see ../LICENSE-Laravel-Lang.txt.
+return array (
+  'failed' => '認証に失敗しました。',
+  'password' => 'パスワードが正しくありません。',
+  'throttle' => 'ログインの試行回数が多すぎます。:seconds 秒後にお試しください。',
+);

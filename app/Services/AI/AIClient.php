@@ -27,8 +27,20 @@ class AIClient
             try {
                 if ($provider === 'openai') {
                     $result = $this->callOpenAI($system, $user, $temperature, $maxTokens, $options);
-                } elseif ($provider === 'gemini') {
+                } elseif (in_array($provider, ['gemini', 'gemini_secondary'], true)) {
+                    $options['gemini_key_slot'] = $provider;
                     $result = $this->callGemini($system, $user, $temperature, $maxTokens, $options);
+                    // Service failures may use a stable Gemini model before the secondary provider.
+                    // A rate-limit backoff is respected across Gemini models.
+                    if ($result === null && empty($options['skip_gemini_model_fallback']) && !Cache::has('ai_backoff_gemini')) {
+                        $fallbackModel = (string) config('services.gemini.fallback_model', '');
+                        $primaryModel = $options['model'] ?? config('services.gemini.model');
+                        if ($fallbackModel !== '' && $fallbackModel !== $primaryModel) {
+                            $result = $this->callGemini($system, $user, $temperature, $maxTokens,
+                                array_merge($options, ['model' => $fallbackModel, 'combine_instructions' => true]));
+                        }
+                    }
+
                 } else {
                     $result = null;
                 }
@@ -39,7 +51,7 @@ class AIClient
             } catch (\Throwable $e) {
                 \Log::warning('AI request failed.', [
                     'provider' => $provider,
-                    'error' => $e->getMessage(),
+                    'error_type' => class_basename($e),
                 ]);
             }
         }
@@ -49,6 +61,7 @@ class AIClient
 
     public function generateJson(string $system, string $user, array $options = []): ?array
     {
+        $options['json_output'] = true;
         $text = $this->generateText($system, $user, $options);
         if (!$text) {
             return null;
@@ -92,18 +105,11 @@ class AIClient
 
     private function resolveProviders(): array
     {
-        $primary = $this->resolveProvider();
-        if (!$primary) {
-            return [];
-        }
-
-        $providers = [$primary];
-        $fallback = $this->resolveFallbackProvider($primary);
-        if ($fallback && !in_array($fallback, $providers, true)) {
-            $providers[] = $fallback;
-        }
-
-        return $providers;
+        return array_values(array_filter(['gemini', 'gemini_secondary', 'openai'], fn ($provider) => (bool) config(match ($provider) {
+            'gemini' => 'services.gemini.api_key',
+            'gemini_secondary' => 'services.gemini.secondary_api_key',
+            default => 'services.openai.api_key',
+        })));
     }
 
     private function resolveFallbackProvider(string $primary): ?string
@@ -148,12 +154,10 @@ class AIClient
             return null;
         }
 
-        // Add a small jitter, but cap it to 1s max so we don't block the UI
-        usleep(rand(100000, 1000000));
-
-        $response = Http::timeout(4)
-            ->retry(1, 100)
-            ->when(config('services.ai.insecure', app()->environment('local')), fn($h) => $h->withoutVerifying())
+        $response = Http::connectTimeout(min(5, (int) ($options['timeout_seconds'] ?? 30)))
+            ->timeout(max(5, min(60, (int) ($options['timeout_seconds'] ?? config('services.ai.timeout', 30)))))
+            ->retry((int) ($options['retry_times'] ?? 1), 100, throw: false)
+            ->when(app()->environment('local') && config('services.ai.insecure', false), fn($h) => $h->withoutVerifying())
             ->withToken($apiKey)
             ->acceptJson()
             ->post($endpoint, $payload);
@@ -178,14 +182,15 @@ class AIClient
 
     private function callGemini(string $system, string $user, float $temperature, int $maxTokens, array $options): ?string
     {
-        $apiKey = (string) config('services.gemini.api_key');
+        $apiKey = (string) config(($options['gemini_key_slot'] ?? 'gemini') === 'gemini_secondary' ? 'services.gemini.secondary_api_key' : 'services.gemini.api_key');
+        $backoffKey = 'ai_backoff_gemini_' . substr(hash('sha256', $apiKey), 0, 16);
         if ($apiKey === '') {
             return null;
         }
 
         $baseUrl = rtrim((string) config('services.gemini.api_base_url', 'https://generativelanguage.googleapis.com'), '/');
-        $model = $options['model'] ?? config('services.gemini.model', config('services.ai.model', 'gemini-1.5-flash'));
-        $endpoint = $baseUrl . '/v1beta/models/' . $model . ':generateContent?key=' . $apiKey;
+        $model = $options['gemini_model'] ?? $options['model'] ?? config('services.gemini.model', config('services.ai.model', 'gemini-flash-latest'));
+        $endpoint = $baseUrl . '/v1beta/models/' . $model . ':generateContent';
 
         $payload = [
             'systemInstruction' => [
@@ -207,23 +212,33 @@ class AIClient
             ],
         ];
 
+        // Catalog builds use a single self-contained instruction to support lightweight models.
+        if (!empty($options['combine_instructions'])) {
+            $payload['contents'][0]['parts'][0]['text'] = $system . "\n\n" . $user;
+            unset($payload['systemInstruction']);
+        }
+
+        if (!empty($options['json_output'])) {
+            $payload['generationConfig']['responseMimeType'] = 'application/json';
+            $payload['generationConfig']['maxOutputTokens'] = max(2048, $maxTokens);
+        }
+
         // Check if we are in a backoff period
-        if (Cache::has('ai_backoff_gemini')) {
+        if (Cache::has($backoffKey)) {
             return null;
         }
 
-        // Add a small jitter, but cap it to 1s max so we don't block the UI
-        usleep(rand(100000, 1000000));
-
-        $response = Http::timeout(4)
-            ->retry(1, 100)
-            ->when(config('services.ai.insecure', app()->environment('local')), fn($h) => $h->withoutVerifying())
+        $response = Http::connectTimeout(min(5, (int) ($options['timeout_seconds'] ?? 30)))
+            ->timeout(max(5, min(60, (int) ($options['timeout_seconds'] ?? config('services.ai.timeout', 30)))))
+            ->retry((int) ($options['retry_times'] ?? 1), 100, throw: false)
+            ->when(app()->environment('local') && config('services.ai.insecure', false), fn($h) => $h->withoutVerifying())
             ->acceptJson()
+            ->withHeaders(['x-goog-api-key' => $apiKey])
             ->post($endpoint, $payload);
 
         if (!$response->successful()) {
             if ($response->status() === 429) {
-                Cache::put('ai_backoff_gemini', true, now()->addMinutes(2));
+                Cache::put($backoffKey, true, now()->addMinutes(2));
                 \Log::warning('Rate limited by Gemini. Backing off for 2 minutes.');
             } else {
                 \Log::warning('Gemini response failed.', [
@@ -233,6 +248,11 @@ class AIClient
                     'endpoint_mask' => Str::before($endpoint, '?'),
                 ]);
             }
+            return null;
+        }
+
+        if ($response->json('candidates.0.finishReason') === 'MAX_TOKENS') {
+            \Log::warning('Gemini draft exceeded its output budget.', ['model' => $model]);
             return null;
         }
 
@@ -252,15 +272,7 @@ class AIClient
         }
 
         $finishReason = $response->json('candidates.0.finishReason');
-        if ($finishReason === 'MAX_TOKENS' && is_string($content)) {
-            \Log::warning('Gemini reached MAX_TOKENS but returned partial content.', [
-                'model' => $model
-            ]);
-            return trim($content);
-        }
-
         \Log::debug('Gemini returned success but no text content found.', [
-            'raw_body' => Str::limit($response->body(), 1000),
             'finish_reason' => $finishReason
         ]);
 

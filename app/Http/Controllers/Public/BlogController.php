@@ -14,7 +14,7 @@ class BlogController extends Controller
         $search = trim((string) $request->input('q', ''));
         $category = trim((string) $request->input('category', ''));
 
-        $query = Article::where('is_published', true)
+        $query = Article::where('is_published', true)->where('published_at', '<=', now())
             ->where('type', 'blog');
 
         if ($search !== '') {
@@ -51,11 +51,11 @@ class BlogController extends Controller
     {
         $article = Article::where('slug', $slug)
             ->where('type', 'blog')
-            ->where('is_published', true)
+            ->where('is_published', true)->where('published_at', '<=', now())
             ->firstOrFail();
 
         $related = Article::where('type', 'blog')
-            ->where('is_published', true)
+            ->where('is_published', true)->where('published_at', '<=', now())
             ->where('id', '!=', $article->id)
             ->when($article->category, function ($q) use ($article) {
                 $q->where('category', $article->category);
@@ -72,7 +72,7 @@ class BlogController extends Controller
 
     public function rss()
     {
-        $articles = Article::where('is_published', true)
+        $articles = Article::where('is_published', true)->where('published_at', '<=', now())
             ->where('type', 'blog')
             ->orderBy('published_at', 'desc')
             ->limit(20)

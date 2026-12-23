@@ -1,0 +1,7 @@
+<?php
+// Laravel-Lang MIT-licensed translations; see ../LICENSE-Laravel-Lang.txt.
+return array (
+  'failed' => 'এই পরিচয়পত্র আমাদের রেকর্ডের সাথে মেলে না।',
+  'password' => 'পাসওয়ার্ড ভুল।',
+  'throttle' => 'লগইন করার জন্য অনেকবার চেষ্টা করেছেন, :seconds সেকেন্ড পরে পুনরায় চেষ্টা করুন।',
+);

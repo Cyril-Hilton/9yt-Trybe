@@ -30,7 +30,7 @@ class ChatReplyNotification extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '✉️ You received a reply from 9yt !Trybe Support',
+            subject: 'You received a reply from 9yt !Trybe Support',
         );
     }
 

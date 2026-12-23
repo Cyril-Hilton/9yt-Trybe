@@ -44,7 +44,7 @@ class MnotifyService
             if ($response->successful() && isset($result['status']) && $result['status'] === 'success') {
                 Log::info("mNotify SMS sent successfully", [
                     'recipient' => $recipient,
-                    'response' => $result
+                    'http_status' => $response->status()
                 ]);
 
                 return [
@@ -56,7 +56,7 @@ class MnotifyService
 
             Log::error("mNotify SMS failed", [
                 'recipient' => $recipient,
-                'response' => $result
+                'http_status' => $response->status()
             ]);
 
             return [
@@ -68,7 +68,7 @@ class MnotifyService
         } catch (\Exception $e) {
             Log::error("mNotify SMS exception", [
                 'recipient' => $recipient,
-                'error' => $e->getMessage()
+                'exception_type' => get_class($e)
             ]);
 
             return [

@@ -1,0 +1,1 @@
+<div class="night-sky" aria-hidden="true"><canvas id="night-sky-canvas"></canvas><img class="sky-moon sky-moon-one" src="{{ asset('ui/lunar/realistic-moon-v2.webp') }}" alt="" width="60" height="60"><img class="sky-moon sky-moon-two" src="{{ asset('ui/lunar/realistic-moon-v2.webp') }}" alt="" width="38" height="38"><span class="sky-planet"></span></div>

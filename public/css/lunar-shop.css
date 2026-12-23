@@ -1,0 +1,39 @@
+/* Commerce screens retain stock, validation and original product media. */
+.trybe-night .lunar-shop-flow { background:transparent!important;background-image:none!important; }
+.lunar-shop-flow .lunar-panel { background:var(--lunar-panel)!important;border:1px solid var(--lunar-border)!important;border-radius:4px!important;box-shadow:0 16px 45px #0002!important;backdrop-filter:blur(var(--night-blur)); }
+.lunar-shop-flow .neon-glow { text-shadow:none!important; }
+.lunar-shop-flow .neon-border { box-shadow:none!important;border:1px solid var(--lunar-border)!important; }
+.trybe-night .lunar-shop-flow .shop-primary { background:#eeeee8!important;background-image:none!important;color:#111114!important;border:1px solid #eeeee8!important;border-radius:2px!important;box-shadow:none!important;animation:none!important;font:12px 'IBM Plex Mono',monospace;letter-spacing:.05em;min-height:48px; }
+.trybe-night .lunar-shop-flow .shop-primary:hover { background:#d4d4ce!important; }
+.trybe-night .lunar-shop-flow .shop-secondary { background:#ffffff05!important;color:var(--lunar-ink)!important;border:1px solid var(--lunar-border)!important;border-radius:2px!important;box-shadow:none!important;font:11px 'IBM Plex Mono',monospace;min-height:44px; }
+.trybe-night .lunar-shop-flow .shop-quantity { width:44px;min-height:44px;background:var(--lunar-panel)!important;color:var(--lunar-ink)!important;border:1px solid var(--lunar-border);border-radius:2px!important; }
+.lunar-shop-flow .shop-product-art { border-radius:3px!important;background:#ffffff04; }
+.lunar-shop-flow .shop-product-art img { object-fit:contain;max-height:600px;filter:none; }
+.lunar-shop-flow .shop-product-art > .absolute { display:none; }
+.lunar-shop-flow :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { border-radius:3px!important;border-color:var(--lunar-border)!important; }
+.lunar-shop-flow .pulse-button { animation:none!important; }
+.lunar-shop-flow .lunar-detail-heading { padding-right:0; }
+.lunar-shop-flow .lunar-detail-heading h1 { overflow-wrap:anywhere; }
+@media(max-width:640px) { .lunar-shop-flow .shop-product-art img { max-height:420px; }.lunar-shop-flow .shop-primary { font-size:11px; } }
+html body.trybe-night .lunar-page .lunar-shop-flow .shop-primary[class] { background-image:none!important;background-color:#eeeee8!important;color:#111114!important; }
+html body.trybe-night .lunar-page .lunar-shop-flow .shop-secondary[class] { background-image:none!important; }
+
+.store-index { display:flex;justify-content:space-between;gap:20px;padding:20px 0;margin:24px 0 35px;border-block:1px solid var(--lunar-border);font:10px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--lunar-muted); }
+.store-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px; }
+.store-product { overflow:hidden;background:#15151b88;border:1px solid var(--lunar-border);border-radius:3px;backdrop-filter:blur(18px); }
+.store-product-image { position:relative;aspect-ratio:1;overflow:hidden;background:#ffffff05;display:grid;place-items:center; }
+.store-product-image img { width:100%;height:100%;object-fit:contain;filter:none;transition:transform .6s; }
+.store-product:hover img { transform:scale(1.035); }
+.store-stock { position:absolute;top:14px;right:14px;padding:8px 10px;background:#111c;border:1px solid #ffffff30;color:#eee;font:9px 'IBM Plex Mono',monospace; }
+.store-image-placeholder { font:10px 'IBM Plex Mono',monospace;color:var(--lunar-muted); }
+.store-product-copy { padding:22px; }.store-product-copy h2 { font-size:27px;margin-bottom:12px; }.store-product-copy p { color:var(--lunar-muted);font-size:13px;line-height:1.7; }.store-product-copy > div { display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:24px; }.store-product-copy strong { font-size:20px; }.store-view { font:10px 'IBM Plex Mono',monospace;border:1px solid var(--lunar-border);padding:12px; }
+.store-empty { grid-column:1/-1;position:relative;isolation:isolate;overflow:hidden;min-height:390px;padding:60px 45px;background:#15151b66;border:1px solid var(--lunar-border); }
+.store-microcopy { font:9px 'IBM Plex Mono',monospace;letter-spacing:.15em; }.store-empty h2 { font-size:clamp(45px,6vw,80px);line-height:1;margin:20px 0 25px; }.store-empty h2 span { color:transparent;-webkit-text-stroke:1px #eee; }.store-empty > p:not(.store-microcopy) { max-width:330px;color:var(--lunar-muted);line-height:1.7; }.store-explore { display:inline-block;padding:15px 20px;margin-top:25px;border:1px solid #ffffff40;font:11px 'IBM Plex Mono',monospace; }
+.store-empty-art { position:absolute;right:10%;top:70px;width:220px;height:220px;z-index:-1; }.store-empty-art img { width:200px;height:200px;object-fit:contain;opacity:.65; }.store-empty-art span { position:absolute;inset:-30px;border:1px solid #ffffff25;border-radius:50%;transform:rotate(-25deg) scaleY(.65); }
+@media(max-width:760px) { .store-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:15px; }.store-empty { padding:40px 24px; }.store-empty-art { right:-90px;opacity:.35; }.store-index { font-size:8px; }.store-product-copy { padding:16px; } }
+@media(max-width:420px) { .store-grid { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { .store-product-image img { transition:none; }.store-product:hover img { transform:none; } }
+html:not(.dark) .lunar-storefront :is(.store-empty,.store-product) { background:#ffffffb8; }
+html:not(.dark) .lunar-storefront .store-empty h2 span { -webkit-text-stroke-color:#19191d; }
+html:not(.dark) .lunar-storefront :is(.store-explore,.store-view) { border-color:#19191d40; }
+html:not(.dark) .lunar-storefront .store-product-image { background:#e5e4e0; }

@@ -4,23 +4,23 @@
 @section('meta_description', 'Calculate transparent event ticketing and payment fees with the 9yt !Trybe fee calculator before publishing or booking.')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-12">
+<div class="page-collection min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-12">
     <div class="container mx-auto px-4 max-w-4xl">
         <!-- Header -->
         <div class="text-center mb-12">
-            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-                💰 Transparent Fee Calculator
-            </h1>
+            <x-lunar-detail-heading>
+                 Transparent Fee Calculator
+            </x-lunar-detail-heading>
             <p class="text-lg text-gray-600 dark:text-gray-400 mb-2">
                 Unlike Eventbrite, we show you EXACTLY what you'll pay. No hidden fees. No surprises.
             </p>
             <p class="text-sm text-green-600 dark:text-green-400 font-semibold">
-                ✅ We're 40-50% cheaper than Eventbrite | 85% cheaper than Ticketmaster
+                ✓ We're 40-50% cheaper than Eventbrite | 85% cheaper than Ticketmaster
             </p>
         </div>
 
         <!-- Calculator Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 mb-8">
+        <div class="lunar-panel bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 mb-8">
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Calculate Your Fees</h2>
 
             <form id="feeCalculatorForm" class="space-y-6">
@@ -89,7 +89,7 @@
         </div>
 
         <!-- Results Card (Hidden initially) -->
-        <div id="resultsCard" class="hidden bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8">
+        <div id="resultsCard" class="lunar-panel hidden bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8">
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Fee Breakdown</h2>
 
             <!-- Our Platform -->
@@ -195,7 +195,7 @@ document.getElementById('feeCalculatorForm').addEventListener('submit', async fu
 
     } catch (error) {
         console.error('Error calculating fees:', error);
-        alert('Error calculating fees. Please try again.');
+        TrybeUI.alert('Error calculating fees. Please try again.');
     }
 });
 </script>

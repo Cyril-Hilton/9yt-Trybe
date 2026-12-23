@@ -1,0 +1,32 @@
+
+.trybe-night .lunar-gallery { background:transparent!important;background-image:none!important; }
+.gallery-index-bar { display:flex;justify-content:space-between;gap:16px;padding:18px 0;border-block:1px solid var(--lunar-border);font:10px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--lunar-muted); }
+.gallery-tabs { display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 36px; }
+html body.trybe-night .lunar-gallery .gallery-tabs button { display:flex;align-items:center;gap:12px;min-height:48px;padding:14px 20px;border:1px solid var(--lunar-border);border-radius:2px;background:#12121780;color:#d1d1d7;backdrop-filter:blur(18px);font:11px 'IBM Plex Mono',monospace;letter-spacing:.03em; }
+.gallery-tabs button span { opacity:.5;font-size:9px; }
+html body.trybe-night .lunar-gallery .gallery-tabs button[aria-pressed="true"] { background:#eeeee8!important;color:#111114!important;border-color:#eeeee8; }
+.gallery-tabs button:hover { border-color:#ffffff70!important; }
+.gallery-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px; }
+.gallery-moment { overflow:hidden;border:1px solid var(--lunar-border);background:#10101588;backdrop-filter:blur(12px);border-radius:3px; }
+.gallery-photo { display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:none;transition:transform .7s cubic-bezier(.2,.7,.2,1); }
+.gallery-moment:hover .gallery-photo { transform:scale(1.035); }
+.gallery-caption { padding:18px;border-top:1px solid var(--lunar-border);position:relative;background:#101015; }
+.gallery-photo-title { font-size:15px;color:#eeeee8;line-height:1.5; }
+.gallery-empty { position:relative;isolation:isolate;overflow:hidden;grid-column:1/-1;min-height:340px;padding:55px 40px;border:1px solid var(--lunar-border);background:#14141b55; }
+.gallery-empty h2 { font-size:clamp(38px,5vw,64px);margin:14px 0 20px; }
+.gallery-empty > p:not(.gallery-microcopy) { color:var(--lunar-muted);font-size:14px; }
+.gallery-microcopy { font:9px 'IBM Plex Mono',monospace;letter-spacing:.14em; }
+.gallery-empty a { display:inline-block;margin-top:25px;padding:14px 20px;border:1px solid var(--lunar-border);font:11px 'IBM Plex Mono',monospace; }
+.gallery-empty-orbit { position:absolute;width:260px;height:260px;right:8%;top:40px;border:1px solid #ffffff22;border-radius:50%;z-index:-1; }
+.gallery-empty-orbit::after { content:'';position:absolute;inset:20px -30px;border:1px solid #ffffff1b;border-radius:50%;transform:rotate(-35deg);animation:gallery-orbit 40s linear infinite; }
+@keyframes gallery-orbit { to { transform:rotate(325deg); } }
+@media(max-width:760px) { .gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px; }.gallery-tabs { gap:8px; }.gallery-tabs button { padding:12px!important;font-size:10px!important; }.gallery-empty { padding:38px 24px; }.gallery-empty-orbit { right:-100px;opacity:.5; }.gallery-index-bar { font-size:8px; }.gallery-caption { padding:12px; } }
+@media(max-width:420px) { .gallery-grid { grid-template-columns:1fr; }.gallery-tabs { display:grid;grid-template-columns:1fr; }.gallery-tabs button { justify-content:start; }.gallery-photo { aspect-ratio:1; } }
+@media(prefers-reduced-motion:reduce) { .gallery-empty-orbit::after { animation:none; }.gallery-photo { transition:none; }.gallery-moment:hover .gallery-photo { transform:none; } }
+html:not(.dark) body.trybe-night .lunar-gallery .gallery-tabs button { background:#ffffffb8;color:#343439; }
+html:not(.dark) body.trybe-night .lunar-gallery .gallery-tabs button[aria-pressed="true"] { background:#19191d!important;color:#f3f2ed!important;border-color:#19191d; }
+html:not(.dark) .lunar-gallery :is(.gallery-empty,.gallery-moment) { background:#ffffffb8; }
+html:not(.dark) .lunar-gallery .gallery-caption { background:#eeede8; }
+html:not(.dark) .lunar-gallery .gallery-photo-title { color:#19191d; }
+html:not(.dark) .lunar-gallery .gallery-empty-orbit,html:not(.dark) .lunar-gallery .gallery-empty-orbit::after { border-color:#19191d20; }
+html body.trybe-night .lunar-page .lunar-gallery.page-collection[class] { background:transparent!important;background-image:none!important; }

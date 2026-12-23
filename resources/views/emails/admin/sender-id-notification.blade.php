@@ -17,12 +17,12 @@
             max-width: 600px;
             margin: 40px auto;
             background-color: #ffffff;
-            border-radius: 12px;
+            border-radius: 2px;
             overflow: hidden;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
         .header {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            background: #202127;
             color: #ffffff;
             padding: 40px 30px;
             text-align: center;
@@ -41,15 +41,15 @@
             padding: 40px 30px;
         }
         .alert-box {
-            background-color: #fef3c7;
-            border-left: 4px solid #f59e0b;
+            background-color: #e6e5df;
+            border-left: 4px solid #202127;
             padding: 15px 20px;
             margin-bottom: 30px;
-            border-radius: 6px;
+            border-radius: 2px;
         }
         .alert-box p {
             margin: 0;
-            color: #92400e;
+            color: #202127;
             font-weight: 600;
         }
         .info-grid {
@@ -75,13 +75,13 @@
             vertical-align: top;
         }
         .sender-id-display {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            background: #202127;
             color: #ffffff;
             font-family: 'Courier New', monospace;
             font-size: 24px;
             font-weight: bold;
             padding: 15px 20px;
-            border-radius: 8px;
+            border-radius: 2px;
             text-align: center;
             letter-spacing: 2px;
             margin: 10px 0;
@@ -92,19 +92,19 @@
         }
         .button {
             display: inline-block;
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            background: #202127;
             color: #ffffff;
             padding: 14px 32px;
             text-decoration: none;
-            border-radius: 8px;
+            border-radius: 2px;
             font-weight: 600;
             font-size: 16px;
-            box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3);
+            box-shadow: 0 4px 6px rgba(32, 33, 39, 0.3);
             transition: transform 0.2s;
         }
         .button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 8px rgba(79, 70, 229, 0.4);
+            box-shadow: 0 6px 8px rgba(32, 33, 39, 0.4);
         }
         .footer {
             background-color: #f9fafb;
@@ -118,34 +118,35 @@
             font-size: 14px;
         }
         .footer a {
-            color: #4f46e5;
+            color: #202127;
             text-decoration: none;
         }
         .badge {
             display: inline-block;
-            background-color: #fef3c7;
-            color: #92400e;
+            background-color: #e6e5df;
+            color: #202127;
             padding: 6px 12px;
-            border-radius: 20px;
+            border-radius: 2px;
             font-size: 12px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
     </style>
+@include('emails.partials.lunar-style')
 </head>
 <body>
     <div class="container">
         <!-- Header -->
-        <div class="header">
-            <h1>⚠️ New Sender ID Request</h1>
+        <div class="header"><div style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:800;letter-spacing:-1px;color:#faf9f5;margin-bottom:18px">9YT !TRYBE<sup style="font-size:12px;vertical-align:super">°</sup></div>
+            <h1> New Sender ID Request</h1>
             <p>Admin Action Required</p>
         </div>
 
         <!-- Content -->
         <div class="content">
             <div class="alert-box">
-                <p>🔔 A new sender ID request requires your review and approval.</p>
+                <p> A new sender ID request requires your review and approval.</p>
             </div>
 
             <p>Hello Admin,</p>

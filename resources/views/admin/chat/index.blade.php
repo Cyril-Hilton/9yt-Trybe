@@ -7,7 +7,7 @@
     <div class="mb-8">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Chat Messages</h1>
+                <x-lunar-detail-heading>Chat Messages</x-lunar-detail-heading>
                 <p class="text-gray-400 text-sm sm:text-base">View and respond to customer chat messages</p>
             </div>
         </div>
@@ -85,14 +85,20 @@
                 <!-- Message Content -->
                 <div class="bg-gray-900 rounded-lg p-4 mb-4">
                     <p class="text-gray-300 whitespace-pre-wrap">{{ $message->message }}</p>
+                    @if($message->screenshot_path)
+                        <a class="inline-block mt-3 text-sm text-white underline" href="{{ url('/chat/'.$message->id.'/screenshot') }}" target="_blank" rel="noopener noreferrer">Open private screenshot @include('components.support-chat-icon')</a>
+                    @endif
+                    @if($message->diagnostic_status)
+                        <p class="mt-2 text-xs text-gray-400">Diagnostic review: {{ str_replace('_', ' ', $message->diagnostic_status) }}</p>
+                    @endif
                 </div>
 
                 <!-- Admin Reply (if exists) -->
                 @if($message->admin_reply)
                 <div class="bg-gradient-to-br from-indigo-900/30 to-purple-900/30 rounded-lg p-4 mb-4 border border-indigo-500/30">
                     <div class="flex items-center gap-2 mb-2">
-                        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                        <svg stroke-width="1.5" class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
                         </svg>
                         <span class="text-indigo-400 text-sm font-medium">Admin Reply</span>
                         <span class="text-gray-500 text-xs">{{ $message->replied_at?->diffForHumans() }}</span>
@@ -106,8 +112,8 @@
                     @if($message->status === 'pending')
                     <button @click="showReply = !showReply"
                             class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                        <svg stroke-width="1.5" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
                         </svg>
                         Reply
                     </button>
@@ -149,7 +155,7 @@
                                   if(data.success) {
                                       window.location.reload();
                                   } else {
-                                      alert('Failed to send reply');
+                                      TrybeUI.alert('Failed to send reply');
                                   }
                               })
                           ">
@@ -174,8 +180,8 @@
         </div>
         @else
         <div class="p-20 text-center">
-            <svg class="w-24 h-24 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+            <svg stroke-width="1.5" class="w-24 h-24 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
             </svg>
             <h3 class="text-xl font-semibold text-gray-400 mb-2">No chat messages yet</h3>
             <p class="text-gray-500">Customer chat messages will appear here</p>

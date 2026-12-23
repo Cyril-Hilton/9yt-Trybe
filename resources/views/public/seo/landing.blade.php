@@ -30,7 +30,7 @@
     ];
 @endphp
 <script type="application/ld+json">
-{!! json_encode($itemList, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) !!}
+{!! json_encode($itemList, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}
 </script>
 @endpush
 
@@ -40,9 +40,9 @@
         <p class="text-xs uppercase tracking-[0.3em] text-cyan-300 font-semibold mb-3">
             {{ ucfirst($type) }} events
         </p>
-        <h1 class="text-4xl sm:text-5xl font-extrabold mb-4">
+        <x-lunar-detail-heading>
             {{ $landing['headline'] ?? 'Discover Events' }}
-        </h1>
+        </x-lunar-detail-heading>
         <p class="text-lg sm:text-xl text-cyan-100 max-w-3xl">
             {{ $landing['intro'] ?? 'Find the best experiences curated for you.' }}
         </p>
@@ -55,18 +55,18 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($events as $event)
                     <a href="{{ route('events.show', $event->slug) }}" class="group">
-                        <div class="glass-card rounded-2xl overflow-hidden hover-lift transition-all duration-300 h-full">
+                        <div class="lunar-panel glass-card rounded-2xl overflow-hidden hover-lift transition-all duration-300 h-full">
                             @if($event->banner_image)
                                 <img src="{{ $event->banner_url }}" alt="{{ $event->title }}" class="w-full h-44 object-cover">
                             @else
                                 <div class="w-full h-44 bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center">
-                                    <svg class="w-16 h-16 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    <svg stroke-width="1.5" class="w-16 h-16 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                     </svg>
                                 </div>
                             @endif
                             <div class="p-5">
-                                <h3 class="font-bold text-lg text-gray-900 dark:text-white mb-2 line-clamp-2 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
+                                <h3 class="font-bold text-lg text-gray-900 dark:text-white mb-2 line-clamp-2 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors" data-user-content>
                                     {{ $event->title }}
                                 </h3>
                                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-2 line-clamp-2">

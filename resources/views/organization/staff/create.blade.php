@@ -6,12 +6,12 @@
 <div class="p-4 max-w-3xl mx-auto">
     <div class="mb-6">
         <a href="{{ route('organization.staff.index') }}" class="text-cyan-600 dark:text-cyan-400 hover:text-cyan-800 dark:hover:text-cyan-300 flex items-center gap-2 mb-4">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            <svg stroke-width="1.5" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
             Back to Attendants
         </a>
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Add Attendant</h1>
+        <x-lunar-detail-heading>Add Attendant</x-lunar-detail-heading>
         <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Create a new attendant for ticket scanning</p>
     </div>
 

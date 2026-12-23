@@ -3,14 +3,14 @@
 @section('title', 'Issue Complementary Ticket')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-8">
+<div class="page-collection min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-8">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-8">
             <a href="{{ route('admin.complementary-tickets.index') }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-semibold mb-4 inline-block">
                 ← Back to Complementary Tickets
             </a>
-            <h1 class="text-4xl font-bold text-gray-900 dark:text-white">Issue Complementary Ticket</h1>
+            <x-lunar-detail-heading>Issue Complementary Ticket</x-lunar-detail-heading>
             <p class="mt-2 text-gray-600 dark:text-gray-400">Issue a complementary ticket to a single recipient</p>
         </div>
 
@@ -21,7 +21,7 @@
         @endif
 
         <!-- Form -->
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
+        <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
             <form method="POST" action="{{ route('admin.complementary-tickets.store') }}" id="ticketForm">
                 @csrf
 
@@ -35,7 +35,7 @@
                             class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 @error('event_id') border-red-500 @enderror">
 
                         <!-- Search Results Dropdown - Scrollable -->
-                        <div id="searchResults" class="hidden absolute z-10 w-full mt-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg max-h-96 overflow-y-auto"></div>
+                        <div id="searchResults" class="lunar-panel hidden absolute z-10 w-full mt-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg max-h-96 overflow-y-auto"></div>
                     </div>
 
                     <!-- Selected Event Display -->
@@ -50,8 +50,8 @@
                                 </div>
                             </div>
                             <button type="button" onclick="clearEventSelection()" class="ml-4 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                <svg stroke-width="1.5" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                                 </svg>
                             </button>
                         </div>
@@ -64,7 +64,7 @@
                 </div>
 
                 <!-- Recipient Information -->
-                <div class="mb-6 p-6 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                <div class="lunar-panel mb-6 p-6 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
                     <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recipient Information</h3>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -107,7 +107,7 @@
                 </div>
 
                 <!-- Ticket Details -->
-                <div class="mb-6 p-6 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                <div class="lunar-panel mb-6 p-6 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
                     <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Ticket Details</h3>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -174,7 +174,7 @@
                 </div>
 
                 <!-- Notes and Visibility -->
-                <div class="mb-6 p-6 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                <div class="lunar-panel mb-6 p-6 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
                     <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Additional Information</h3>
 
                     <!-- Notes -->
@@ -244,19 +244,30 @@ function loadAllEvents() {
 
 // Display events in dropdown
 function displayEvents(events) {
+    searchResults.replaceChildren();
     if (events.length === 0) {
-        searchResults.innerHTML = '<div class="p-4 text-sm text-gray-500 dark:text-gray-400">No events found</div>';
+        const empty = document.createElement('div');
+        empty.className = 'p-4 text-sm';
+        empty.textContent = 'No events found';
+        searchResults.append(empty);
     } else {
-        searchResults.innerHTML = events.map(event => `
-            <div class="p-4 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer border-b border-gray-200 dark:border-gray-600 last:border-b-0"
-                 onclick="selectEvent(${event.id}, '${event.name.replace(/'/g, "\\'")}', '${event.date}', '${event.organizer.replace(/'/g, "\\'")}', ${event.general_price}, ${event.vip_price})">
-                <p class="text-sm font-semibold text-gray-900 dark:text-white">${event.name}</p>
-                <p class="text-xs text-gray-600 dark:text-gray-400">${event.date} • ${event.organizer}</p>
-                <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">
-                    General: GHS ${event.general_price} | VIP: GHS ${event.vip_price}
-                </p>
-            </div>
-        `).join('');
+        for (const event of events) {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'p-4 text-left w-full cursor-pointer border-b';
+            const name = document.createElement('p');
+            name.className = 'text-sm font-semibold';
+            name.textContent = String(event.name ?? '');
+            const details = document.createElement('p');
+            details.className = 'text-xs';
+            details.textContent = String(event.date ?? '') + ' • ' + String(event.organizer ?? '');
+            const prices = document.createElement('p');
+            prices.className = 'text-xs mt-1';
+            prices.textContent = 'General: GHS ' + String(event.general_price ?? '') + ' | VIP: GHS ' + String(event.vip_price ?? '');
+            row.append(name, details, prices);
+            row.addEventListener('click', () => selectEvent(event.id, event.name, event.date, event.organizer, event.general_price, event.vip_price));
+            searchResults.append(row);
+        }
     }
     searchResults.classList.remove('hidden');
 }

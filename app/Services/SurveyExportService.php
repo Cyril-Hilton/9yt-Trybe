@@ -42,7 +42,7 @@ class SurveyExportService
             $headers[] = $question->question_text;
         }
 
-        fputcsv($handle, $headers);
+        \App\Support\CsvWriter::writeRow($handle, $headers);
 
         // Add data rows
         foreach ($responses as $response) {
@@ -62,7 +62,7 @@ class SurveyExportService
                 $row[] = $answer ? $answer->getDisplayValue() : 'No answer';
             }
 
-            fputcsv($handle, $row);
+            \App\Support\CsvWriter::writeRow($handle, $row);
         }
 
         rewind($handle);

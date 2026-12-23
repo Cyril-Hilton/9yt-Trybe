@@ -8,11 +8,11 @@
         <a href="{{ route('organization.conferences.show', $conference) }}" class="text-sm text-gray-600 hover:text-gray-900 mb-2 inline-block">
             ← Back to Conference
         </a>
-        <h1 class="text-3xl font-bold text-gray-900">Registrations</h1>
+        <x-lunar-detail-heading>Registrations</x-lunar-detail-heading>
         <p class="mt-2 text-gray-600">{{ $conference->title }}</p>
     </div>
 
-    <div class="bg-white rounded-lg shadow overflow-hidden">
+    <div class="lunar-panel bg-white rounded-lg shadow overflow-hidden">
         <!-- Filters -->
         <div class="p-4 border-b border-gray-200">
             <div class="flex items-center justify-between mb-3">

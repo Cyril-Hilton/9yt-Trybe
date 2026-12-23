@@ -6,9 +6,6 @@ use App\Models\EventAttendee;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Part\DataPart;
@@ -29,37 +26,10 @@ class ComplementaryTicketMail extends Mailable
         $attendee = $this->attendee->load(['event', 'ticket']);
         $event = $attendee->event;
         $embeddedCid = null;
-        $qrCodeUrl = $attendee->ticket_code
-            ? 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' . urlencode($attendee->ticket_code)
-            : null;
+        $qrCodeUrl = null;
 
         if ($attendee->ticket_code) {
-            $qrCodeData = null;
-            if (extension_loaded('imagick')) {
-                try {
-                    $qrCodeData = QrCode::format('png')
-                        ->size(200)
-                        ->margin(1)
-                        ->errorCorrection('M')
-                        ->generate($attendee->ticket_code);
-                } catch (\Exception $e) {
-                    Log::error('Complementary ticket QR generation failed for attendee ' . $attendee->id . ': ' . $e->getMessage());
-                }
-            }
-
-            if (!$qrCodeData) {
-                try {
-                    $response = Http::timeout(5)->get('https://api.qrserver.com/v1/create-qr-code/', [
-                        'size' => '200x200',
-                        'data' => $attendee->ticket_code,
-                    ]);
-                    if ($response->successful()) {
-                        $qrCodeData = $response->body();
-                    }
-                } catch (\Exception $e) {
-                    Log::warning('Complementary ticket QR fallback failed for attendee ' . $attendee->id . ': ' . $e->getMessage());
-                }
-            }
+            $qrCodeData = \App\Support\TicketQrCode::png($attendee->ticket_code);
 
             if ($qrCodeData) {
                 $contentId = 'qr-' . $attendee->id . '@conference-portal';

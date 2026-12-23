@@ -8,7 +8,7 @@
         <a href="{{ route('organization.conferences.show', $conference) }}" class="text-sm text-gray-600 hover:text-gray-900 mb-2 inline-block">
             ← Back to Conference
         </a>
-        <h1 class="text-3xl font-bold text-gray-900">Send Bulk Email</h1>
+        <x-lunar-detail-heading>Send Bulk Email</x-lunar-detail-heading>
         <p class="mt-2 text-gray-600">{{ $conference->title }}</p>
     </div>
 
@@ -32,7 +32,7 @@
     </div>
 
     <!-- Email Form -->
-    <div class="bg-white rounded-lg shadow p-6">
+    <div class="lunar-panel bg-white rounded-lg shadow p-6">
        <form action="{{ route('organization.conferences.send-bulk-email', $conference) }}" method="POST">
             @csrf
 
@@ -113,8 +113,8 @@
                 @enderror
                 <p class="mt-2 text-sm text-gray-600">
                     <span class="flex items-start gap-2">
-                        <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        <svg stroke-width="1.5" class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
                         </svg>
                         <span>Tip: Keep your message clear and concise. Each recipient will receive a personalized email with their name.</span>
                     </span>
@@ -144,7 +144,7 @@
                 </a>
                 <button 
                     type="submit"
-                    onclick="return confirm('Are you sure you want to send this email to all selected registrants?')"
+                    onclick="return !!window.TrybeUI && TrybeUI.confirmSubmit(this,event,'Are you sure you want to send this email to all selected registrants?')"
                     class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
                 >
                     Send Bulk Email
@@ -154,9 +154,9 @@
     </div>
 
     <!-- Preview Section -->
-    <div class="mt-8 bg-gray-50 rounded-lg p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">📧 Email Preview</h3>
-        <div class="bg-white border border-gray-200 rounded-lg p-6">
+    <div class="lunar-panel mt-8 bg-gray-50 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4"> Email Preview</h3>
+        <div class="lunar-panel bg-white border border-gray-200 rounded-lg p-6">
             <div class="border-b border-gray-200 pb-4 mb-4">
                 <p class="text-sm text-gray-600">From: {{ auth()->guard('company')->user()->name }}</p>
                 <p class="text-sm text-gray-600">To: [Recipient Name] &lt;[recipient@email.com]&gt;</p>

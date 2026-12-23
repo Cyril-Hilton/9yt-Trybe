@@ -6,9 +6,6 @@ use App\Models\EventOrder;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Part\DataPart;
@@ -37,33 +34,7 @@ class TicketConfirmationMail extends Mailable
 
         foreach ($this->order->attendees as $attendee) {
             if ($attendee->ticket_code) {
-                $qrCodeData = null;
-                if (extension_loaded('imagick')) {
-                    try {
-                        // 1. Generate the QR code as raw PNG binary data
-                        $qrCodeData = QrCode::format('png')
-                            ->size(200)
-                            ->margin(1)
-                            ->errorCorrection('M')
-                            ->generate($attendee->ticket_code);
-                    } catch (\Exception $e) {
-                        Log::error('QR code generation failed for attendee ' . $attendee->id . ': ' . $e->getMessage());
-                    }
-                }
-
-                if (!$qrCodeData) {
-                    try {
-                        $response = Http::timeout(5)->get('https://api.qrserver.com/v1/create-qr-code/', [
-                            'size' => '200x200',
-                            'data' => $attendee->ticket_code,
-                        ]);
-                        if ($response->successful()) {
-                            $qrCodeData = $response->body();
-                        }
-                    } catch (\Exception $e) {
-                        Log::warning('QR code fallback failed for attendee ' . $attendee->id . ': ' . $e->getMessage());
-                    }
-                }
+                $qrCodeData = \App\Support\TicketQrCode::png($attendee->ticket_code);
 
                 if ($qrCodeData) {
                     $contentId = 'qr-' . $attendee->id . '@conference-portal';

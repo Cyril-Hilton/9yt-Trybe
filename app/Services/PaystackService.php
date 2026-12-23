@@ -87,7 +87,7 @@ class PaystackService
 
             $data = $response->json();
 
-            if ($response->successful() && $data['status'] === true) {
+            if ($response->successful() && ($data['status'] ?? false) === true) {
                 return [
                     'success' => true,
                     'authorization_url' => $data['data']['authorization_url'],
@@ -135,16 +135,16 @@ class PaystackService
 
             $data = $response->json();
 
-            if ($response->successful() && $data['status'] === true) {
+            if ($response->successful() && ($data['status'] ?? false) === true) {
                 $transactionData = $data['data'];
 
                 // Check if payment was successful
-                if ($transactionData['status'] === 'success') {
+                if (($transactionData['status'] ?? null) === 'success' && ($transactionData['reference'] ?? null) === $reference) {
                     return [
                         'success' => true,
                         'reference' => $reference,
                         'amount' => $transactionData['amount'] / 100, // Convert from kobo
-                        'paid_at' => $transactionData['paid_at'],
+                        'paid_at' => $transactionData['paid_at'] ?? null,
                         'metadata' => $transactionData['metadata'] ?? [],
                         'response' => $transactionData,
                     ];
@@ -170,7 +170,7 @@ class PaystackService
 
             return [
                 'success' => false,
-                'error' => 'An error occurred while verifying payment: ' . $e->getMessage(),
+                'error' => 'Payment verification is temporarily unavailable. Please try again.',
             ];
         }
     }
@@ -183,9 +183,10 @@ class PaystackService
         DB::beginTransaction();
         try {
             // Find transaction
-            $transaction = SmsTransaction::where('reference', $reference)->first();
+            $transaction = SmsTransaction::where('reference', $reference)->lockForUpdate()->first();
 
             if (!$transaction) {
+                DB::rollBack();
                 return [
                     'success' => false,
                     'error' => 'Transaction not found',
@@ -194,6 +195,7 @@ class PaystackService
 
             // Check if already processed
             if ($transaction->status === 'completed') {
+                DB::commit();
                 return [
                     'success' => true,
                     'message' => 'Transaction already processed',
@@ -218,6 +220,14 @@ class PaystackService
                 ];
             }
 
+            if (($verification['response']['reference'] ?? null) !== $reference
+                || strtoupper($verification['response']['currency'] ?? '') !== 'GHS'
+                || (int) ($verification['response']['amount'] ?? -1) !== (int) round((float) $transaction->amount * 100)
+                || $transaction->type !== 'purchase') {
+                DB::rollBack();
+                return ['success' => false, 'error' => 'The payment could not be matched to this purchase. Please contact support if you were charged.'];
+            }
+
             // Get or create SMS credit balance
             $creditBalance = SmsCredit::firstOrCreate(
                 [
@@ -227,6 +237,7 @@ class PaystackService
                 ['balance' => 0, 'total_purchased' => 0, 'total_used' => 0]
             );
 
+            $creditBalance = SmsCredit::whereKey($creditBalance->id)->lockForUpdate()->firstOrFail();
             // Add credits to balance
             $creditBalance->addCredits($transaction->credits);
 
@@ -254,7 +265,7 @@ class PaystackService
 
             return [
                 'success' => false,
-                'error' => 'An error occurred while processing payment: ' . $e->getMessage(),
+                'error' => 'Payment verification is temporarily unavailable. Please try again.',
             ];
         }
     }
@@ -376,7 +387,7 @@ class PaystackService
 
             $data = $response->json();
 
-            if ($response->successful() && $data['status'] === true) {
+            if ($response->successful() && ($data['status'] ?? false) === true) {
                 return [
                     'success' => true,
                     'authorization_url' => $data['data']['authorization_url'],

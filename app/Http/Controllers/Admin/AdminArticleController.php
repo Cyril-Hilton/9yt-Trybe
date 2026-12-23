@@ -16,6 +16,11 @@ class AdminArticleController extends Controller
         return view('admin.articles.index', compact('articles'));
     }
 
+    public function show(Article $article)
+    {
+        return redirect()->route('admin.articles.edit', $article);
+    }
+
     public function create()
     {
         return view('admin.articles.create');

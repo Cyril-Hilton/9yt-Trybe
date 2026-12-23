@@ -1,0 +1,45 @@
+body.trybe-night.lunar-login { background:#08080a!important;color:#f5f5f2; }
+.lunar-login > .fixed.inset-0 { display:none; }
+.lunar-login > nav { background:rgba(9,9,11,.86)!important;border-color:#ffffff20!important; }
+.lunar-login > nav a,.lunar-login > nav button { color:#eee!important; }
+.lunar-login > main { padding:120px 4vw 36px;justify-content:center; }
+.login-experience { width:min(1180px,100%);display:grid;grid-template-columns:1.2fr 1fr;gap:7vw;align-items:center; }
+.login-story { position:relative;isolation:isolate;padding:35px 0; }
+.login-micro,.login-panel-top,.login-index,.login-explore { font-family:'IBM Plex Mono',monospace;letter-spacing:.16em;font-size:10px; }
+.login-micro { color:#b7b7be;margin-bottom:30px; }
+.trybe-night .login-story h1 { font-size:clamp(5rem,10vw,9rem);line-height:.8;letter-spacing:-.045em;margin:0;position:relative; }
+.login-story h1 span { color:transparent;-webkit-text-stroke:1px #d6d6d9; }
+.login-story-copy { max-width:290px;color:#aaaab3;font-size:15px;line-height:1.7;margin:28px 0; }
+.login-index { display:flex;gap:22px;flex-wrap:wrap;padding:20px 0;border-top:1px solid #ffffff30;border-bottom:1px solid #ffffff20;color:#9f9fa7; }
+.login-explore { display:inline-block;margin-top:25px;color:#eee;text-decoration:none; }
+.login-orbit { position:absolute;width:240px;height:240px;right:-10px;top:5px;border:1px solid #ffffff22;border-radius:50%;z-index:-1;animation:login-orbit 40s linear infinite; }
+.login-orbit::after { content:'';position:absolute;inset:20px -30px;border:1px solid #ffffff16;border-radius:50%;transform:rotate(-30deg); }
+.login-moon { display:block;width:120px;height:120px;margin:58px;background:radial-gradient(circle at 30% 30%,#c7c7c9 0,#747479 32%,#26262b 63%,#08080a 76%);border-radius:50%;box-shadow:inset -20px 0 20px #000a; }
+.login-star { position:absolute;right:10%;top:40%;font-size:40px;animation:login-star 6s ease-in-out infinite; }
+.login-panel { padding:32px 36px;border:1px solid #ffffff24;background:linear-gradient(150deg,#ffffff0b,#ffffff03);backdrop-filter:blur(24px);border-radius:0;box-shadow:0 25px 90px #0005; }
+.login-panel-top { display:flex;justify-content:space-between;align-items:center;color:#aaaab3;padding-bottom:22px;border-bottom:1px solid #ffffff20;margin-bottom:25px; }
+.login-panel-top span:last-child { font-size:26px; }
+.trybe-night .login-panel h2 { font-size:3.2rem;font-weight:600; }
+.login-intro { color:#aaaab3;font-size:14px;margin:10px 0 28px; }
+.lunar-login .login-panel :is(label,p,a) { color:#bdbdc5!important; }
+.lunar-login .login-panel input:not([type=checkbox]):not([type=hidden]) { background:#ffffff05!important;color:#fff!important;border:1px solid #ffffff28;border-radius:0!important;min-height:48px; }
+.lunar-login .login-methods { border:1px solid #ffffff25;background:transparent!important;border-radius:0; }
+.lunar-login .login-methods button { border-radius:0; }
+.lunar-login .login-methods button[class*="shadow-sm"] { background:#f4f4f0!important;color:#111!important; }
+.lunar-login .login-panel button[type=submit] { background:#f4f4f0!important;color:#111!important;border-radius:0;font-weight:700;min-height:48px;box-shadow:none; }
+.lunar-login .login-panel .iti { width:100%; }
+.lunar-login .login-panel input[type=checkbox] { accent-color:#e3e3e3; }
+.lunar-login .login-panel a:hover { color:#fff!important; }
+@keyframes login-orbit { to { transform:rotate(360deg); } }
+@keyframes login-star { 50% { transform:rotate(12deg) scale(.8,1.2);opacity:.5; } }
+@media(max-width:760px) { .lunar-login > main { padding:100px 20px 32px; }.login-experience { grid-template-columns:1fr;gap:22px; }.login-story { padding:10px 0; }.trybe-night .login-story h1 { font-size:4.8rem;line-height:.85; }.login-story h1 br { display:none; }.login-story h1 span { margin:0 .1em; }.login-micro { margin-bottom:18px; }.login-story-copy { margin:16px 0;max-width:100%; }.login-index,.login-explore { display:none; }.login-orbit { width:140px;height:140px;right:0;top:0; }.login-moon { width:80px;height:80px;margin:28px; }.login-star { right:15%;top:65%;font-size:25px; }.login-panel { padding:25px 22px; }.trybe-night .login-panel h2 { font-size:2.6rem; } }
+@media(prefers-reduced-motion:reduce) { .login-orbit,.login-star { animation:none; } }
+body.trybe-night.lunar-login .login-panel button[type=submit] { background-image:none!important;background-color:#f4f4f0!important;color:#111!important; }
+.lunar-login .login-panel .iti__selected-country { color:#fff; }
+body.trybe-night.lunar-login .login-experience .login-panel button[type=submit][class] { background-image:none!important;background-color:#f4f4f0!important;color:#111!important; }
+@media(max-width:760px) { .login-story { overflow:clip; }.login-experience,.login-panel { min-width:0; }.login-story h1 { overflow-wrap:normal!important; } }
+.login-moon { background:transparent url('/ui/lunar/realistic-moon-v2.webp') center/contain no-repeat;box-shadow:none;border-radius:0;animation:moon-hover 9s ease-in-out infinite; }
+.login-orbit { animation:none; }.login-orbit::after { animation:login-orbit 40s linear infinite; }
+@keyframes moon-hover { 50% { transform:translateY(-8px) rotate(3deg); } }
+@media(max-width:760px) { .lunar-auth-grid .login-story h1 { font-size:3.3rem; }.lunar-auth-grid .login-story h1 br { display:block; }.lunar-auth-grid .login-story h1 span { margin:0; } }
+@media(prefers-reduced-motion:reduce) { .login-moon,.login-orbit::after { animation:none; } }

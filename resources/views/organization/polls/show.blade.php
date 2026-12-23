@@ -23,19 +23,19 @@
             <form action="{{ route($pollRoutePrefix . '.publish', $poll) }}" method="POST">
                 @csrf
                 <button type="submit" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition">
-                    🚀 Publish Poll
+                     Publish Poll
                 </button>
             </form>
             @elseif($poll->status === 'active')
             <form action="{{ route($pollRoutePrefix . '.close', $poll) }}" method="POST">
                 @csrf
                 <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition">
-                    🔒 Close Poll
+                     Close Poll
                 </button>
             </form>
             @endif
             <a href="{{ route($pollRoutePrefix . '.edit', $poll) }}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition">
-                ✏️ Edit
+                 Edit
             </a>
         </div>
     </div>
@@ -67,7 +67,7 @@
             <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Views</div>
         </div>
         <div class="glass-card rounded-xl p-6 text-center">
-            <div class="text-3xl font-bold text-green-600 dark:text-green-400">GH₵{{ number_format($analytics['total_revenue'], 2) }}</div>
+            <div class="text-3xl font-bold text-green-600 dark:text-green-400">{{ formatPrice($analytics['total_revenue']) }}</div>
             <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Revenue</div>
         </div>
         <div class="glass-card rounded-xl p-6 text-center">
@@ -84,7 +84,7 @@
             <input type="text" value="{{ $poll->public_url }}" readonly
                    class="flex-1 px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-lg text-gray-900 dark:text-white">
             <button onclick="copyToClipboard('{{ $poll->public_url }}')" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg font-semibold transition">
-                📋 Copy
+                 Copy
             </button>
         </div>
     </div>
@@ -102,7 +102,7 @@
 
         @if($poll->contestants->isEmpty())
         <div class="text-center py-12">
-            <div class="text-6xl mb-4">🏆</div>
+            <div class="text-6xl mb-4"></div>
             <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">No Contestants Yet</h3>
             <p class="text-gray-600 dark:text-gray-400 mb-6">Add contestants to start collecting votes</p>
             <button onclick="document.getElementById('addContestantModal').classList.remove('hidden')"
@@ -130,7 +130,7 @@
                     @if($contestant->bio)
                     <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">{{ $contestant->bio }}</p>
                     @endif
-                    <form action="{{ route($pollRoutePrefix . '.contestants.remove', [$poll, $contestant]) }}" method="POST" onsubmit="return confirm('Are you sure you want to remove this contestant?')">
+                    <form action="{{ route($pollRoutePrefix . '.contestants.remove', [$poll, $contestant]) }}" method="POST" onsubmit="return !!window.TrybeUI && TrybeUI.confirmForm(this,event,'Are you sure you want to remove this contestant?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="w-full px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition font-semibold">
@@ -151,8 +151,8 @@
         <div class="flex justify-between items-center mb-6">
             <h3 class="text-2xl font-bold text-gray-900 dark:text-white">Add Contestant</h3>
             <button onclick="document.getElementById('addContestantModal').classList.add('hidden')" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                <svg stroke-width="1.5" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </button>
         </div>
@@ -207,7 +207,7 @@
 <script>
 function copyToClipboard(text) {
     navigator.clipboard.writeText(text).then(() => {
-        alert('URL copied to clipboard!');
+        TrybeUI.alert('URL copied to clipboard!');
     });
 }
 </script>

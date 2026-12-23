@@ -5,7 +5,7 @@
 @section('content')
 <div class="p-8 max-w-3xl mx-auto">
     <div class="mb-8">
-        <h1 class="text-3xl font-bold text-white mb-2">Add Magazine Image</h1>
+        <x-lunar-detail-heading>Add Magazine Image</x-lunar-detail-heading>
         <p class="text-gray-400">Upload a new magazine image</p>
     </div>
 

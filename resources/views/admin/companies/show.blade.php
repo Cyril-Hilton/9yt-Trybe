@@ -6,8 +6,8 @@
 <div class="max-w-7xl mx-auto">
     <div class="mb-6">
         <a href="{{ route('admin.companies.index') }}" class="inline-flex items-center text-indigo-600 hover:text-indigo-800 font-medium">
-            <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            <svg stroke-width="1.5" class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
             Back to Companies
         </a>
@@ -16,7 +16,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Company Info -->
         <div class="lg:col-span-2">
-            <div class="bg-white rounded-2xl shadow-xl border-2 border-gray-200 overflow-hidden">
+            <div class="lunar-panel bg-white rounded-2xl shadow-xl border-2 border-gray-200 overflow-hidden">
                 <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-6">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center">
@@ -24,7 +24,7 @@
                                 {{ substr($company->name, 0, 1) }}
                             </div>
                             <div>
-                                <h3 class="text-2xl font-bold text-white">{{ $company->name }}</h3>
+                                <h3 class="text-2xl font-bold text-white" data-user-content>{{ $company->name }}</h3>
                                 <p class="text-indigo-100 text-sm mt-1">Joined {{ $company->created_at->format('M d, Y') }}</p>
                             </div>
                         </div>
@@ -89,7 +89,7 @@
                             @csrf
                             <button type="submit"
                                     class="px-6 py-3 rounded-xl text-white bg-green-600 hover:bg-green-700 font-bold"
-                                    onclick="return confirm('Unsuspend this company?')">
+                                    onclick="return !!window.TrybeUI && TrybeUI.confirmSubmit(this,event,'Unsuspend this company?')">
                                 Unsuspend
                             </button>
                         </form>
@@ -125,7 +125,7 @@
 
 <!-- Suspend Modal (same as in index) -->
 <div id="suspendModal" class="hidden fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 border-4 border-red-200">
+    <div class="lunar-panel bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 border-4 border-red-200">
         <div class="bg-gradient-to-r from-red-600 to-red-700 px-6 py-5 rounded-t-xl">
             <h3 class="text-2xl font-bold text-white">Suspend Company</h3>
         </div>

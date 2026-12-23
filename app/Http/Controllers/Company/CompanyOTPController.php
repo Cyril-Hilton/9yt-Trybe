@@ -47,10 +47,11 @@ class CompanyOTPController extends Controller
 
         // Send OTP via mNotify SMS
         $message = "Your 9yt !Trybe verification code is: {$otp}. Valid for 10 minutes. Do not share this code.";
-        $smsResult = $this->mnotify->sendSMS($normalizedPhone, $message);
+        try { $smsResult = $this->mnotify->sendSMS($normalizedPhone, $message); }
+        catch (\Throwable $e) { $smsResult = ['success' => false]; }
 
         if ($smsResult['success']) {
-            \Log::info("OTP sent via SMS to {$company->phone}: {$otp}");
+            \Log::info('Verification message delivered.');
 
             return back()->with([
                 'otp_sent' => true,
@@ -59,14 +60,12 @@ class CompanyOTPController extends Controller
             ]);
         }
 
-        // If SMS fails, log OTP for testing but still proceed
-        \Log::warning("SMS failed for {$company->phone}, OTP: {$otp}. Error: " . $smsResult['message']);
-
-        return back()->with([
-            'otp_sent' => true,
-            'phone' => $rawPhone,
-            'message' => "OTP sent. For testing (SMS failed), check logs: {$otp}"
-        ]);
+        // A delivery failure must never reveal or leave a usable login secret.
+        Company::whereKey($company->id)->where('otp_code', $otp)
+            ->update(['otp_code' => null, 'otp_expires_at' => null]);
+        \Log::warning('Verification message could not be delivered.');
+        return back()->withErrors(['phone' => 'We couldn’t send your verification code. Please try again shortly.'])
+            ->withInput(['phone' => $rawPhone]);
     }
 
     /**
@@ -90,11 +89,14 @@ class CompanyOTPController extends Controller
             return back()->withErrors(['otp' => 'Invalid verification code.']);
         }
 
+        if ($company->is_suspended) return back()->withErrors(['otp' => 'This account is unavailable.']);
+
         if (!$company->verifyOTP($validated['otp'])) {
             return back()->withErrors(['otp' => 'Invalid or expired verification code.']);
         }
 
         // Login company
+        $request->session()->regenerate();
         Auth::guard('company')->login($company);
 
         return redirect()->route('organization.dashboard')->with('success', 'Logged in successfully!');

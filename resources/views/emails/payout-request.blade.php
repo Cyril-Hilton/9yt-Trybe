@@ -8,9 +8,9 @@ A payout request has been submitted by an organizer.
 **Payout Number:** {{ $payout->payout_number }}
 **Organization:** {{ $payout->company->name }}
 **Event:** {{ $payout->event->title }}
-**Gross Amount:** GH₵ {{ number_format($payout->gross_amount, 2) }}
-**Platform Fees:** GH₵ {{ number_format($payout->platform_fees, 2) }}
-**Net Amount:** GH₵ {{ number_format($payout->net_amount, 2) }}
+**Gross Amount:** {{ formatPrice($payout->gross_amount) }}
+**Platform Fees:** {{ formatPrice($payout->platform_fees) }}
+**Net Amount:** {{ formatPrice($payout->net_amount) }}
 **Total Tickets Sold:** {{ $payout->total_tickets_sold }}
 **Total Attendees:** {{ $payout->total_attendees }}
 

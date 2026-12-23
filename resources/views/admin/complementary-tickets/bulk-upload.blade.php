@@ -3,14 +3,14 @@
 @section('title', 'Bulk Upload Complementary Tickets')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-8">
+<div class="page-collection min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-8">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-8">
             <a href="{{ route('admin.complementary-tickets.index') }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-semibold mb-4 inline-block">
                 ← Back to Complementary Tickets
             </a>
-            <h1 class="text-4xl font-bold text-gray-900 dark:text-white">Bulk Upload Complementary Tickets</h1>
+            <x-lunar-detail-heading>Bulk Upload Complementary Tickets</x-lunar-detail-heading>
             <p class="mt-2 text-gray-600 dark:text-gray-400">Upload an Excel file to issue multiple tickets at once</p>
         </div>
 
@@ -23,8 +23,8 @@
         <!-- Instructions Card -->
         <div class="bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-200 dark:border-blue-700 rounded-xl p-6 mb-8">
             <div class="flex items-start">
-                <svg class="w-6 h-6 text-blue-600 dark:text-blue-400 mr-3 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <svg stroke-width="1.5" class="w-6 h-6 text-blue-600 dark:text-blue-400 mr-3 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <div class="flex-1">
                     <h3 class="text-lg font-bold text-blue-900 dark:text-blue-300 mb-2">How to Bulk Upload</h3>
@@ -52,8 +52,8 @@
         <!-- Download Template Button -->
         <div class="mb-8 text-center">
             <a href="{{ route('admin.complementary-tickets.template-download') }}" class="inline-flex items-center px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg shadow-lg transition">
-                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                <svg stroke-width="1.5" class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
                 Download CSV Template
             </a>
@@ -61,7 +61,7 @@
         </div>
 
         <!-- Upload Form -->
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
+        <div class="lunar-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
             <form method="POST" action="{{ route('admin.complementary-tickets.bulk-store') }}" enctype="multipart/form-data">
                 @csrf
 
@@ -75,7 +75,7 @@
                             class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 @error('event_id') border-red-500 @enderror">
 
                         <!-- Search Results Dropdown -->
-                        <div id="searchResults" class="hidden absolute z-10 w-full mt-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg max-h-64 overflow-y-auto"></div>
+                        <div id="searchResults" class="lunar-panel hidden absolute z-10 w-full mt-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg max-h-64 overflow-y-auto"></div>
                     </div>
 
                     <!-- Selected Event Display -->
@@ -90,8 +90,8 @@
                                 </div>
                             </div>
                             <button type="button" onclick="clearEventSelection()" class="ml-4 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                <svg stroke-width="1.5" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                                 </svg>
                             </button>
                         </div>
@@ -109,10 +109,10 @@
                         Upload Excel File <span class="text-red-500">*</span>
                     </label>
                     <div class="flex items-center justify-center w-full">
-                        <label for="excel_file" class="flex flex-col items-center justify-center w-full h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 hover:bg-gray-100 dark:border-gray-600 dark:hover:border-gray-500">
+                        <label for="excel_file" class="lunar-panel flex flex-col items-center justify-center w-full h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-800 hover:bg-gray-100 dark:border-gray-600 dark:hover:border-gray-500">
                             <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                                <svg class="w-12 h-12 mb-4 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                <svg stroke-width="1.5" class="w-12 h-12 mb-4 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
                                 </svg>
                                 <p class="mb-2 text-sm text-gray-500 dark:text-gray-400"><span class="font-semibold">Click to upload</span> or drag and drop</p>
                                 <p class="text-xs text-gray-500 dark:text-gray-400">CSV, XLS, XLSX</p>
@@ -177,8 +177,8 @@
         <!-- Tips Card -->
         <div class="mt-8 bg-yellow-50 dark:bg-yellow-900/20 border-2 border-yellow-200 dark:border-yellow-700 rounded-xl p-6">
             <div class="flex items-start">
-                <svg class="w-6 h-6 text-yellow-600 dark:text-yellow-400 mr-3 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <svg stroke-width="1.5" class="w-6 h-6 text-yellow-600 dark:text-yellow-400 mr-3 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <div class="flex-1">
                     <h3 class="text-lg font-bold text-yellow-900 dark:text-yellow-300 mb-2">Important Tips</h3>
@@ -217,20 +217,7 @@ searchInput.addEventListener('input', function() {
         fetch(`{{ route('admin.complementary-tickets.search-events') }}?q=${encodeURIComponent(query)}`)
             .then(response => response.json())
             .then(data => {
-                if (data.length === 0) {
-                    searchResults.innerHTML = '<div class="p-4 text-sm text-gray-500 dark:text-gray-400">No events found</div>';
-                } else {
-                    searchResults.innerHTML = data.map(event => `
-                        <div class="p-4 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer border-b border-gray-200 dark:border-gray-600 last:border-b-0"
-                             onclick="selectEvent(${event.id}, '${event.name.replace(/'/g, "\\'")}', '${event.date}', '${event.organizer.replace(/'/g, "\\'")}', ${event.general_price}, ${event.vip_price})">
-                            <p class="text-sm font-semibold text-gray-900 dark:text-white">${event.name}</p>
-                            <p class="text-xs text-gray-600 dark:text-gray-400">${event.date} • ${event.organizer}</p>
-                            <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">
-                                General: GHS ${event.general_price} | VIP: GHS ${event.vip_price}
-                            </p>
-                        </div>
-                    `).join('');
-                }
+                displayEvents(data);
                 searchResults.classList.remove('hidden');
             })
             .catch(error => {
@@ -240,6 +227,35 @@ searchInput.addEventListener('input', function() {
             });
     }, 300);
 });
+
+function displayEvents(events) {
+    searchResults.replaceChildren();
+    if (events.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'p-4 text-sm';
+        empty.textContent = 'No events found';
+        searchResults.append(empty);
+    } else {
+        for (const event of events) {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'p-4 text-left w-full cursor-pointer border-b';
+            const name = document.createElement('p');
+            name.className = 'text-sm font-semibold';
+            name.textContent = String(event.name ?? '');
+            const details = document.createElement('p');
+            details.className = 'text-xs';
+            details.textContent = String(event.date ?? '') + ' • ' + String(event.organizer ?? '');
+            const prices = document.createElement('p');
+            prices.className = 'text-xs mt-1';
+            prices.textContent = 'General: GHS ' + String(event.general_price ?? '') + ' | VIP: GHS ' + String(event.vip_price ?? '');
+            row.append(name, details, prices);
+            row.addEventListener('click', () => selectEvent(event.id, event.name, event.date, event.organizer, event.general_price, event.vip_price));
+            searchResults.append(row);
+        }
+    }
+    searchResults.classList.remove('hidden');
+}
 
 function selectEvent(id, name, date, organizer, generalPrice, vipPrice) {
     eventIdInput.value = id;

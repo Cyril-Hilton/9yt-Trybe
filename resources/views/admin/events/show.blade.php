@@ -14,7 +14,7 @@
         <div class="flex justify-between items-start">
             <div>
                 <div class="flex items-center gap-3 mb-2">
-                    <h1 class="text-3xl font-bold text-white">{{ $event->title }}</h1>
+                    <x-lunar-detail-heading>{{ $event->title }}</x-lunar-detail-heading>
                     <span class="px-3 py-1 text-sm font-semibold rounded-full
                         @if($event->status === 'approved') bg-green-900 text-green-200
                         @elseif($event->status === 'pending') bg-yellow-900 text-yellow-200
@@ -84,7 +84,7 @@
                     <div>
                         <p class="text-sm text-gray-400">Location</p>
                         @if($event->location_type === 'venue')
-                        <p class="text-white">{{ $event->venue_name }}</p>
+                        <p class="text-white" data-user-content>{{ $event->venue_name }}</p>
                         @if($event->venue_address)
                         <p class="text-gray-300">{{ $event->venue_address }}</p>
                         @endif
@@ -191,7 +191,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span class="text-gray-400">Revenue</span>
-                        <span class="font-semibold text-white">GH₵{{ number_format($event->total_revenue, 2) }}</span>
+                        <span class="font-semibold text-white">{{ formatPrice($event->total_revenue) }}</span>
                     </div>
                 </div>
             </div>
