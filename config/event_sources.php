@@ -797,7 +797,7 @@ $config['sources']['pumpwerk-wilhelmshaven-official'] = [
 ];
 
 $config['sources']['silverbird-accra-mall-official'] = [
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-23T14:00:00Z',
     'name' => 'Silverbird Cinemas Accra Mall official weekly screenings',
     'url' => 'https://silverbirdcinemas.com/cinema/accra/', 'format' => 'silverbird-weekly',
@@ -809,7 +809,7 @@ $config['sources']['silverbird-accra-mall-official'] = [
     'adapter_note' => 'Official dated venue page and movie cards; Accra Mall independently lists Silverbird Cinemas as tenant FF1-FF2. Coming-soon, undated and sold-out showtimes are excluded. One entry represents a film at this cinema on one announced day.',
 ];
 $config['sources']['silverbird-west-hills-official'] = [
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-23T14:00:00Z',
     'name' => 'Silverbird Cinemas West Hills official weekly screenings',
     'url' => 'https://silverbirdcinemas.com/cinema/westhills/', 'format' => 'silverbird-weekly',
