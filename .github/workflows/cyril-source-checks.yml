@@ -2,7 +2,7 @@ name: 9YT source checks
 
 on:
   push:
-    branches: [cyril]
+    branches: [main, cyril]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,11 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
+          lfs: true
+      - name: Confirm tracked promotional video data is present
+        run: |
+          test "$(wc -c < public/ui/sliders/slide1-mobile.mp4)" -gt 100000
+          test "$(wc -c < public/ui/sliders/slide2-mobile.mp4)" -gt 100000
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: '8.3'
