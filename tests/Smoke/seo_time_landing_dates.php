@@ -48,6 +48,7 @@ Carbon::setTestNow('2026-12-23 12:00:00 UTC');
 for ($day = 1; $day <= 5; $day++) {
     $add('ongoing-'.$day, sprintf('2025-01-%02d 10:00:00', $day), '2026-12-31 23:00:00');
 }
+$add('ongoing-recent', '2026-12-22 10:00:00', '2026-12-24 10:00:00');
 $add('today-midnight', '2026-12-23 00:00:00', '2026-12-23 20:00:00');
 $add('today-last-second', '2026-12-23 23:59:59', '2026-12-24 01:00:00');
 $add('ended-yesterday', '2026-12-22 20:00:00', '2026-12-22 23:59:59');
@@ -56,11 +57,13 @@ $add('unapproved-today', '2026-12-23 14:00:00', '2026-12-23 16:00:00', 'pending'
 
 $controller = app(SeoLandingController::class);
 $today = $slugs($controller->today(Request::create('/today', 'GET')));
-$check($today === ['today-midnight', 'today-last-second', 'ongoing-1'],
-    'Same-day starts did not lead the limited Today page while an ongoing event remained eligible.');
+$check($today === ['today-midnight', 'today-last-second', 'ongoing-recent'],
+    'Same-day starts did not lead the limited Today page with the most recently started ongoing event next.');
 config(['services.ai.landing.max_events' => 30]);
 $allToday = $slugs($controller->today(Request::create('/today', 'GET')));
-$check(count($allToday) === 7 && ! in_array('ended-yesterday', $allToday, true)
+$check($allToday === ['today-midnight', 'today-last-second', 'ongoing-recent',
+    'ongoing-5', 'ongoing-4', 'ongoing-3', 'ongoing-2', 'ongoing-1']
+    && ! in_array('ended-yesterday', $allToday, true)
     && ! in_array('starts-tomorrow', $allToday, true) && ! in_array('unapproved-today', $allToday, true),
     'Today page admitted an event outside its date or approval boundaries.');
 

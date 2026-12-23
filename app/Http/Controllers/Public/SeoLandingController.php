@@ -44,10 +44,11 @@ class SeoLandingController extends Controller
         $events = Event::approved()
             ->where('start_date', '<=', $end)
             ->where('end_date', '>=', $start)
-            // A long-running event can still qualify today, but events
-            // starting today should not be pushed off the first page by it.
+            // Show today's starts first; use the most recently started
+            // ongoing events for any remaining places on the page.
             ->orderByRaw('CASE WHEN start_date >= ? THEN 0 ELSE 1 END', [$start])
-            ->orderBy('start_date')
+            ->orderByRaw('CASE WHEN start_date >= ? THEN start_date END ASC', [$start])
+            ->orderByRaw('CASE WHEN start_date < ? THEN start_date END DESC', [$start])
             ->limit((int) config('services.ai.landing.max_events', 16))
             ->get();
 
