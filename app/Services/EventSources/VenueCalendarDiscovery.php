@@ -22,10 +22,10 @@ class VenueCalendarDiscovery
 
     private const FRESH_TURN_KEY = 'events:calendar-discovery:fresh-turn:v1';
 
-    // Recheck incomplete-calendar holds after French index/detail discovery
-    // and same-location full venue-name binding changed. Retries remain
-    // bounded by the existing daily host quota.
-    private const VERIFIER_REVISION = 25;
+    // Recheck incomplete-calendar holds after sales/navigation links stopped
+    // displacing actual show details. Retries remain bounded by the daily
+    // host quota and this revision runs only once per held host.
+    private const VERIFIER_REVISION = 26;
 
     // Exact whole-word street abbreviations can corroborate official
     // addresses without weakening house, postcode, city or coordinate proof.
@@ -357,9 +357,8 @@ class VenueCalendarDiscovery
             // name/deadline holds: only those can benefit from the new
             // independently named forward venue lookup.
             ->when(! $identityOnly, fn ($query) => $query
-                // French index/detail paths changed in revision 25. Check
-                // recently observed French calendar holds first, while the
-                // ordinary quota and alternate fresh-market turn still apply.
+                // Check recently observed French calendar holds first, while
+                // the ordinary quota and alternate fresh-market turn still apply.
                 ->orderByRaw("CASE WHEN country_code = 'FR' AND review_reason = 'No complete, upcoming venue-bound Event announcements were verified.' THEN 0 WHEN review_reason = 'No complete, upcoming venue-bound Event announcements were verified.' THEN 1 WHEN review_reason LIKE 'Source returned HTTP 404%' OR review_reason LIKE 'Source returned HTTP 410%' THEN 2 WHEN review_reason LIKE '%address_field_mismatch_postcode%' OR review_reason LIKE '%address_field_mismatch_street%' OR review_reason LIKE '%street_or_number%' THEN 3 WHEN country_code = 'DE' AND review_reason LIKE 'Structured venue name%' THEN 4 ELSE 5 END")
                 ->orderByRaw("CASE WHEN country_code = 'FR' AND review_reason = 'No complete, upcoming venue-bound Event announcements were verified.' THEN attempted_at END DESC"))
             ->when($identityOnly, fn ($query) => $query->orderByRaw("CASE WHEN review_reason LIKE '%address_field_mismatch_postcode%' OR review_reason LIKE '%address_field_mismatch_street%' OR review_reason LIKE '%street_or_number%' THEN 0 ELSE 1 END"))

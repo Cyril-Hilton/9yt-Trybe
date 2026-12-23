@@ -978,7 +978,7 @@ Http::swap(new Factory);
 Http::preventStrayRequests();
 Http::fake(fn () => Http::response('<html><title>Unavailable calendar</title></html>'));
 $assert(Artisan::call('events:discover-calendars', ['--max-candidates' => '1']) === 0
-    && str_contains((string) DB::table('venue_calendar_candidates')->where('host', 'other-german.example.com')->value('provider_evidence'), '"verifier_revision":25')
+    && str_contains((string) DB::table('venue_calendar_candidates')->where('host', 'other-german.example.com')->value('provider_evidence'), '"verifier_revision":26')
     && (Cache::get('events:calendar-discovery:pending:v1')[0]['id'] ?? null) === 'Q284',
     'A nonempty fresh queue starved the bounded incomplete-calendar recheck or lost queued work.');
 $retried = collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 10));
