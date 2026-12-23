@@ -749,7 +749,8 @@ $accentIdentity = $identityMethod->invoke(app(App\Services\EventSources\VenueCal
 $assert(is_array($accentIdentity) && $accentIdentity['city'] === 'Québec',
     'An exact venue name with a missing accent and matching address was held.');
 $accentRows = app(App\Services\EventSources\EventFeedParser::class)->parse($accentHtml, 'jsonld',
-    'https://grandtheatre.example.com/programmation/official-night/');
+    'https://grandtheatre.example.com/programmation/official-night/',
+    ['only_source_url' => 'https://grandtheatre.example.com/programmation/official-night/']);
 $assert(count($accentRows) === 1 && $accentRows[0]['artwork_url'] === 'https://grandtheatre.example.com/uploads/official-poster.jpg',
     'A publisher-root-relative Event poster was not tied to its official host.');
 $accentDefinition = ['url' => 'https://grandtheatre.example.com/programmation/official-night/',

@@ -317,10 +317,10 @@ class EventFeedParser
             // their own announcement. A verified index supplies the exact
             // detail URL; retain only Events claiming that page before the
             // per-page limit. Other shows belong to their own linked pages.
-            $detailUrl = rtrim(explode('#', $sourceDefaults['only_source_url'], 2)[0], '/');
-            $events = array_values(array_filter($events, static fn ($event) =>
+            $detailUrl = $this->canonicalDetailUrl($sourceDefaults['only_source_url']);
+            $events = array_values(array_filter($events, fn ($event) =>
                 is_string($event['source_url'] ?? null)
-                && rtrim(explode('#', $event['source_url'], 2)[0], '/') === $detailUrl));
+                && $this->canonicalDetailUrl($event['source_url']) === $detailUrl));
         }
 
         $limit = min(1000, max(1, (int) config('event_sources.max_events_per_source', 200)));
@@ -518,6 +518,14 @@ class EventFeedParser
         $host = parse_url($sourceUrl, PHP_URL_HOST);
 
         return is_string($host) && $host !== '' ? 'https://'.$host.$image : $image;
+    }
+
+    /** Exact detail path and query, with only the publisher's www alias folded. */
+    private function canonicalDetailUrl(string $url): string
+    {
+        $url = rtrim(explode('#', $url, 2)[0], '/');
+
+        return preg_replace('~^https://www\.~i', 'https://', $url);
     }
 
     private function squarespaceArtworkFromPage(string $body, mixed $artworkUrl): ?string
