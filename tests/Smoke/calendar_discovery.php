@@ -733,6 +733,36 @@ $assert(str_contains($malformedCycle, '"status":"completed_with_review"')
     && DB::table('event_source_records')->where('event_source_id', $nestedSource->id)->count() === 2,
     'A malformed detail was not held for review while verified upcoming events kept refreshing.');
 $identityMethod = new ReflectionMethod(app(App\Services\EventSources\VenueCalendarVerifier::class), 'identity');
+$accentVenue = ['name' => 'Grand Théâtre de Québec', 'aliases' => [], 'country_code' => 'CA',
+    'country_name' => 'Canada', 'latitude' => 46.8063, 'longitude' => -71.2218];
+$accentPlace = ['@type' => 'Place', 'name' => 'Grand Théatre de Québec',
+    'address' => ['@type' => 'PostalAddress', 'addressCountry' => 'CA', 'addressLocality' => 'Québec',
+        'streetAddress' => '269 Boulevard René-Lévesque E'],
+    'geo' => ['latitude' => 46.8062, 'longitude' => -71.2220]];
+$accentEvent = ['@type' => 'Event', 'name' => 'Official Quebec Night',
+    'url' => 'https://www.grandtheatre.example.com/programmation/official-night/',
+    'startDate' => '2027-01-12T01:00:00+00:00', 'endDate' => '2027-01-12T03:00:00+00:00',
+    'location' => $accentPlace, 'image' => ['@type' => 'ImageObject', 'url' => '/uploads/official-poster.jpg']];
+$accentHtml = '<script type="application/ld+json">'.json_encode(['@graph' => [$accentPlace, $accentEvent]], JSON_THROW_ON_ERROR).'</script>';
+$accentIdentity = $identityMethod->invoke(app(App\Services\EventSources\VenueCalendarVerifier::class),
+    $accentHtml, $accentVenue, 'https://grandtheatre.example.com/programmation/official-night/');
+$assert(is_array($accentIdentity) && $accentIdentity['city'] === 'Québec',
+    'An exact venue name with a missing accent and matching address was held.');
+$accentRows = app(App\Services\EventSources\EventFeedParser::class)->parse($accentHtml, 'jsonld',
+    'https://grandtheatre.example.com/programmation/official-night/');
+$assert(count($accentRows) === 1 && $accentRows[0]['artwork_url'] === 'https://grandtheatre.example.com/uploads/official-poster.jpg',
+    'A publisher-root-relative Event poster was not tied to its official host.');
+$accentDefinition = ['url' => 'https://grandtheatre.example.com/programmation/',
+    'allowed_hosts' => ['grandtheatre.example.com', 'www.grandtheatre.example.com'],
+    'verified_venue_identity' => $accentIdentity];
+$accentBound = app(App\Services\EventSources\VerifiedVenueIdentity::class)->bind($accentRows[0], $accentDefinition);
+$assert($accentBound['source_url'] === $accentEvent['url'],
+    'A verified publisher www event URL was replaced by the calendar index.');
+$wrongAccentPlace = [...$accentPlace, 'name' => 'Grand Théâtre de Montréal'];
+$wrongAccentHtml = '<script type="application/ld+json">'.json_encode($wrongAccentPlace, JSON_THROW_ON_ERROR).'</script>';
+$assert($identityMethod->invoke(app(App\Services\EventSources\VenueCalendarVerifier::class),
+    $wrongAccentHtml, $accentVenue, 'https://grandtheatre.example.com/') === null,
+    'Accent folding admitted a different full venue name.');
 $wrongCountryPage = str_replace('New Zealand', 'Australia', $stringHome);
 $assert($identityMethod->invoke(app(App\Services\EventSources\VenueCalendarVerifier::class), $wrongCountryPage, $stringVenue,
     'https://stringaddress.example.com/') === null,

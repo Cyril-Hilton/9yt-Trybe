@@ -444,7 +444,7 @@ class EventFeedParser
                 // Official pages sometimes publish an HTTP image URL even though
                 // their CDN serves HTTPS. The source host policy still decides
                 // whether the upgraded URL is trusted for import.
-                'artwork_url' => is_string($image) ? $this->httpsArtworkUrl($this->encodedUrl($image)) : null,
+                'artwork_url' => is_string($image) ? $this->httpsArtworkUrl($this->absolutePublisherArtwork($this->encodedUrl($image), $sourceUrl)) : null,
                 'event_status' => $node['eventStatus'] ?? null,
             ];
 
@@ -507,6 +507,17 @@ class EventFeedParser
         return $url !== null && str_starts_with($url, 'http://')
             ? 'https://'.substr($url, 7)
             : $url;
+    }
+
+    /** An official Event image may use a root-relative URL on the same publisher. */
+    private function absolutePublisherArtwork(?string $image, string $sourceUrl): ?string
+    {
+        if ($image === null || ! str_starts_with($image, '/') || str_starts_with($image, '//')) {
+            return $image;
+        }
+        $host = parse_url($sourceUrl, PHP_URL_HOST);
+
+        return is_string($host) && $host !== '' ? 'https://'.$host.$image : $image;
     }
 
     private function squarespaceArtworkFromPage(string $body, mixed $artworkUrl): ?string

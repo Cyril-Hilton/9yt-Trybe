@@ -3,12 +3,19 @@
 namespace App\Services\EventSources;
 
 use InvalidArgumentException;
+use Illuminate\Support\Str;
 
 class VerifiedVenueIdentity
 {
     public static function name(string $name): string
     {
         return preg_replace('/[^\pL\pN]+/u', '', mb_strtolower(html_entity_decode(strip_tags($name), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) ?? '';
+    }
+
+    /** Compare complete names despite a publisher's missing accent. */
+    public static function foldedName(string $name): string
+    {
+        return self::name(Str::ascii($name));
     }
 
     /** Accept a publisher's reordered full venue name, but never a generic partial token match. */
@@ -64,7 +71,9 @@ class VerifiedVenueIdentity
         $theaterSpelling = static fn (string $name): string => str_replace('theatre', 'theater', $name);
         $nameMatched = in_array($venueName, $verifiedNames, true)
             || ($venueName !== '' && in_array($theaterSpelling($venueName),
-                array_map($theaterSpelling, $verifiedNames), true));
+                array_map($theaterSpelling, $verifiedNames), true))
+            || ($venueName !== '' && in_array(self::foldedName($row['venue_name']),
+                array_map([self::class, 'foldedName'], $verifiedNames), true));
         if (($row['location_type'] ?? 'venue') !== 'venue' || ! is_string($row['venue_name'] ?? null)
             || ! $nameMatched) {
             throw new InvalidArgumentException('Discovered calendar announcement does not identify the verified venue.');

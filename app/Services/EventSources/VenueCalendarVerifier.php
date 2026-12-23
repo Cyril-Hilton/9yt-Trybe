@@ -250,7 +250,9 @@ class VenueCalendarVerifier
             if ($identity && $rows !== []) {
                 $definition = ['enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
                     'name' => $venue['name'], 'url' => $page, 'format' => $format, 'verified_at' => now()->toIso8601String(),
-                    'allowed_hosts' => [$host], 'ticket_hosts' => [$host], 'artwork_hosts' => [$host],
+                    // The claimed www host may redirect to the bare official
+                    // host while its JSON-LD still uses www for event URLs.
+                    'allowed_hosts' => $this->canonicalHosts, 'ticket_hosts' => [$host], 'artwork_hosts' => [$host],
                     'default_country_code' => $identity['country_code'], 'default_city' => $identity['city'],
                     'default_timezone' => $verifiedTimezone['name'] ?? 'UTC',
                     'announced_offsets' => true, 'verified_venue_identity' => $identity];
@@ -535,7 +537,10 @@ class VenueCalendarVerifier
             if ($isPlaceNode) {
                 $rawName = is_string($node['name'] ?? null) ? trim($node['name']) : '';
                 $name = $rawName !== '' ? VerifiedVenueIdentity::name($rawName) : '';
-                $nameMatched = $name !== '' && (in_array($name, $names, true) || collect($names)->contains(
+                $nameMatched = $name !== '' && (in_array($name, $names, true)
+                    || in_array(VerifiedVenueIdentity::foldedName($rawName),
+                        array_map([VerifiedVenueIdentity::class, 'foldedName'], $names), true)
+                    || collect($names)->contains(
                     fn ($candidate) => mb_strlen($candidate) >= 5 && mb_strlen($name) >= 5 && (str_contains($name, $candidate) || str_contains($candidate, $name))
                 ) || collect([$venue['name'], ...($venue['aliases'] ?? [])])->contains(
                     fn ($candidate) => is_string($candidate) && VerifiedVenueIdentity::reorderedNameMatches($rawName, $candidate)
