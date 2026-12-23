@@ -39,6 +39,7 @@ class ExternalEventBookingTest extends TestCase
             $table->id();
             $table->string('session_id')->nullable();
             $table->unsignedBigInteger('user_id')->nullable();
+            $table->timestamps();
         });
         DB::table('events')->insert([
             'slug' => 'official-show', 'status' => 'approved', 'is_external' => true,
