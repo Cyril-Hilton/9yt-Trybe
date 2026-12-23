@@ -41,6 +41,7 @@ class SeoAutomationTest extends TestCase
 
     public function test_new_events_can_create_a_factual_roundup_without_an_ai_provider(): void
     {
+        config(['app.url' => 'https://9yttrybe.com']);
         foreach (['Accra Design Weekend', 'Accra Jazz Night', 'Accra Dance Showcase'] as $offset => $title) {
             Event::factory()->create([
                 'title' => $title,
