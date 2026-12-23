@@ -26,6 +26,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'tnp-villeurbanne-public') {
             return app(TnpVilleurbanneCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'movistar-arena-public') {
+            return app(MovistarArenaMadridCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'georgia-theatre-axs') {
             return app(GeorgiaTheatreCalendar::class)->fetch($definition, $this);
         }

@@ -919,6 +919,20 @@ $config['sources']['tnp-villeurbanne-official'] = [
     'adapter_note' => 'The official agenda gives exact date, time, hall and show links; each selected show must match its first-party detail title and artwork. The official infos-pratiques page identifies both halls and the physical entrance at 8 Place Lazare-Goujon, 69100 Villeurbanne. Only sessions explicitly naming one of those halls pass. Bounded detail fetches and a two-day cache prevent an unbounded crawl. Booking leads to the reviewed first-party show page only when an exact Themisweb action is visible. Production read-only verified-source dry run on 23 December 2026 projected 73 creates, no importer errors, and three incomplete cards held; count only after a clean full refresh.',
 ];
 
+$config['sources']['movistar-arena-madrid-official'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'name' => 'Movistar Arena Madrid official programme',
+    'url' => 'https://www.movistararena.es/programacion/?venue=arena',
+    'format' => 'movistar-arena-public',
+    'default_timezone' => 'Europe/Madrid', 'default_country_code' => 'ES',
+    'default_city' => 'Madrid', 'default_venue_name' => 'Movistar Arena',
+    'allowed_hosts' => ['www.movistararena.es'],
+    'ticket_hosts' => ['www.movistararena.es'],
+    'artwork_hosts' => ['www.movistararena.es'],
+    'artwork_host_path_prefixes' => ['www.movistararena.es' => '/assets/generated/'],
+    'adapter_note' => 'Disabled pending fixture and live dry-run review. The official filtered programme gives one card per explicitly dated Movistar Arena Madrid session, with an ISO timestamp, matching printed date and clock, same-host event detail and same-card first-party poster. Range dates, N/D times, other venues, cancelled and postponed cards are held. The official help page gives Avenida Felipe II, s/n, Madrid; the official event detail gives the 28009 postcode. Booking points to the first-party detail only when the card itself advertises buying tickets.',
+];
+
 foreach ([
     'folies-bergere-hubber' => [
         'host' => 'www.foliesbergere.com', 'name' => 'Folies Bergère',
