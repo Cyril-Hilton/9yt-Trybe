@@ -252,7 +252,8 @@ class VenueCalendarVerifier
                     'name' => $venue['name'], 'url' => $page, 'format' => $format, 'verified_at' => now()->toIso8601String(),
                     // The claimed www host may redirect to the bare official
                     // host while its JSON-LD still uses www for event URLs.
-                    'allowed_hosts' => $this->canonicalHosts, 'ticket_hosts' => [$host], 'artwork_hosts' => [$host],
+                    'allowed_hosts' => $this->canonicalHosts, 'ticket_hosts' => [$host],
+                    'artwork_hosts' => $this->canonicalHosts,
                     'default_country_code' => $identity['country_code'], 'default_city' => $identity['city'],
                     'default_timezone' => $verifiedTimezone['name'] ?? 'UTC',
                     'announced_offsets' => true, 'verified_venue_identity' => $identity];
