@@ -48,6 +48,7 @@ jobs:
           php tests/Smoke/event_sources.php
           php tests/Smoke/source_import_retry.php
           php tests/Smoke/source_refresh_budget.php
+          php tests/Smoke/social_flyers.php
           php tests/Smoke/pumpwerk_calendar.php
           php tests/Smoke/anklam_calendar.php
       - name: Run application tests
