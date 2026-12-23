@@ -36,6 +36,10 @@ class VenueCalendarDiscovery
     // mismatches. Recheck only that subset, not every older identity hold.
     private const VENUE_ADDRESS_PAGE_REVISION = 24;
 
+    // Recheck only PT/BR street holds after adding exact Av./Avenida and
+    // Dr./Doutor address variants; other markets stay at revision 24.
+    private const PORTUGUESE_STREET_REVISION = 28;
+
     // Wikidata's English full-text search misses venues whose labels and
     // descriptions are written only in local languages. Exact P31 searches
     // provide a bounded second discovery lane; the normal identity and event
@@ -308,7 +312,8 @@ class VenueCalendarDiscovery
     {
         if ($previous && str_starts_with((string) $previous->review_reason, 'Structured venue name, country and coordinates')
             && str_contains((string) $previous->review_reason, 'address_field_mismatch_street')) {
-            return self::VENUE_ADDRESS_PAGE_REVISION;
+            return in_array($venue['country_code'] ?? null, ['PT', 'BR'], true)
+                ? self::PORTUGUESE_STREET_REVISION : self::VENUE_ADDRESS_PAGE_REVISION;
         }
         if ($previous && $previous->review_reason !== 'No complete, upcoming venue-bound Event announcements were verified.') {
             return self::IDENTITY_VERIFIER_REVISION;
@@ -327,7 +332,15 @@ class VenueCalendarDiscovery
                         ->where(function ($revision) {
                             $revision->where(function ($street) {
                                 $street->where('review_reason', 'like', '%address_field_mismatch_street%')
-                                    ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::VENUE_ADDRESS_PAGE_REVISION.'%');
+                                    ->where(function ($country) {
+                                        $country->where(function ($portuguese) {
+                                            $portuguese->whereIn('country_code', ['PT', 'BR'])
+                                                ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::PORTUGUESE_STREET_REVISION.'%');
+                                        })->orWhere(function ($other) {
+                                            $other->whereNotIn('country_code', ['PT', 'BR'])
+                                                ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::VENUE_ADDRESS_PAGE_REVISION.'%');
+                                        });
+                                    });
                             })->orWhere(function ($other) {
                                 $other->where('review_reason', 'not like', '%address_field_mismatch_street%')
                                     ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::IDENTITY_VERIFIER_REVISION.'%');

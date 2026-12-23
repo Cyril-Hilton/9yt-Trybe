@@ -1055,6 +1055,20 @@ $assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $streetPageV
     (object) ['review_reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: address_field_mismatch_street.']) === 24,
     'A held street mismatch did not receive the selective venue-address retry revision.');
 DB::table('venue_calendar_candidates')->whereIn('host', ['street-page.example.com', 'other-identity.example.com'])->delete();
+$portugueseStreetVenue = [...$streetPageVenue, 'id' => 'Q289', 'country_code' => 'PT',
+    'country_name' => 'Portugal', 'website' => 'https://portuguese-street.example.com/'];
+$streetHoldReason = 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: address_field_mismatch_street.';
+DB::table('venue_calendar_candidates')->insert(['host' => 'portuguese-street.example.com',
+    'provider_item' => $portugueseStreetVenue['id'], 'official_url' => $portugueseStreetVenue['website'],
+    'country_code' => 'PT', 'status' => 'needs_review', 'attempted_at' => now()->subDays(2),
+    'provider_evidence' => json_encode([...$portugueseStreetVenue, 'verifier_revision' => 24], JSON_THROW_ON_ERROR),
+    'review_reason' => $streetHoldReason, 'created_at' => now()->subDays(2), 'updated_at' => now()->subDays(2)]);
+$assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $portugueseStreetVenue,
+    (object) ['review_reason' => $streetHoldReason]) === 28
+    && collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50, true))
+        ->contains(fn ($venue) => $venue['id'] === 'Q289'),
+    'A previously checked Portuguese street mismatch did not receive one bounded retry.');
+DB::table('venue_calendar_candidates')->where('host', 'portuguese-street.example.com')->delete();
 foreach ([
     ['host' => 'calendar-v11.example.com', 'id' => 'Q285', 'reason' => 'No complete, upcoming venue-bound Event announcements were verified.'],
     ['host' => 'identity-v11.example.com', 'id' => 'Q286', 'reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim.'],
