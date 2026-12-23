@@ -892,6 +892,18 @@ $config['sources']['zenith-caen-official'] = [
     'adapter_note' => 'Only exact first-party dated show cards with one future local time, a same-host event detail, and a specific first-party poster pass. The venue directions page and City of Caen directory independently identify Zénith de Caen at 6 Rue Joseph Philippon, 14000 Caen. Ambiguous multiple showtimes and cancelled or postponed cards remain held. A production dry run predicted 96 new listings with no review or duplicate conflicts.',
 ];
 
+$config['sources']['casa-da-musica-official'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'name' => 'Casa da Música official session agenda',
+    'url' => 'https://casadamusica.com/agenda/', 'format' => 'casa-da-musica-public',
+    'default_timezone' => 'Europe/Lisbon', 'default_country_code' => 'PT',
+    'default_city' => 'Porto', 'default_venue_name' => 'Casa da Música',
+    'allowed_hosts' => ['casadamusica.com'], 'ticket_hosts' => ['casadamusica.com'],
+    'artwork_hosts' => ['casadamusica.com'],
+    'artwork_host_path_prefixes' => ['casadamusica.com' => '/wp-content/uploads/'],
+    'adapter_note' => 'Disabled pending source checks. The exact first-party agenda supplies session timestamps, room names, event detail pages, event images, and booking links. Only bounded upcoming cards at Casa da Música are eligible; one page is never counted as a healthy source until a real refresh succeeds.',
+];
+
 foreach ([
     'folies-bergere-hubber' => [
         'host' => 'www.foliesbergere.com', 'name' => 'Folies Bergère',

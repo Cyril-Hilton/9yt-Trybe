@@ -86,6 +86,12 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'casa-da-musica-public') {
+                $adapter = app(CasaDaMusicaCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->nextPageUrls = $adapter->nextPageUrls();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'hubber-venue-public') {
                 $adapter = app(HubberVenueCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
