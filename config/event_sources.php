@@ -829,7 +829,7 @@ foreach ([
     'silverbird-sec-abuja-official' => ['sec-abuja', 'Silverbird Entertainment Centre, Abuja', 'Abuja', 'Independent local venue and business listings corroborate Plot 1161 Memorial Drive, Abuja.'],
 ] as $key => [$slug, $venueName, $city, $evidence]) {
     $config['sources'][$key] = [
-        'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => false,
+        'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
         'verified_at' => '2026-12-23T14:10:00Z',
         'name' => $venueName.' official weekly screenings',
         'url' => 'https://silverbirdcinemas.com/cinema/'.$slug.'/', 'format' => 'silverbird-weekly',
