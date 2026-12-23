@@ -141,6 +141,37 @@ $importer->import('test', [$row]);
 $assert($event->fresh()->status === 'cancelled', 'A cancelled event was automatically re-published.');
 
 $parser = app(EventFeedParser::class);
+$bic = app(ConfiguredEventSources::class)->definition('bangalore-international-centre-arts');
+$assert($bic['enabled'] === false && $bic['organizer_calendar'] === true,
+    'The reviewed arts calendar must remain disabled until its live dry run.');
+$bicFeed = implode("\r\n", [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'X-WR-CALNAME:Bangalore International Centre',
+    'BEGIN:VEVENT', 'UID:bic-film@bangaloreinternationalcentre.org',
+    'DTSTART;TZID=Asia/Kolkata:20270107T183000', 'DTEND;TZID=Asia/Kolkata:20270107T201500',
+    'SUMMARY:Official film screening', 'CATEGORIES:Film',
+    'URL:https://bangaloreinternationalcentre.org/event/film-screening/',
+    'LOCATION:Bangalore International Centre, 7 4th Main Road, Bengaluru, India',
+    'ATTACH;FMTTYPE=image/jpeg:https://bangaloreinternationalcentre.org/wp-content/uploads/film-poster.jpg',
+    'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:bic-politics@bangaloreinternationalcentre.org',
+    'DTSTART;TZID=Asia/Kolkata:20270108T183000', 'DTEND;TZID=Asia/Kolkata:20270108T201500',
+    'SUMMARY:Political discussion', 'CATEGORIES:Politics',
+    'URL:https://bangaloreinternationalcentre.org/event/political-discussion/',
+    'LOCATION:Bangalore International Centre, 7 4th Main Road, Bengaluru, India',
+    'ATTACH;FMTTYPE=image/jpeg:https://bangaloreinternationalcentre.org/wp-content/uploads/politics-poster.jpg',
+    'END:VEVENT', 'END:VCALENDAR', '',
+]);
+$bicRows = $parser->parse($bicFeed, 'ics', $bic['url'], [
+    'timezone' => $bic['default_timezone'], 'country_code' => $bic['default_country_code'],
+    'city' => $bic['default_city'], 'venue_name' => $bic['default_venue_name'],
+    'organizer_calendar' => true, 'include_categories' => $bic['include_categories'],
+    'allowed_hosts' => $bic['allowed_hosts'],
+]);
+$assert(count($bicRows) === 1 && $bicRows[0]['title'] === 'Official film screening'
+    && $bicRows[0]['city'] === 'Bengaluru' && $bicRows[0]['country_code'] === 'IN'
+    && $bicRows[0]['artwork_url'] === 'https://bangaloreinternationalcentre.org/wp-content/uploads/film-poster.jpg'
+    && $parser->reviewedExclusions() === 1,
+    'The reviewed BIC category gate admitted political content or lost official artwork/location.');
 $jsonld = '<html><script type="application/ld+json">'.json_encode(['@context' => 'https://schema.org', '@type' => 'MusicEvent', '@id' => 'music-1', 'name' => 'Structured Announcement', 'url' => $row['source_url'], 'startDate' => $row['start_date'], 'endDate' => $row['end_date'], 'offers' => ['url' => $row['external_ticket_url']], 'image' => $row['artwork_url']]).'</script></html>';
 $parsed = $parser->parse($jsonld, 'jsonld', $definition['url']);
 $assert(count($parsed) === 1 && $parsed[0]['title'] === 'Structured Announcement' && $parsed[0]['external_ticket_url'] === $row['external_ticket_url'], 'JSON-LD announcement parsing failed.');

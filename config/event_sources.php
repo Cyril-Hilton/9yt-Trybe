@@ -999,4 +999,22 @@ foreach ([
     ];
 }
 
+$config['sources']['bangalore-international-centre-arts'] = [
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'name' => 'Bangalore International Centre official arts calendar',
+    'url' => 'https://bangaloreinternationalcentre.org/events/?ical=1',
+    'format' => 'ics', 'organizer_calendar' => true,
+    'verified_at' => '2026-12-23T21:40:00Z',
+    'default_timezone' => 'Asia/Kolkata', 'default_country_code' => 'IN',
+    'default_city' => 'Bengaluru', 'default_venue_name' => 'Bangalore International Centre',
+    'allowed_hosts' => ['bangaloreinternationalcentre.org'],
+    'ticket_hosts' => ['bangaloreinternationalcentre.org'],
+    'artwork_hosts' => ['bangaloreinternationalcentre.org'],
+    'include_categories' => [
+        'Culture,Heritage,History,Music', 'Film', 'Music,Performing Arts',
+        'Sustainability,Visual Arts', 'Heritage,Music,Performing Arts',
+    ],
+    'adapter_note' => 'The official events page links its same-host iCalendar feed. Only reviewed film, music, performing and visual arts categories with exact future times, physical BIC venue, same-host detail and specific artwork may publish. Other talks, politics and incomplete entries remain excluded. Enable only after a production read-only dry run.',
+];
+
 return $config;
