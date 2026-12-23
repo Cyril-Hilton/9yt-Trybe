@@ -22,10 +22,10 @@ class VenueCalendarDiscovery
 
     private const FRESH_TURN_KEY = 'events:calendar-discovery:fresh-turn:v1';
 
-    // Recheck incomplete-calendar holds after sales/navigation links stopped
-    // displacing actual show details. Retries remain bounded by the daily
-    // host quota and this revision runs only once per held host.
-    private const VERIFIER_REVISION = 26;
+    // Recheck incomplete-calendar holds after exact www/bare-host detail URLs
+    // and zero-offset venue times became verifiable. Retries remain bounded
+    // by the daily host quota and run only once per held host.
+    private const VERIFIER_REVISION = 27;
 
     // Exact whole-word street abbreviations can corroborate official
     // addresses without weakening house, postcode, city or coordinate proof.

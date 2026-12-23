@@ -553,7 +553,7 @@ Cache::forever('events:calendar-discovery:fresh-turn:v1', 0);
 $assert(Artisan::call('events:discover-calendars', ['--max-candidates' => '1']) === 0,
     'A prior calendar review was not revisited after the link verifier changed.');
 $nestedCandidate = DB::table('venue_calendar_candidates')->where('host', 'nestedcalendar.example.com')->first();
-$assert($nestedCandidate->status === 'verified' && json_decode($nestedCandidate->provider_evidence, true)['verifier_revision'] === 26
+$assert($nestedCandidate->status === 'verified' && json_decode($nestedCandidate->provider_evidence, true)['verifier_revision'] === 27
     && DB::table('venue_calendar_candidates')->where('host', 'nestedcalendar.example.com')->count() === 1,
     'The corrected link search did not find and import the official upcoming event from a nested calendar.');
 $nestedSource = DB::table('event_sources')->where('url', 'https://nestedcalendar.example.com/events')->first();
@@ -1027,7 +1027,7 @@ Http::swap(new Factory);
 Http::preventStrayRequests();
 Http::fake(fn () => Http::response('<html><title>Unavailable calendar</title></html>'));
 $assert(Artisan::call('events:discover-calendars', ['--max-candidates' => '1']) === 0
-    && str_contains((string) DB::table('venue_calendar_candidates')->where('host', 'other-german.example.com')->value('provider_evidence'), '"verifier_revision":26')
+    && str_contains((string) DB::table('venue_calendar_candidates')->where('host', 'other-german.example.com')->value('provider_evidence'), '"verifier_revision":27')
     && (Cache::get('events:calendar-discovery:pending:v1')[0]['id'] ?? null) === 'Q284',
     'A nonempty fresh queue starved the bounded incomplete-calendar recheck or lost queued work.');
 $retried = collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 10));
