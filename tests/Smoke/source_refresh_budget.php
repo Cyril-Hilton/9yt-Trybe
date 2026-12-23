@@ -392,6 +392,41 @@ $assert(Artisan::call($job, ['--source' => 'budget-floor-fixture', '--max-second
     && EventSource::where('key', 'budget-floor-fixture')->value('last_succeeded_at') !== null,
     'A page deferred for the local time budget did not resume and complete.');
 $app->instance(EventSourceFetcher::class, $realFetcher);
+$priorityFetcher = new class($row) extends EventSourceFetcher
+{
+    public array $urls = [];
+
+    public function __construct(private \Closure $row) {}
+
+    public function fetch(array $definition): string
+    {
+        $this->urls[] = $definition['url'];
+        $id = trim(str_replace('/', '-', parse_url($definition['url'], PHP_URL_PATH)), '-');
+
+        return json_encode(['events' => [($this->row)($id)]], JSON_THROW_ON_ERROR);
+    }
+};
+$app->instance(EventSourceFetcher::class, $priorityFetcher);
+$priorityDefinitions = ['a-priority-many' => [...$definition,
+    'pages' => array_map(static fn ($index) => 'https://calendar.example.com/priority-many/'.$index, range(1, 8))]];
+foreach (range(1, 12) as $index) {
+    $key = 'b-priority-fast-'.str_pad((string) $index, 2, '0', STR_PAD_LEFT);
+    $priorityDefinitions[$key] = [...$definition, 'url' => 'https://calendar.example.com/'.$key];
+}
+config(['event_sources.sources' => $priorityDefinitions]);
+Carbon::setTestNow('2026-12-06 13:20:00 UTC');
+CarbonImmutable::setTestNow(Carbon::now());
+$assert(Artisan::call($job) === 0
+    && Cache::get('events:source-refresh:'.hash('sha256', 'a-priority-many'))['next_page'] === 3,
+    'A new multi-page source did not save its first bounded pass.');
+$firstRequests = count($priorityFetcher->urls);
+Carbon::setTestNow('2026-12-06 13:25:00 UTC');
+CarbonImmutable::setTestNow(Carbon::now());
+$assert(Artisan::call($job) === 0
+    && in_array('https://calendar.example.com/priority-many/4', array_slice($priorityFetcher->urls, $firstRequests), true)
+    && EventSource::where('key', 'like', 'b-priority-fast-%')->count() === 6,
+    'An unfinished first refresh waited behind new sources or starved the fair rotation.');
+$app->instance(EventSourceFetcher::class, $realFetcher);
 $heldLock = Cache::lock('events:refresh-sources', 90);
 $heldLock->get();
 try {

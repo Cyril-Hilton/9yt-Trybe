@@ -181,11 +181,33 @@ class RefreshEventSources extends Command
             $retry = Cache::get(self::RETRY_KEY.hash('sha256', $key), []);
             return (int) ($retry['until'] ?? 0) <= now()->timestamp;
         }));
-        $lastFetched = EventSource::whereIn('key', $keys)->get(['key', 'last_fetched_at'])->mapWithKeys(fn ($source) => [$source->key => $source->last_fetched_at?->getTimestamp() ?? 0])->all();
+        $sourceRows = EventSource::whereIn('key', $keys)->get(['key', 'last_fetched_at', 'last_succeeded_at'])->keyBy('key');
+        $lastFetched = $sourceRows->mapWithKeys(fn ($source) => [$source->key => $source->last_fetched_at?->getTimestamp() ?? 0])->all();
         foreach ((array) Cache::get(self::ATTEMPTS_KEY, []) as $key => $attempted) {
             $lastFetched[$key] = max($lastFetched[$key] ?? 0, (int) $attempted);
         }
         usort($keys, fn ($left, $right) => [($lastFetched[$left] ?? 0), $left] <=> [($lastFetched[$right] ?? 0), $right]);
+
+        // A verified source with a long index may need several bounded passes
+        // before its first completed refresh. Reserve one slot for such a
+        // saved, due cycle; the remaining slots keep oldest-attempt fairness.
+        if ($limit > 1) {
+            foreach ($keys as $key) {
+                $source = $sourceRows->get($key);
+                if (! $source || $source->last_succeeded_at || ! $source->last_fetched_at
+                    || ($lastFetched[$key] ?? 0) > now('UTC')->subMinutes(5)->timestamp) {
+                    continue;
+                }
+                $progress = Cache::get('events:source-refresh:'.hash('sha256', $key));
+                if (! is_array($progress) || ! is_array($progress['pages'] ?? null)
+                    || ($progress['next_page'] ?? 0) < 1
+                    || ($progress['next_page'] ?? 0) >= count($progress['pages'])) {
+                    continue;
+                }
+                $keys = [$key, ...array_values(array_diff($keys, [$key]))];
+                break;
+            }
+        }
 
         // Reserve at most one slot for a due, reviewed coverage priority. Other
         // sources retain the existing oldest-attempt fairness and all budgets.
