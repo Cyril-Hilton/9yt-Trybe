@@ -127,4 +127,59 @@ if (count($citizensRows) !== 1 || $citizensRows[0]['city'] !== 'Glasgow'
     || $citizensRows[0]['source_url'] !== 'https://citz.co.uk/whats-on/sample-show/') {
     throw new RuntimeException('The Citizens Theatre venue proof was not retained.');
 }
+$batchTwo = $citizens['url'].'#spektrix-batch-2';
+$citizensPayload['next_page'] = $batchTwo;
+$adapter->parse(json_encode($citizensPayload, JSON_THROW_ON_ERROR), $citizens['url'], $citizensDefaults);
+if ($adapter->nextPageUrls() !== [$batchTwo]) {
+    throw new RuntimeException('The Spektrix continuation was lost.');
+}
+$badNext = $citizensPayload;
+$badNext['next_page'] = $citizens['url'].'#spektrix-batch-3';
+try {
+    $adapter->parse(json_encode($badNext, JSON_THROW_ON_ERROR), $citizens['url'], $citizensDefaults);
+    throw new RuntimeException('A skipped Spektrix batch was accepted.');
+} catch (RuntimeException $exception) {
+    if (! str_contains($exception->getMessage(), 'batch cursor')) throw $exception;
+}
+$events = []; $instances = []; $links = '';
+for ($i = 1; $i <= 7; $i++) {
+    $id = str_pad('E'.$i, 30, 'A');
+    $events[] = ['id' => $id, 'name' => 'Show '.$i,
+        'imageUrl' => $citizensPayload['records'][0]['event']['imageUrl'],
+        'lastInstanceDateTime' => $start->format('Y-m-d\TH:i:s')];
+    $instances[$id] = [[...$instance, 'id' => str_pad('I'.$i, 30, 'A'),
+        'event' => ['id' => $id]]];
+    $links .= '<a class="c-event-card__permalink" href="https://citz.co.uk/whats-on/show-'.$i.'/">Show '.$i.'</a>';
+}
+$index = '<div client-name="citizenstheatre">'.$links.'</div>';
+$pageFetcher = new class($index, $events, $instances,
+    ['venue' => ['id' => $citizens['spektrix_venue_id']]], $citizensPayload['records'][0]['venue']) extends EventSourceFetcher {
+    public array $urls = [];
+    public function __construct(private string $index, private array $events, private array $instances,
+        private array $plan, private array $venue) {}
+    public function fetch(array $definition): string
+    {
+        $url = $definition['url']; $this->urls[] = $url;
+        if ($url === 'https://citz.co.uk/whats-on/') return $this->index;
+        if (str_contains($url, '/api/v3/events?')) return json_encode($this->events, JSON_THROW_ON_ERROR);
+        if (str_contains($url, '/api/v3/venues/')) return json_encode($this->venue, JSON_THROW_ON_ERROR);
+        if (str_contains($url, '/api/v3/plans/')) return json_encode($this->plan, JSON_THROW_ON_ERROR);
+        foreach ($this->instances as $id => $value) {
+            if (str_contains($url, '/api/v3/events/'.$id.'/instances?')) return json_encode($value, JSON_THROW_ON_ERROR);
+        }
+        throw new RuntimeException('Unreviewed Spektrix test request.');
+    }
+};
+$first = $adapter->fetch($citizens, $pageFetcher);
+$firstRows = $adapter->parse($first, $citizens['url'], $citizensDefaults);
+if (count($firstRows) !== 6 || $adapter->nextPageUrls() !== [$batchTwo]) {
+    throw new RuntimeException('The first bounded Spektrix batch did not advance safely.');
+}
+$second = $adapter->fetch([...$citizens, 'url' => $batchTwo], $pageFetcher);
+$secondRows = $adapter->parse($second, $batchTwo, $citizensDefaults);
+if (count($secondRows) !== 1 || $adapter->nextPageUrls() !== []
+    || in_array($secondRows[0]['id'], array_column($firstRows, 'id'), true)
+    || in_array($batchTwo, $pageFetcher->urls, true)) {
+    throw new RuntimeException('The saved Spektrix batch repeated records or requested a cursor as a public page.');
+}
 echo "PASS guarded Spektrix official programme and fake HTTP publication proof\n";

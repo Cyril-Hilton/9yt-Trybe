@@ -30,17 +30,22 @@ final class VerifiedSpektrixVenueCalendar
 
     private array $issues = [];
     private int $excluded = 0;
+    private array $nextPages = [];
 
     public function reviewIssues(): array { return $this->issues; }
     public function reviewedExclusions(): int { return $this->excluded; }
+    public function nextPageUrls(): array { return $this->nextPages; }
 
     public function fetch(array $definition, EventSourceFetcher $fetcher): string
     {
         $profile = $this->profile($definition['spektrix_client'] ?? null);
         $pageUrl = (string) ($definition['url'] ?? '');
         $this->guard($profile, $definition, $pageUrl, true);
+        $batchIndex = $this->batchIndex($profile, $pageUrl);
         $deadline = microtime(true) + min(20.0, max(1.0, (float) ($definition['_timeout'] ?? 20)));
-        $page = $this->request($fetcher, $pageUrl, [$profile['host']], $deadline);
+        // A fragment is an internal batch cursor, never sent to the publisher.
+        $programmeUrl = $profile['client'] === 'citizenstheatre' ? $profile['url'] : $pageUrl;
+        $page = $this->request($fetcher, $programmeUrl, [$profile['host']], $deadline);
         [$links, $siteClient] = $this->links($page, $profile);
         if ($siteClient !== $profile['client'] || $links === []) {
             throw new RuntimeException('The venue programme no longer links its reviewed Spektrix account and detail cards.');
@@ -68,7 +73,15 @@ final class VerifiedSpektrixVenueCalendar
         }
         // Deterministic until import completion can be tracked by the refresh command.
         // A failed parse or import must retry the same candidates on the next pass.
-        $batch = array_slice($eligible, 0, 6);
+        if ($profile['client'] === 'citizenstheatre') {
+            usort($eligible, static fn (array $a, array $b) => strcmp($a['event']['id'], $b['event']['id']));
+        }
+        $batch = array_slice($eligible, $batchIndex * 6, 6);
+        if ($batchIndex === 19 && count($eligible) > 120) {
+            throw new RuntimeException('The reviewed Spektrix programme exceeds its bounded batch capacity.');
+        }
+        $nextPage = $profile['client'] === 'citizenstheatre' && count($eligible) > ($batchIndex + 1) * 6
+            ? $profile['url'].'#spektrix-batch-'.($batchIndex + 2) : null;
         $venue = $this->json($this->request($fetcher,
             $base.'/api/v3/venues/'.$profile['venue_id'], ['system.spektrix.com'], $deadline));
         if (! is_array($venue) || ($venue['name'] ?? null) !== $profile['venue_name']
@@ -132,12 +145,13 @@ final class VerifiedSpektrixVenueCalendar
             throw new RuntimeException('No exact illustrated performances at the reviewed venue survived this calendar page.');
         }
         return json_encode(['client' => $profile['client'], 'page' => $pageUrl, 'site_client' => $siteClient,
-            'venue_id' => $profile['venue_id'], 'records' => $records, 'held' => $held], JSON_THROW_ON_ERROR);
+            'venue_id' => $profile['venue_id'], 'records' => $records, 'held' => $held,
+            'next_page' => $nextPage], JSON_THROW_ON_ERROR);
     }
 
     public function parse(string $body, string $pageUrl, array $defaults): array
     {
-        $this->issues = []; $this->excluded = 0;
+        $this->issues = []; $this->excluded = 0; $this->nextPages = [];
         $profile = $this->profile($defaults['spektrix_client'] ?? null);
         $this->guard($profile, $defaults, $pageUrl, false);
         $payload = $this->json($body);
@@ -147,6 +161,16 @@ final class VerifiedSpektrixVenueCalendar
             || ($payload['venue_id'] ?? null) !== $profile['venue_id']
             || ! is_array($records) || ! array_is_list($records) || count($records) < 1 || count($records) > 72) {
             throw new RuntimeException('The official Spektrix venue payload is incomplete or unbounded.');
+        }
+        $batchIndex = $this->batchIndex($profile, $pageUrl);
+        $expectedNext = $profile['client'] === 'citizenstheatre' && $batchIndex < 19
+            ? $profile['url'].'#spektrix-batch-'.($batchIndex + 2) : null;
+        $nextPage = $payload['next_page'] ?? null;
+        if ($nextPage !== null) {
+            if ($nextPage !== $expectedNext) {
+                throw new RuntimeException('The Spektrix batch cursor is not the next reviewed page.');
+            }
+            $this->nextPages = [$nextPage];
         }
         $this->excluded = max(0, min(200, (int) ($payload['held'] ?? 0)));
         if ($this->excluded) $this->issues[] = $this->excluded.' incomplete Spektrix performances were held.';
@@ -266,6 +290,7 @@ final class VerifiedSpektrixVenueCalendar
     {
         $pages = [$profile['url']];
         if ($profile['client'] === 'beaconartscentre') for ($n = 2; $n <= 5; $n++) $pages[] = $profile['url'].'page/'.$n.'/';
+        if ($profile['client'] === 'citizenstheatre') for ($n = 2; $n <= 20; $n++) $pages[] = $profile['url'].'#spektrix-batch-'.$n;
         $expected = $definition ? [
             'default_timezone' => $profile['timezone'], 'default_country_code' => $profile['country_code'],
             'default_city' => $profile['city'], 'default_venue_name' => $profile['venue_name'],
@@ -281,6 +306,17 @@ final class VerifiedSpektrixVenueCalendar
             || ($source['spektrix_venue_address'] ?? null) !== $profile['venue_address']) {
             throw new RuntimeException('Unreviewed Spektrix programme URL.');
         }
+    }
+
+    private function batchIndex(array $profile, string $url): int
+    {
+        if ($url === $profile['url']) return 0;
+        if ($profile['client'] === 'beaconartscentre'
+            && preg_match('~^'.preg_quote($profile['url'], '~').'page/[2-5]/$~D', $url)) return 0;
+        if ($profile['client'] === 'citizenstheatre'
+            && preg_match('~^'.preg_quote($profile['url'], '~').'#spektrix-batch-(?:[2-9]|1[0-9]|20)$~D', $url)
+            && ($index = (int) substr($url, strrpos($url, '-') + 1)) >= 2) return $index - 1;
+        throw new RuntimeException('Unreviewed Spektrix batch cursor.');
     }
 
     private function request(EventSourceFetcher $fetcher, string $url, array $hosts, float $deadline): string

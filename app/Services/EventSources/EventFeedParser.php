@@ -117,6 +117,7 @@ class EventFeedParser
                 $adapter = app(VerifiedSpektrixVenueCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
+                $this->nextPageUrls = $adapter->nextPageUrls();
                 $this->reviewedExclusions = $adapter->reviewedExclusions();
             } elseif ($format === 'georgia-theatre-axs') {
                 $adapter = app(GeorgiaTheatreCalendar::class);
