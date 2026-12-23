@@ -158,7 +158,7 @@ class VerifiedVenueAddress
             // exact postcode, city, compact cluster and nearby coordinates
             // mandatory; generic street-type words never qualify.
             if ($field === 'street') {
-                $variants = [...$variants, ...$this->streetAbbreviationVariants($part)];
+                $variants = [...$variants, ...$this->streetAbbreviationVariants($part, $venue['country_code'])];
                 $words = explode(' ', $part);
                 $last = end($words);
                 if (count($words) === 2 && mb_strlen($words[0]) >= 7 && mb_strlen($last) >= 6
@@ -216,7 +216,7 @@ class VerifiedVenueAddress
     }
 
     /** Match only standard whole-word street abbreviations, never a fuzzy address. */
-    private function streetAbbreviationVariants(string $street): array
+    private function streetAbbreviationVariants(string $street, string $countryCode): array
     {
         $words = explode(' ', $street);
         if (count($words) < 2) {
@@ -248,7 +248,35 @@ class VerifiedVenueAddress
             $variants[] = implode(' ', $copy);
         }
 
-        return $variants;
+        // Portuguese publishers commonly shorten Avenida and Doutor in a
+        // printed street address. Expand only these whole address tokens for
+        // PT/BR; the independent house number, postcode, city and coordinates
+        // still have to match in the same compact address cluster.
+        if (in_array(strtoupper($countryCode), ['PT', 'BR'], true)) {
+            $forms = [
+                'avenida' => 'av', 'av' => 'avenida',
+                'doutor' => 'dr', 'dr' => 'doutor',
+            ];
+            $candidates = [$words];
+            $changes = 0;
+            foreach ($words as $index => $word) {
+                if (! isset($forms[$word]) || $changes >= 2) {
+                    continue;
+                }
+                $expanded = $candidates;
+                foreach ($candidates as $candidate) {
+                    $candidate[$index] = $forms[$word];
+                    $expanded[] = $candidate;
+                }
+                $candidates = array_slice($expanded, 0, 4);
+                $changes++;
+            }
+            foreach (array_slice($candidates, 1, 3) as $candidate) {
+                $variants[] = implode(' ', $candidate);
+            }
+        }
+
+        return array_values(array_unique($variants));
     }
 
     private function reject(string $reason): null

@@ -1703,6 +1703,64 @@ $assert($addressVerifier->resolve(str_replace('S Main St.', 'S Main Rd.', $short
 $assert($addressVerifier->resolve(str_replace('44308', '44309', $shortStreetBody),
     $shortStreetVenue, 'https://akroncivic.example.com/contact-us/', microtime(true) + 12) === null,
     'A street abbreviation weakened the required exact postcode.');
+$casaVenue = ['name' => 'Casa da Música', 'aliases' => [], 'country_code' => 'PT',
+    'country_name' => 'Portugal', 'latitude' => 41.15889, 'longitude' => -8.63071];
+$casaMap = ['name' => 'Casa da Música', 'country_code' => 'pt', 'city' => 'Porto',
+    'postcode' => '4149-071', 'street' => 'Avenida da Boavista', 'housenumber' => '604-610',
+    'lat' => 41.15889, 'lon' => -8.63071, 'distance' => 12, 'result_type' => 'amenity'];
+$casaCache = 'events:verified-venue-address:v1:'.hash('sha256', sprintf('%.5f,%.5f',
+    $casaVenue['latitude'], $casaVenue['longitude']));
+Cache::put($casaCache, $casaMap, now()->addMinute());
+$casaBody = '<html><head><title>Contactos - Casa da Música</title></head><body>'
+    .'<address>Casa da Música, Av. da Boavista, 604-610 4149-071 Porto</address></body></html>';
+$casaProof = $addressVerifier->resolve($casaBody, $casaVenue,
+    'https://casadamusica.com/informacoes/contactos/', microtime(true) + 12);
+$assert(($casaProof['verified_address']['street'] ?? null) === 'Avenida da Boavista',
+    'The official Casa da Música Av. address did not match the full mapped Avenida.');
+Cache::put($casaCache, [...$casaMap, 'street' => 'Av. da Boavista'], now()->addMinute());
+$assert($addressVerifier->resolve(str_replace('Av. da Boavista', 'Avenida da Boavista', $casaBody), $casaVenue,
+    'https://casadamusica.com/informacoes/contactos/', microtime(true) + 12) !== null,
+    'The full official Avenida did not match a mapped Av. street.');
+Cache::put($casaCache, $casaMap, now()->addMinute());
+$assert($addressVerifier->resolve(str_replace('604-610', '605-610', $casaBody), $casaVenue,
+    'https://casadamusica.com/informacoes/contactos/', microtime(true) + 12) === null,
+    'The Portuguese street abbreviation weakened the exact house-number check.');
+$assert($addressVerifier->resolve(str_replace('4149-071', '4149-072', $casaBody), $casaVenue,
+    'https://casadamusica.com/informacoes/contactos/', microtime(true) + 12) === null,
+    'The Portuguese street abbreviation weakened the exact postcode check.');
+$assert($addressVerifier->resolve(str_replace('Contactos - Casa da Música', 'Contactos - Another Venue', $casaBody),
+    $casaVenue, 'https://casadamusica.com/informacoes/contactos/', microtime(true) + 12) === null,
+    'A Portuguese address without the publisher venue name passed corroboration.');
+$casinoVenue = ['name' => 'Casino Figueira', 'aliases' => [], 'country_code' => 'PT',
+    'country_name' => 'Portugal', 'latitude' => 40.15019, 'longitude' => -8.86374];
+$casinoMap = ['name' => 'Casino Figueira', 'country_code' => 'pt', 'city' => 'Figueira da Foz',
+    'postcode' => '3080-153', 'street' => 'Rua Doutor Calado', 'housenumber' => '1',
+    'lat' => 40.15019, 'lon' => -8.86374, 'distance' => 10, 'result_type' => 'amenity'];
+$casinoCache = 'events:verified-venue-address:v1:'.hash('sha256', sprintf('%.5f,%.5f',
+    $casinoVenue['latitude'], $casinoVenue['longitude']));
+Cache::put($casinoCache, $casinoMap, now()->addMinute());
+$casinoBody = '<html><head><title>Contactos - Casino Figueira</title></head><body>'
+    .'<address>Casino Figueira, Rua Dr. Calado, 1 3080-153 Figueira da Foz</address></body></html>';
+$casinoProof = $addressVerifier->resolve($casinoBody, $casinoVenue,
+    'https://www.casinofigueira.pt/contactos/', microtime(true) + 12);
+$assert(($casinoProof['verified_address']['street'] ?? null) === 'Rua Doutor Calado',
+    'The official Casino Figueira Dr. address did not match the full mapped Doutor.');
+$assert($addressVerifier->resolve(str_replace('Rua Dr. Calado', 'Rua Doutor Calado', $casinoBody), $casinoVenue,
+    'https://www.casinofigueira.pt/contactos/', microtime(true) + 12) !== null,
+    'The full Portuguese street form should remain valid.');
+Cache::put($casinoCache, [...$casinoMap, 'street' => 'Rua Dr. Calado'], now()->addMinute());
+$assert($addressVerifier->resolve(str_replace('Rua Dr. Calado', 'Rua Doutor Calado', $casinoBody), $casinoVenue,
+    'https://www.casinofigueira.pt/contactos/', microtime(true) + 12) !== null,
+    'The full official Doutor did not match a mapped Dr. street.');
+Cache::put($casinoCache, $casinoMap, now()->addMinute());
+$assert($addressVerifier->resolve(str_replace('Calado, 1', 'Calado, 2', $casinoBody), $casinoVenue,
+    'https://www.casinofigueira.pt/contactos/', microtime(true) + 12) === null,
+    'The Portuguese Dr. abbreviation weakened the exact house-number check.');
+$assert($addressVerifier->resolve(str_replace('3080-153', '3080-154', $casinoBody), $casinoVenue,
+    'https://www.casinofigueira.pt/contactos/', microtime(true) + 12) === null,
+    'The Portuguese Dr. abbreviation weakened the exact postcode check.');
+Cache::forget($casaCache);
+Cache::forget($casinoCache);
 $forwardVenue = ['name' => 'White Rock Theatre', 'aliases' => [], 'country_code' => 'GB',
     'country_name' => 'United Kingdom', 'latitude' => 50.85417, 'longitude' => 0.57227];
 $forwardBody = '<html><head><title>Contact Us | White Rock Theatre</title></head>'
