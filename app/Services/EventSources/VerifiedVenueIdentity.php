@@ -56,8 +56,17 @@ class VerifiedVenueIdentity
         if (! is_array($identity)) {
             return $row;
         }
+        $venueName = is_string($row['venue_name'] ?? null) ? self::name($row['venue_name']) : '';
+        $verifiedNames = array_values(array_filter((array) ($identity['names'] ?? []), 'is_string'));
+        // A publisher can spell the exact same hall "theater" on one page
+        // and "theatre" on another. Compare the complete normalized name;
+        // a shared token or an approximate name is still insufficient.
+        $theaterSpelling = static fn (string $name): string => str_replace('theatre', 'theater', $name);
+        $nameMatched = in_array($venueName, $verifiedNames, true)
+            || ($venueName !== '' && in_array($theaterSpelling($venueName),
+                array_map($theaterSpelling, $verifiedNames), true));
         if (($row['location_type'] ?? 'venue') !== 'venue' || ! is_string($row['venue_name'] ?? null)
-            || ! in_array(self::name($row['venue_name']), $identity['names'] ?? [], true)) {
+            || ! $nameMatched) {
             throw new InvalidArgumentException('Discovered calendar announcement does not identify the verified venue.');
         }
         if (! empty($row['country_code']) && strtoupper($row['country_code']) !== $identity['country_code']) {

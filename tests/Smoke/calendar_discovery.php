@@ -1623,6 +1623,21 @@ $assert(App\Services\EventSources\VerifiedVenueIdentity::reorderedNameMatches(
     && ! App\Services\EventSources\VerifiedVenueIdentity::reorderedNameMatches(
         'Porgy & Bess - Music Club', 'Jazz- & Music-Club Porgy & Bess'),
     'Complete reordered venue names were rejected or a partial name was trusted.');
+$spellingBinder = new App\Services\EventSources\VerifiedVenueIdentity;
+$spellingSource = ['url' => 'https://venue.example.com/events/', 'allowed_hosts' => ['venue.example.com'],
+    'verified_venue_identity' => ['names' => ['ordwaymusictheatre'], 'country_code' => 'US',
+        'country_names' => ['us'], 'city' => 'Saint Paul', 'latitude' => 44.9448, 'longitude' => -93.0982]];
+$spellingRow = ['location_type' => 'venue', 'venue_name' => 'Ordway Music Theater',
+    'country_code' => 'US', 'city' => 'Saint Paul', 'source_url' => 'https://venue.example.com/events/music-man/'];
+$assert($spellingBinder->bind($spellingRow, $spellingSource)['venue_latitude'] === 44.9448,
+    'The exact theater/theatre spelling variant was rejected.');
+try {
+    $spellingBinder->bind([...$spellingRow, 'venue_name' => 'Another Music Theater'], $spellingSource);
+    throw new RuntimeException('An unrelated hall borrowed the verified venue identity.');
+} catch (InvalidArgumentException $expected) {
+    $assert(str_contains($expected->getMessage(), 'verified venue'),
+        'An unrelated hall was rejected for the wrong reason.');
+}
 $viennaVenue = ['name' => 'Jazz- & Music-Club Porgy & Bess', 'aliases' => [], 'country_code' => 'AT',
     'country_name' => 'Austria', 'latitude' => 48.206829, 'longitude' => 16.376698];
 $viennaBody = '<html><title>Kontakt - Porgy & Bess - Jazz & Music Club</title><body>'
