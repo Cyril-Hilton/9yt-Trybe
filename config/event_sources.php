@@ -920,7 +920,8 @@ $config['sources']['tnp-villeurbanne-official'] = [
 ];
 
 $config['sources']['movistar-arena-madrid-official'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-23T20:36:00Z',
     'name' => 'Movistar Arena Madrid official programme',
     'url' => 'https://www.movistararena.es/programacion/?venue=arena',
     'format' => 'movistar-arena-public',
@@ -930,7 +931,7 @@ $config['sources']['movistar-arena-madrid-official'] = [
     'ticket_hosts' => ['www.movistararena.es'],
     'artwork_hosts' => ['www.movistararena.es'],
     'artwork_host_path_prefixes' => ['www.movistararena.es' => '/assets/generated/'],
-    'adapter_note' => 'Disabled pending fixture and live dry-run review. The official filtered programme gives one card per explicitly dated Movistar Arena Madrid session, with an ISO timestamp, matching printed date and clock, same-host event detail and same-card first-party poster. Range dates, N/D times, other venues, cancelled and postponed cards are held. The official help page gives Avenida Felipe II, s/n, Madrid; the official event detail gives the 28009 postcode. Booking points to the first-party detail only when the card itself advertises buying tickets.',
+    'adapter_note' => 'The official filtered programme gives one card per explicitly dated Movistar Arena Madrid session, with an ISO timestamp, matching printed date and clock, same-host event detail and same-card first-party poster. Range dates, N/D times, other venues, cancelled and postponed cards are held. The official help page gives Avenida Felipe II, s/n, Madrid; the official event detail gives the 28009 postcode. Booking points to the first-party detail only when the card itself advertises buying tickets. Production read-only verified-source dry run on 23 December 2026 projected 98 creates, no importer errors, and 33 incomplete or ambiguous cards held; count only after a clean full refresh.',
 ];
 
 foreach ([
