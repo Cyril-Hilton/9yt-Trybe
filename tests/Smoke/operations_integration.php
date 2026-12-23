@@ -178,10 +178,13 @@ try {
     $socialCommand = $app->make(Kernel::class)->all()['events:process-social-flyers'];
     $assert((string) $socialCommand->getDefinition()->getOption('max-seconds')->getDefault() === '35', 'A normal manual flyer command also defaults to the usable35second pass.');
     $events = $app->make(Schedule::class)->events();
-    foreach (['operations:manage --max-seconds=30' => '6,16,26,36,46,56 * * * *', 'events:process-social-flyers --limit=2 --max-seconds=35' => '17,47 * * * *', 'operations:run' => '* * * * *', 'events:refresh-sources' => '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'] as $command => $expression) {
+    foreach (['operations:manage --max-seconds=30' => '6,16,26,36,46,56 * * * *', 'events:process-social-flyers --limit=2 --max-seconds=35' => '17,47 * * * *', 'operations:run' => '* * * * *', 'events:refresh-sources --max-sources=5 --max-seconds=45' => '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'] as $command => $expression) {
         $matches = array_values(array_filter($events, static fn ($event) => $event->description === 'artisan-in-process:'.$command));
         $assert(count($matches) === 1 && $matches[0] instanceof CallbackEvent && $matches[0]->expression === $expression && $matches[0]->withoutOverlapping, 'Exactly one bounded in-process nonoverlapping schedule exists for '.$command.'.');
     }
+    $refreshSchedules = array_values(array_filter($events, static fn ($event) => str_starts_with((string) $event->description, 'artisan-in-process:events:refresh-sources')));
+    $assert(count($refreshSchedules) === 1 && $refreshSchedules[0]->description === 'artisan-in-process:events:refresh-sources --max-sources=5 --max-seconds=45',
+        'A second refresh schedule or an unbounded refresh command was registered.');
     $route = $app['router']->getRoutes()->getByName('operations.repair-notice');
     $assert($route !== null && $route->uri() === ltrim(OperationsRepairNoticeController::PATH, '/') && $route->methods() === ['POST'] && in_array($route->getActionName(), [OperationsRepairNoticeController::class, OperationsRepairNoticeController::class.'@__invoke'], true), 'Funding route resolves to only the signed POST controller.');
     $assert(in_array('throttle:6,1', $route->gatherMiddleware(), true) && in_array(ValidateCsrfToken::class, $route->excludedMiddleware(), true), 'Funding route has a request throttle and an explicit CSRF exclusion.');

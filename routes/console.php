@@ -130,7 +130,7 @@ Schedule::call(function () { \Illuminate\Support\Facades\Cache::put('scheduler:l
 \App\Support\InProcessSchedule::command('events:recover-artwork --limit=3 --max-seconds=25')->cron('8,28,48 * * * *')->withoutOverlapping();
 \App\Support\InProcessSchedule::command('operations:run')->everyMinute()->withoutOverlapping();
 \App\Support\InProcessSchedule::command('operations:hosting-case')->everyThirtyMinutes()->withoutOverlapping();
-\App\Support\InProcessSchedule::command('events:refresh-sources')->cron('3,8,13,18,23,28,33,38,43,48,53,58 * * * *')->withoutOverlapping();
+\App\Support\InProcessSchedule::command('events:refresh-sources --max-sources=5 --max-seconds=45')->cron('3,8,13,18,23,28,33,38,43,48,53,58 * * * *')->withoutOverlapping();
 // Short original previews follow verified announcements; updates keep their original publication date.
 \App\Support\InProcessSchedule::command('news:publish-event-previews --limit=3 --max-seconds=20')->cron('9,39 * * * *')->withoutOverlapping();
 // A small original guide compares newly verified announcements in one city; thin previews stay readable but unindexed.

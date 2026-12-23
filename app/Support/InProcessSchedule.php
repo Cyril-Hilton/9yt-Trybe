@@ -25,7 +25,10 @@ final class InProcessSchedule
                         \Illuminate\Support\Facades\DB::table('operations_runs')->updateOrInsert(
                             ['job'=>mb_substr($command,0,100),'period'=>gmdate('Y-m-d-H-i')],
                             ['status'=>$exit===0?'completed':'failed','started_at'=>date('Y-m-d H:i:s',(int)$started),'finished_at'=>now(),'result'=>json_encode(['exit_code'=>$exit,'duration_ms'=>$record['duration_ms']]),'created_at'=>now(),'updated_at'=>now()]);
-                        if ($exit===0 && $command !== RefreshEventSources::JOB) app(\App\Services\Operations\OperationsAgent::class)->resolve('scheduled-job', null, $command);
+                        if ($exit===0 && $command !== RefreshEventSources::JOB
+                            && ! str_starts_with($command, RefreshEventSources::JOB.' ')) {
+                            app(\App\Services\Operations\OperationsAgent::class)->resolve('scheduled-job', null, $command);
+                        }
                     }
                 } catch (\Throwable $ignored) {}
                 file_put_contents(storage_path('logs/scheduled-commands.log'),
