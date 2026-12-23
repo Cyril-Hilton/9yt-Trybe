@@ -137,6 +137,10 @@ final class CasaDaMusicaCalendar
             return null;
         }
         $image = $xpath->query('.//a[@href="'.$detail.'"]/img[@src]', $card)?->item(0)?->getAttribute('src') ?? '';
+        // The publisher uses a literal copyright symbol in one poster URL.
+        // Encode only that character; the exact host, upload path and file
+        // extension checks below still determine whether artwork is trusted.
+        $image = str_replace('©', '%C2%A9', $image);
         if (! preg_match('~^https://casadamusica\.com/wp-content/uploads/20\d{2}/(?:0[1-9]|1[0-2])/[a-zA-Z0-9_%.\-]+\.(?:jpe?g|png|webp)$~iD', $image)
             || ! EventArtwork::isSpecific($image)) {
             return null;

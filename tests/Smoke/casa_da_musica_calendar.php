@@ -47,6 +47,14 @@ if (count($rows) !== 2 || count($adapter->reviewIssues()) !== 3
     || $rows[1]['external_ticket_url'] !== null) {
     throw new RuntimeException('Casa da Música parser accepted a false session or missed safe pagination.');
 }
+$copyrightArtwork = 'https://casadamusica.com/wp-content/uploads/2026/12/20270109-Yuri-da-Cunha-©Indi-Nunez.jpg';
+$encodedCopyrightArtwork = 'https://casadamusica.com/wp-content/uploads/2026/12/20270109-Yuri-da-Cunha-%C2%A9Indi-Nunez.jpg';
+$copyrightRows = $adapter->parse(str_replace($art, $copyrightArtwork, $body),
+    CasaDaMusicaCalendar::INDEX, $defaults, $reference);
+if (count($copyrightRows) !== 2 || $copyrightRows[0]['artwork_url'] !== $encodedCopyrightArtwork
+    || app(AnnouncedEventNormalizer::class)->normalize($copyrightRows[0], $source)['artwork_url'] !== $encodedCopyrightArtwork) {
+    throw new RuntimeException('A verified publisher image with a copyright symbol was not safely URL-encoded.');
+}
 $pageTwoBody = str_replace(
     ['<title>Agenda - Casa da Música</title>', '<link rel="next" href="https://casadamusica.com/agenda/page/2/">'],
     ['<title>Agenda - Page 2 of 19 - Casa da Música</title>', ''], $body);
