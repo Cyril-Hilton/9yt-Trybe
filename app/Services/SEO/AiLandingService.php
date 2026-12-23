@@ -8,13 +8,13 @@ class AiLandingService
 {
     public function generateRegionLanding(string $region, array $eventTitles): array
     {
-        $key = 'ai:landing:region:' . md5($region . '|' . implode('|', $eventTitles));
+        $key = 'ai:landing:region:v2:' . md5($region . '|' . implode('|', $eventTitles));
 
         return $this->cachedOrFallback($key, [
             'headline' => "Events in {$region}",
             'intro' => "Discover upcoming concerts, nightlife, business events, festivals, and community experiences in {$region}. Compare dates, venues, and ticket options on 9yt !Trybe.",
             'meta_title' => "Events in {$region} & Tickets | 9yt !Trybe",
-            'meta_description' => "Find upcoming events in {$region}, Ghana. Explore concerts, nightlife, festivals, business events, venues, and tickets on 9yt !Trybe.",
+            'meta_description' => "Find upcoming events in {$region}. Explore concerts, nightlife, festivals, business events, venues, and tickets on 9yt !Trybe.",
         ]);
     }
 
@@ -32,13 +32,13 @@ class AiLandingService
 
     public function generateTimeLanding(string $label, array $eventTitles): array
     {
-        $key = 'ai:landing:time:' . md5($label . '|' . implode('|', $eventTitles));
+        $key = 'ai:landing:time:v2:' . md5($label . '|' . implode('|', $eventTitles));
 
         return $this->cachedOrFallback($key, [
             'headline' => "{$label} Events",
-            'intro' => "See what is happening {$label} across Ghana. Browse live event listings, venues, organizers, and ticket options on 9yt !Trybe.",
-            'meta_title' => "{$label} Events in Ghana | 9yt !Trybe",
-            'meta_description' => "Find {$label} events in Ghana. Explore concerts, nightlife, festivals, business events, venues, and tickets on 9yt !Trybe.",
+            'intro' => "Explore events happening {$label} around the world. Compare dates, venues, and ticket options on 9yt !Trybe.",
+            'meta_title' => "Events {$label} Worldwide | 9yt !Trybe",
+            'meta_description' => "Find events happening {$label} around the world. Explore concerts, nightlife, festivals, venues, and ticket details on 9yt !Trybe.",
         ]);
     }
 

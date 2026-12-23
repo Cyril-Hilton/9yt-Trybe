@@ -32,6 +32,15 @@ final class HeartfeltPublicCalendar
             '_timeout' => max(0.1, min(8.0, $deadline - microtime(true)))]);
         $links = $this->links($index);
         if ($links === []) {
+            if ($this->explicitlyEmpty($index)) {
+                // The venue has published an explicit empty state. Keep polling
+                // for new announcements without treating this as a broken feed.
+                // Coverage metrics require an upcoming approved event, so an
+                // empty calendar cannot count toward the source goal.
+                return json_encode(['events' => [], '_review_issues' => [
+                    'The official venue calendar currently lists no events.',
+                ]], JSON_THROW_ON_ERROR);
+            }
             throw new RuntimeException('The official venue calendar has no linked announcements.');
         }
         $rows = [];
@@ -101,6 +110,18 @@ final class HeartfeltPublicCalendar
         }
 
         return array_keys($links);
+    }
+
+    private function explicitlyEmpty(string $body): bool
+    {
+        $xpath = $this->document($body);
+        foreach ($xpath->query("//div[@data-w-tab='All Events']//div[contains(concat(' ',normalize-space(@class),' '),' w-dyn-empty ')]") as $empty) {
+            if (trim($empty->textContent) === 'No items found.') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function detail(string $body, string $url): array

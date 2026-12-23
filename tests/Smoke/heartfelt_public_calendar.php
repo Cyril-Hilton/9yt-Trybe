@@ -56,4 +56,21 @@ foreach (['Other Arena' => str_replace('Main Arena', 'Other Arena', $detail),
     }
     throw new RuntimeException($label.' did not block publication.');
 }
-echo "Official calendar uniqueness, timing and unsafe-detail rejection passed.\n";
+$fetcher->pages[HeartfeltPublicCalendar::INDEX] = '<div data-w-tab="All Events"><div class="w-dyn-empty"><div>No items found.</div></div></div>';
+$fetcher->fetched = [];
+$emptyRows = $adapter->parse($adapter->fetch($definition, $fetcher),
+    ['timezone' => 'Africa/Johannesburg', 'country_code' => 'ZA', 'city' => 'Pretoria']);
+if ($emptyRows !== [] || $fetcher->fetched !== [HeartfeltPublicCalendar::INDEX]
+    || $adapter->reviewIssues() !== ['The official venue calendar currently lists no events.']) {
+    throw new RuntimeException('The explicit empty official calendar did not remain safely empty.');
+}
+$fetcher->pages[HeartfeltPublicCalendar::INDEX] = '<div data-w-tab="All Events"><p>Calendar content failed to render.</p></div>';
+try {
+    $adapter->fetch($definition, $fetcher);
+    throw new RuntimeException('A missing calendar was treated as a confirmed empty calendar.');
+} catch (RuntimeException $error) {
+    if ($error->getMessage() !== 'The official venue calendar has no linked announcements.') {
+        throw $error;
+    }
+}
+echo "Official calendar uniqueness, timing, unsafe-detail rejection and explicit empty state passed.\n";
