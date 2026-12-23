@@ -81,6 +81,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'zenith-caen-public') {
+                $adapter = app(ZenithCaenCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'mc93-public') {
                 $adapter = app(Mc93Calendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

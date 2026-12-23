@@ -59,6 +59,7 @@ jobs:
           php tests/Smoke/silverbird_weekly.php
           php tests/Smoke/ordway_calendar.php
           php tests/Smoke/shanklin_calendar.php
+          php tests/Smoke/zenith_caen_calendar.php
           php tests/Smoke/sitemap_invalidation.php
           php tests/Smoke/growth_metrics_visits.php
       - name: Run application tests
