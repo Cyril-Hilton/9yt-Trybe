@@ -51,7 +51,7 @@ jobs:
           php tests/Smoke/pumpwerk_calendar.php
           php tests/Smoke/anklam_calendar.php
       - name: Run application tests
-        run: php artisan test --stop-on-failure
+        run: php artisan test
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
