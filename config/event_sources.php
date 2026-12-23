@@ -821,4 +821,25 @@ $config['sources']['silverbird-west-hills-official'] = [
     'adapter_note' => 'Official dated venue page and movie cards; West Hills Mall independently lists Silverbird as tenant 157. Coming-soon, undated and sold-out showtimes are excluded. One entry represents a film at this cinema on one announced day.',
 ];
 
+foreach ([
+    'silverbird-galleria-lagos-official' => ['galleria', 'Silverbird Galleria, Victoria Island', 'Lagos', 'MTN Nigeria lists its store at Silverbird Galleria, 133 Ahmadu Bello Way.'],
+    'silverbird-ikeja-city-mall-official' => ['ikeja', 'Silverbird Cinemas, Ikeja City Mall', 'Ikeja', 'The Ikeja City Mall operator identifies its in-mall Silverbird cinema.'],
+    'silverbird-jabi-lake-mall-official' => ['jabi', 'Silverbird Cinemas, Jabi Lake Mall', 'Abuja', 'The Jabi Lake Mall property manager identifies Silverbird as an anchor cinema.'],
+    'silverbird-galaxy-kaduna-official' => ['kaduna', 'Silverbird Cinemas, Galaxy Mall', 'Kaduna', 'Cvent independently lists the Silverbird cinema at 22 Waff Road, Kaduna.'],
+    'silverbird-sec-abuja-official' => ['sec-abuja', 'Silverbird Entertainment Centre, Abuja', 'Abuja', 'Independent local venue and business listings corroborate Plot 1161 Memorial Drive, Abuja.'],
+] as $key => [$slug, $venueName, $city, $evidence]) {
+    $config['sources'][$key] = [
+        'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => false,
+        'verified_at' => '2026-12-23T14:10:00Z',
+        'name' => $venueName.' official weekly screenings',
+        'url' => 'https://silverbirdcinemas.com/cinema/'.$slug.'/', 'format' => 'silverbird-weekly',
+        'default_timezone' => 'Africa/Lagos', 'default_country_code' => 'NG',
+        'default_city' => $city, 'default_venue_name' => $venueName,
+        'allowed_hosts' => ['silverbirdcinemas.com'], 'ticket_hosts' => ['silverbirdcinemas.com'],
+        'artwork_hosts' => ['silverbirdcinemas.com'],
+        'artwork_host_path_prefixes' => ['silverbirdcinemas.com' => '/wp-content/uploads/'],
+        'adapter_note' => 'Only the exact first-party dated branch page and movie cards are accepted. '.$evidence.' The publisher links its first-party booking page. Coming-soon, undated and sold-out showtimes remain held.',
+    ];
+}
+
 return $config;

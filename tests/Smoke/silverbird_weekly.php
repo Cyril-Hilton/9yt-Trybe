@@ -57,5 +57,19 @@ try {
         throw $error;
     }
 }
+$jabi = '<html><h1 class="entry-title">Jabi Lake Mall, Abuja</h1>'
+    .'<p>Movies Showing from 18th - 24th December 2026 at Silverbird Cinemas, Jabi Lake Mall, Abuja.</p>'
+    .'<a href="https://silverbirdcinemas.com/book-movie-ticket/">Book</a>'
+    .$card('dune-part-three', '<strong>MON/WED: </strong>10:00am(VVIP), 4:00pm').'</html>';
+$jabiDefaults = ['timezone' => 'Africa/Lagos', 'country_code' => 'NG', 'city' => 'Abuja',
+    'venue_name' => 'Silverbird Cinemas, Jabi Lake Mall'];
+$jabiRows = $parser->parse($jabi, 'https://silverbirdcinemas.com/cinema/jabi/', $jabiDefaults,
+    new DateTimeImmutable('2026-12-18T08:00:00+01:00'));
+if (count($jabiRows) !== 2 || $jabiRows[0]['id'] !== 'silverbird-jabi-lake-mall-dune-part-three-20261221'
+    || $jabiRows[1]['id'] !== 'silverbird-jabi-lake-mall-dune-part-three-20261223'
+    || $jabiRows[0]['country_code'] !== 'NG' || $jabiRows[0]['city'] !== 'Abuja'
+    || $jabiRows[0]['external_ticket_url'] !== 'https://silverbirdcinemas.com/book-movie-ticket/') {
+    throw new RuntimeException('Nigeria branch, slash-separated weekdays or booking provenance failed.');
+}
 
-echo "PASS Silverbird cinema venue, week, poster, sold-out and booking guards\n";
+echo "PASS Silverbird cinema venue, week, poster, sold-out and Nigeria booking guards\n";
