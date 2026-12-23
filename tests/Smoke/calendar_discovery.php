@@ -1403,9 +1403,9 @@ $assert($eventsAndShowsProof['definition']['format'] === 'venue-index-jsonld'
 $navVenue = [...$agendaVenue, 'id' => 'Q9913', 'website' => 'https://venue-nav.example.com/'];
 $navHome = '<html><script type="application/ld+json">'.json_encode($agendaPlace, JSON_THROW_ON_ERROR)
     .'</script><a href="/events/">Events</a></html>';
-$navIndex = '<html><a href="/events/season/">Season</a>'
-    .'<a href="/events/subscriptions/">Subscriptions</a><a href="/events/groups/">Groups</a>'
-    .'<a href="/events/rush-tickets/">Rush tickets</a>'
+$navIndex = '<html><a href="/events/membership/">Membership</a>'
+    .'<a href="/events/season-tickets/">Season tickets</a><a href="/events/gift-cards/">Gift cards</a>'
+    .'<a href="/events/group-sales/">Group sales</a>'
     .'<a href="/events/future-one/">First show</a><a href="/events/future-two/">Second show</a></html>';
 $navDetails = [];
 foreach (['future-one', 'future-two'] as $day => $slug) {
