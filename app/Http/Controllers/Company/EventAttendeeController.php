@@ -77,7 +77,7 @@ class EventAttendeeController extends Controller
         $callback = function () use ($csvData) {
             $file = fopen('php://output', 'w');
             foreach ($csvData as $row) {
-                \App\Support\CsvWriter::writeRow($file, $row);
+                fputcsv($file, $row);
             }
             fclose($file);
         };

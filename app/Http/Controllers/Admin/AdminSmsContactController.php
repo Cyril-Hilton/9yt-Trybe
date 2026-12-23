@@ -226,9 +226,9 @@ class AdminSmsContactController extends Controller
 
         $callback = function() use ($columns, $sampleData) {
             $file = fopen('php://output', 'w');
-            \App\Support\CsvWriter::writeRow($file, $columns);
+            fputcsv($file, $columns);
             foreach ($sampleData as $row) {
-                \App\Support\CsvWriter::writeRow($file, $row);
+                fputcsv($file, $row);
             }
             fclose($file);
         };

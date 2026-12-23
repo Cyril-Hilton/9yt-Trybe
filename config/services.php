@@ -227,7 +227,6 @@ return [
     ],
 
     'gemini' => [
-        'secondary_api_key' => env('GEMINI_API_KEY_SECONDARY'),
         'api_key' => env('GEMINI_API_KEY', ''),
         'api_base_url' => env('GEMINI_API_BASE_URL', 'https://generativelanguage.googleapis.com'),
         'model' => env('9YTTRYBE_GEMINI_MODEL', 'gemini-flash-latest'),

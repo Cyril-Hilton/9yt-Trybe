@@ -244,30 +244,19 @@ function loadAllEvents() {
 
 // Display events in dropdown
 function displayEvents(events) {
-    searchResults.replaceChildren();
     if (events.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'p-4 text-sm';
-        empty.textContent = 'No events found';
-        searchResults.append(empty);
+        searchResults.innerHTML = '<div class="p-4 text-sm text-gray-500 dark:text-gray-400">No events found</div>';
     } else {
-        for (const event of events) {
-            const row = document.createElement('button');
-            row.type = 'button';
-            row.className = 'p-4 text-left w-full cursor-pointer border-b';
-            const name = document.createElement('p');
-            name.className = 'text-sm font-semibold';
-            name.textContent = String(event.name ?? '');
-            const details = document.createElement('p');
-            details.className = 'text-xs';
-            details.textContent = String(event.date ?? '') + ' • ' + String(event.organizer ?? '');
-            const prices = document.createElement('p');
-            prices.className = 'text-xs mt-1';
-            prices.textContent = 'General: GHS ' + String(event.general_price ?? '') + ' | VIP: GHS ' + String(event.vip_price ?? '');
-            row.append(name, details, prices);
-            row.addEventListener('click', () => selectEvent(event.id, event.name, event.date, event.organizer, event.general_price, event.vip_price));
-            searchResults.append(row);
-        }
+        searchResults.innerHTML = events.map(event => `
+            <div class="p-4 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer border-b border-gray-200 dark:border-gray-600 last:border-b-0"
+                 onclick="selectEvent(${event.id}, '${event.name.replace(/'/g, "\\'")}', '${event.date}', '${event.organizer.replace(/'/g, "\\'")}', ${event.general_price}, ${event.vip_price})">
+                <p class="text-sm font-semibold text-gray-900 dark:text-white">${event.name}</p>
+                <p class="text-xs text-gray-600 dark:text-gray-400">${event.date} • ${event.organizer}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                    General: GHS ${event.general_price} | VIP: GHS ${event.vip_price}
+                </p>
+            </div>
+        `).join('');
     }
     searchResults.classList.remove('hidden');
 }

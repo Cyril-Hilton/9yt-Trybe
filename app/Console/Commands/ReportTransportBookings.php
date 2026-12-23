@@ -47,7 +47,7 @@ class ReportTransportBookings extends Command
                 mkdir(dirname($path), 0700, true);
             }
             $file = fopen($path, 'wb');
-            \App\Support\CsvWriter::writeRow($file, ['Group', 'Name', 'Email', 'Phone', 'Booking contact phone', 'Selected pickup location', 'Badge', 'Seat', 'Ticket code', 'Order number']);
+            fputcsv($file, ['Group', 'Name', 'Email', 'Phone', 'Booking contact phone', 'Selected pickup location', 'Badge', 'Seat', 'Ticket code', 'Order number']);
             foreach ($confirmed as $attendee) {
                 $cells = [
                     $attendee->event_order_id ? 'order-'.$attendee->event_order_id : 'attendee-'.$attendee->id,
@@ -61,7 +61,7 @@ class ReportTransportBookings extends Command
                     $attendee->ticket_code,
                     $attendee->order?->order_number,
                 ];
-                \App\Support\CsvWriter::writeRow($file, array_map(function ($cell) {
+                fputcsv($file, array_map(function ($cell) {
                     $value = (string) $cell;
                     return preg_match('/^[=+@\-]/', $value) ? "'".$value : $value;
                 }, $cells));

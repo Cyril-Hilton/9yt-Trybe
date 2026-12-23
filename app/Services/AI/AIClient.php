@@ -27,8 +27,7 @@ class AIClient
             try {
                 if ($provider === 'openai') {
                     $result = $this->callOpenAI($system, $user, $temperature, $maxTokens, $options);
-                } elseif (in_array($provider, ['gemini', 'gemini_secondary'], true)) {
-                    $options['gemini_key_slot'] = $provider;
+                } elseif ($provider === 'gemini') {
                     $result = $this->callGemini($system, $user, $temperature, $maxTokens, $options);
                     // Service failures may use a stable Gemini model before the secondary provider.
                     // A rate-limit backoff is respected across Gemini models.
@@ -105,11 +104,18 @@ class AIClient
 
     private function resolveProviders(): array
     {
-        return array_values(array_filter(['gemini', 'gemini_secondary', 'openai'], fn ($provider) => (bool) config(match ($provider) {
-            'gemini' => 'services.gemini.api_key',
-            'gemini_secondary' => 'services.gemini.secondary_api_key',
-            default => 'services.openai.api_key',
-        })));
+        $primary = $this->resolveProvider();
+        if (!$primary) {
+            return [];
+        }
+
+        $providers = [$primary];
+        $fallback = $this->resolveFallbackProvider($primary);
+        if ($fallback && !in_array($fallback, $providers, true)) {
+            $providers[] = $fallback;
+        }
+
+        return $providers;
     }
 
     private function resolveFallbackProvider(string $primary): ?string
@@ -157,7 +163,7 @@ class AIClient
         $response = Http::connectTimeout(min(5, (int) ($options['timeout_seconds'] ?? 30)))
             ->timeout(max(5, min(60, (int) ($options['timeout_seconds'] ?? config('services.ai.timeout', 30)))))
             ->retry((int) ($options['retry_times'] ?? 1), 100, throw: false)
-            ->when(app()->environment('local') && config('services.ai.insecure', false), fn($h) => $h->withoutVerifying())
+            ->when((app()->environment('local') && config('services.ai.insecure', false)), fn($h) => $h->withoutVerifying())
             ->withToken($apiKey)
             ->acceptJson()
             ->post($endpoint, $payload);
@@ -182,8 +188,7 @@ class AIClient
 
     private function callGemini(string $system, string $user, float $temperature, int $maxTokens, array $options): ?string
     {
-        $apiKey = (string) config(($options['gemini_key_slot'] ?? 'gemini') === 'gemini_secondary' ? 'services.gemini.secondary_api_key' : 'services.gemini.api_key');
-        $backoffKey = 'ai_backoff_gemini_' . substr(hash('sha256', $apiKey), 0, 16);
+        $apiKey = (string) config('services.gemini.api_key');
         if ($apiKey === '') {
             return null;
         }
@@ -224,21 +229,21 @@ class AIClient
         }
 
         // Check if we are in a backoff period
-        if (Cache::has($backoffKey)) {
+        if (Cache::has('ai_backoff_gemini')) {
             return null;
         }
 
         $response = Http::connectTimeout(min(5, (int) ($options['timeout_seconds'] ?? 30)))
             ->timeout(max(5, min(60, (int) ($options['timeout_seconds'] ?? config('services.ai.timeout', 30)))))
             ->retry((int) ($options['retry_times'] ?? 1), 100, throw: false)
-            ->when(app()->environment('local') && config('services.ai.insecure', false), fn($h) => $h->withoutVerifying())
+            ->when((app()->environment('local') && config('services.ai.insecure', false)), fn($h) => $h->withoutVerifying())
             ->acceptJson()
             ->withHeaders(['x-goog-api-key' => $apiKey])
             ->post($endpoint, $payload);
 
         if (!$response->successful()) {
             if ($response->status() === 429) {
-                Cache::put($backoffKey, true, now()->addMinutes(2));
+                Cache::put('ai_backoff_gemini', true, now()->addMinutes(2));
                 \Log::warning('Rate limited by Gemini. Backing off for 2 minutes.');
             } else {
                 \Log::warning('Gemini response failed.', [

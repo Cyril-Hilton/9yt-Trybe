@@ -60,7 +60,7 @@ class ExportService
             foreach ($customFields as $fieldName => $label) {
                 $headerRow[] = $label;
             }
-            \App\Support\CsvWriter::writeRow($file, $headerRow);
+            fputcsv($file, $headerRow);
             
             // Data rows
             foreach ($registrations as $registration) {
@@ -82,7 +82,7 @@ class ExportService
                     $row[] = is_array($value) ? implode(', ', $value) : $value;
                 }
                 
-                \App\Support\CsvWriter::writeRow($file, $row);
+                fputcsv($file, $row);
             }
             
             fclose($file);
