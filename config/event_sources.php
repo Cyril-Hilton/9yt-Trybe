@@ -880,7 +880,7 @@ foreach ([
 }
 
 $config['sources']['zenith-caen-official'] = [
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-23T17:00:00Z',
     'name' => 'Zénith de Caen official performances',
     'url' => 'https://zenith-caen.fr/', 'format' => 'zenith-caen-public',
@@ -889,7 +889,7 @@ $config['sources']['zenith-caen-official'] = [
     'allowed_hosts' => ['zenith-caen.fr'], 'ticket_hosts' => ['zenith-caen.fr'],
     'artwork_hosts' => ['zenith-caen.fr'],
     'artwork_host_path_prefixes' => ['zenith-caen.fr' => '/app/uploads/'],
-    'adapter_note' => 'Staged for a dry-run: only exact first-party dated show cards with one future local time, a same-host event detail, and a specific first-party poster pass. The venue directions page and City of Caen directory independently identify Zénith de Caen at 6 Rue Joseph Philippon, 14000 Caen. Ambiguous multiple showtimes and cancelled or postponed cards remain held.',
+    'adapter_note' => 'Only exact first-party dated show cards with one future local time, a same-host event detail, and a specific first-party poster pass. The venue directions page and City of Caen directory independently identify Zénith de Caen at 6 Rue Joseph Philippon, 14000 Caen. Ambiguous multiple showtimes and cancelled or postponed cards remain held. A production dry run predicted 96 new listings with no review or duplicate conflicts.',
 ];
 
 return $config;
