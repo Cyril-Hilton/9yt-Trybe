@@ -797,7 +797,7 @@ $config['sources']['pumpwerk-wilhelmshaven-official'] = [
 ];
 
 $config['sources']['ordway-saint-paul-official'] = [
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-23T14:35:00Z',
     'name' => 'Ordway Center for the Performing Arts official calendar',
     'url' => 'https://ordway.org/events/', 'format' => 'venue-index-jsonld',

@@ -6,10 +6,10 @@ $app = require $root.'/bootstrap/app.php';
 $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
 $definition = config('event_sources.sources.ordway-saint-paul-official');
-if (($definition['enabled'] ?? null) !== false || ($definition['auto_publish'] ?? null) !== false
+if (($definition['enabled'] ?? null) !== true || ($definition['auto_publish'] ?? null) !== true
     || ($definition['format'] ?? null) !== 'venue-index-jsonld'
     || ($definition['allow_local_datetime'] ?? null) !== true) {
-    throw new RuntimeException('Ordway source must stay disabled until its live dry run.');
+    throw new RuntimeException('Reviewed Ordway source was not enabled after its live dry run.');
 }
 $url = 'https://ordway.org/events/oh-mary/';
 $event = static fn (string $id, string $venue): array => [
