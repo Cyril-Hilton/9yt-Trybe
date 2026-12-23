@@ -59,6 +59,7 @@ jobs:
           php tests/Smoke/silverbird_weekly.php
           php tests/Smoke/ordway_calendar.php
           php tests/Smoke/shanklin_calendar.php
+          php tests/Smoke/sitemap_invalidation.php
       - name: Run application tests
         run: php artisan test
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020

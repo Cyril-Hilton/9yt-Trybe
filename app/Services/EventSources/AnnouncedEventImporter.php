@@ -200,7 +200,13 @@ class AnnouncedEventImporter
 
     public function invalidatePublicCache(): void
     {
-        DB::afterCommit(fn () => Cache::forever('public:events:revision', (string) Str::uuid()));
+        DB::afterCommit(function (): void {
+            // The route cache varies by this revision, while the sitemap has
+            // its own cache key. Invalidate the inner XML before advertising
+            // the new revision or a fresh route entry can wrap stale XML.
+            Cache::forget('seo:sitemap:xml:v3');
+            Cache::forever('public:events:revision', (string) Str::uuid());
+        });
     }
 
     private function review(EventSourceRecord $record, array $payload, string $status, string $note, bool $dryRun): array
