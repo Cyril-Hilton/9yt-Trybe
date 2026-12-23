@@ -90,6 +90,12 @@ $assert($identityLinks->invoke(app(App\Services\EventSources\VenueCalendarVerifi
     '<a href="/your-visit/">Find us</a><a href="https://outside.example.com/contact">Other</a>',
     'https://venue.example.com/', 'venue.example.com') === ['https://venue.example.com/your-visit/'],
     'An explicit same-host visitor address page was not offered for venue identity verification.');
+$assert($identityLinks->invoke(app(App\Services\EventSources\VenueCalendarVerifier::class),
+    '<a href="/contact-us">Contact</a><a href="/akron-civic-theatre">Theater address</a>'
+    .'<a href="https://outside.example.com/akron-civic-theatre">Other</a>',
+    'https://venue.example.com/', 'venue.example.com', ['name' => 'Akron Civic Theatre', 'aliases' => []])
+    === ['https://venue.example.com/akron-civic-theatre'],
+    'The exact same-host venue-named address page was not preferred over generic contact or off-host links.');
 $offsiteFetcher = new class extends App\Services\EventSources\EventSourceFetcher {
     public int $requests = 0;
     public function __construct() {}
@@ -935,6 +941,27 @@ $retried = collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 10))
 $assert(! $retried->contains(fn ($venue) => $venue['id'] === $unrelatedGerman['id'])
     && ! $retried->contains(fn ($venue) => $venue['id'] === $addressRetryVenue['id']),
     'The new calendar parser revision retried an already checked calendar or a completed identity hold.');
+$streetPageVenue = [...$addressRetryVenue, 'id' => 'Q287', 'website' => 'https://street-page.example.com/'];
+$otherIdentityVenue = [...$addressRetryVenue, 'id' => 'Q288', 'website' => 'https://other-identity.example.com/'];
+foreach ([
+    ['venue' => $streetPageVenue, 'reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: address_field_mismatch_street.'],
+    ['venue' => $otherIdentityVenue, 'reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim.'],
+] as $held) {
+    DB::table('venue_calendar_candidates')->insert(['host' => parse_url($held['venue']['website'], PHP_URL_HOST),
+        'provider_item' => $held['venue']['id'], 'official_url' => $held['venue']['website'],
+        'country_code' => 'US', 'status' => 'needs_review', 'attempted_at' => now()->subDays(2),
+        'provider_evidence' => json_encode([...$held['venue'], 'verifier_revision' => 23], JSON_THROW_ON_ERROR),
+        'review_reason' => $held['reason'], 'created_at' => now()->subDays(2), 'updated_at' => now()->subDays(2)]);
+}
+$streetRetry = collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50, true));
+$assert($streetRetry->contains(fn ($venue) => $venue['id'] === 'Q287')
+    && ! $streetRetry->contains(fn ($venue) => $venue['id'] === 'Q288'),
+    'The new venue-address probe retried unrelated identity holds or missed a held street mismatch.');
+$revisionMethod = new ReflectionMethod(VenueCalendarDiscovery::class, 'verifierRevision');
+$assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $streetPageVenue,
+    (object) ['review_reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: address_field_mismatch_street.']) === 24,
+    'A held street mismatch did not receive the selective venue-address retry revision.');
+DB::table('venue_calendar_candidates')->whereIn('host', ['street-page.example.com', 'other-identity.example.com'])->delete();
 foreach ([
     ['host' => 'calendar-v11.example.com', 'id' => 'Q285', 'reason' => 'No complete, upcoming venue-bound Event announcements were verified.'],
     ['host' => 'identity-v11.example.com', 'id' => 'Q286', 'reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim.'],

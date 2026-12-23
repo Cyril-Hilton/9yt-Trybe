@@ -31,6 +31,10 @@ class VenueCalendarDiscovery
     // Recheck prior identity holds once within the normal daily host cap.
     private const IDENTITY_VERIFIER_REVISION = 23;
 
+    // Exact same-host, venue-named address pages can resolve held street
+    // mismatches. Recheck only that subset, not every older identity hold.
+    private const VENUE_ADDRESS_PAGE_REVISION = 24;
+
     // Wikidata's English full-text search misses venues whose labels and
     // descriptions are written only in local languages. Exact P31 searches
     // provide a bounded second discovery lane; the normal identity and event
@@ -298,6 +302,10 @@ class VenueCalendarDiscovery
 
     private function verifierRevision(array $venue, ?object $previous = null): int
     {
+        if ($previous && str_starts_with((string) $previous->review_reason, 'Structured venue name, country and coordinates')
+            && str_contains((string) $previous->review_reason, 'address_field_mismatch_street')) {
+            return self::VENUE_ADDRESS_PAGE_REVISION;
+        }
         if ($previous && $previous->review_reason !== 'No complete, upcoming venue-bound Event announcements were verified.') {
             return self::IDENTITY_VERIFIER_REVISION;
         }
@@ -312,7 +320,15 @@ class VenueCalendarDiscovery
             ->where(function ($query) use ($identityOnly) {
                 $query->where(function ($identity) {
                     $identity->where('review_reason', 'like', 'Structured venue name, country and coordinates%')
-                        ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::IDENTITY_VERIFIER_REVISION.'%')
+                        ->where(function ($revision) {
+                            $revision->where(function ($street) {
+                                $street->where('review_reason', 'like', '%address_field_mismatch_street%')
+                                    ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::VENUE_ADDRESS_PAGE_REVISION.'%');
+                            })->orWhere(function ($other) {
+                                $other->where('review_reason', 'not like', '%address_field_mismatch_street%')
+                                    ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::IDENTITY_VERIFIER_REVISION.'%');
+                            });
+                        })
                         // Give new candidates a full day before one recheck;
                         // old revision 18 identity holds are eligible too.
                         ->where('attempted_at', '<', now()->subDay()->toDateTimeString());

@@ -187,7 +187,7 @@ class VenueCalendarVerifier
             }
             $links = $this->calendarLinks($body, $page, $host);
             if ($identity === null || ($aegLink !== null && ! isset($identity['verified_address']))) {
-                $links = [...$this->identityLinks($body, $page, $host), ...$links];
+                $links = [...$this->identityLinks($body, $page, $host, $venue), ...$links];
             }
             foreach ($links as $link) {
                 if (! isset($seen[$link]) && ! in_array($link, $queue, true)) {
@@ -689,9 +689,13 @@ class VenueCalendarVerifier
     }
 
     /** Inspect one explicit same-host contact page when the landing page lacks place data. */
-    private function identityLinks(string $body, string $page, string $host): array
+    private function identityLinks(string $body, string $page, string $host, array $venue = []): array
     {
         preg_match_all('~<a\b[^>]*\bhref\s*=\s*[\'\"]([^\'\"]+)[\'\"]~is', $body, $matches);
+        $venueNames = array_values(array_filter(array_map([VerifiedVenueIdentity::class, 'name'],
+            [$venue['name'] ?? '', ...($venue['aliases'] ?? [])]), static fn ($name) => mb_strlen($name) >= 8));
+        $namedVenuePage = null;
+        $contact = null;
         $about = null;
         foreach ($matches[1] as $href) {
             try {
@@ -709,7 +713,13 @@ class VenueCalendarVerifier
                     'contatti', 'nous-contacter', 'contactez-nous', 'impressum',
                     'location', 'directions', 'your-visit', 'find-us', 'finding-us',
                     'getting-here', 'how-to-find-us', 'visit-us'], true)) {
-                    return [$url];
+                    $contact ??= $url;
+                }
+                // Some official sites label their address page with the exact
+                // venue name. This only adds a same-host page to inspect; its
+                // visible address still needs independent corroboration.
+                if (in_array(VerifiedVenueIdentity::name(rawurldecode($slug)), $venueNames, true)) {
+                    $namedVenuePage ??= $url;
                 }
                 if (in_array($slug, ['about', 'about-us'], true)) {
                     $about ??= $url;
@@ -717,6 +727,13 @@ class VenueCalendarVerifier
             } catch (Throwable) {
                 continue;
             }
+        }
+
+        if ($namedVenuePage !== null) {
+            return [$namedVenuePage];
+        }
+        if ($contact !== null) {
+            return [$contact];
         }
 
         return $about === null ? [] : [$about];
