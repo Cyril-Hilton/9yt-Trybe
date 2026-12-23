@@ -616,10 +616,24 @@ $assert($stale->invoke($refreshCommand, new RuntimeException('Source returned HT
     'Stale detail exclusions widened into provider or timeout failures.');
 $assert(app(ConfiguredEventSources::class)->definition($nestedSource->key)['format'] === 'venue-index-jsonld',
     'The signed source loader rejected a verified venue-index adapter.');
+$laterSellerFuture = str_replace('https://tickets.example.com/official-one',
+    'https://unreviewed-seller.example.com/booking', $nestedFuture);
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(function ($request) use ($nestedHome, $nestedIndex, $nestedPast, $laterSellerFuture) {
+    return Http::response(match (parse_url($request->url(), PHP_URL_PATH)) {
+        '/events' => $nestedIndex, '/events/old' => $nestedPast,
+        '/events/new' => $laterSellerFuture, default => $nestedHome,
+    });
+});
 $refreshStatus = Artisan::call('events:refresh-sources', ['--source' => $nestedSource->key, '--max-sources' => '1', '--max-seconds' => '30']);
 $assert($refreshStatus === 0, 'The verified venue index did not refresh its current event links.');
 $assert(DB::table('event_source_records')->where('event_source_id', $nestedSource->id)->count() === 1,
     'The venue index refresh imported a past event or failed to retain the upcoming one.');
+$assert(str_contains(Artisan::output(), 'An event booking link needs a verified HTTPS destination.')
+    && DB::table('event_source_records')->where('event_source_id', $nestedSource->id)
+        ->where('review_status', 'imported')->count() === 1,
+    'A later unreviewed ticket seller discarded an otherwise verified show or escaped review.');
 $realFetcher = app(App\Services\EventSources\EventSourceFetcher::class);
 $oneTimeoutFetcher = new class($nestedIndex, $nestedPast, $nestedFuture) extends App\Services\EventSources\EventSourceFetcher
 {

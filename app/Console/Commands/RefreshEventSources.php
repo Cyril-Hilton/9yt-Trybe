@@ -367,11 +367,10 @@ class RefreshEventSources extends Command
                             unset($row);
                         }
                     }
-                    if (($definition['format'] ?? '') === 'venue-jsonld-calendar') {
-                        // A publisher can mix valid announcements with HTTP
-                        // or unreviewed booking links. Keep the verified show
-                        // and its official source page, but never publish an
-                        // unsafe optional ticket destination.
+                    if ($indexFormat || ($definition['format'] ?? '') === 'venue-jsonld-calendar') {
+                        // A verified calendar can use a different ticket seller
+                        // for a later show. Keep the venue-bound dated event,
+                        // but never publish an unreviewed booking destination.
                         foreach ($rows as &$row) {
                             if (! is_string($row['external_ticket_url'] ?? null)) {
                                 continue;
