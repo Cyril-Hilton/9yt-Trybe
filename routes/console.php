@@ -137,7 +137,7 @@ Schedule::call(function () { \Illuminate\Support\Facades\Cache::put('scheduler:l
 \App\Support\InProcessSchedule::command('news:publish-original-event-guides')->hourlyAt(45)->timezone('Africa/Accra')->withoutOverlapping();
 // Two candidates receive up to half the pass budget each. Twelve passes per
 // hour can still reach the durable 500-host daily cap without rushed checks.
-\App\Support\InProcessSchedule::command('events:discover-calendars --max-candidates=2 --max-seconds=45')->cron('4,9,14,19,24,29,34,39,44,49,54,59 * * * *')->withoutOverlapping();
+\App\Support\InProcessSchedule::command('events:discover-calendars --max-candidates=3 --max-seconds=45')->cron('4,9,14,19,24,29,34,39,44,49,54,59 * * * *')->withoutOverlapping();
 \App\Support\InProcessSchedule::command('events:discover-organizer-ics --max-candidates=2 --max-seconds=35')->cron('12,42 * * * *')->withoutOverlapping();
 // Recheck one signed single-event source per pass for a real recurring calendar.
 \App\Support\InProcessSchedule::command('events:upgrade-calendars --max-seconds=35')->cron('1,21,41 * * * *')->withoutOverlapping();
