@@ -78,7 +78,10 @@ class VenueCalendarDiscovery
         if (! config('event_discovery.enabled', true)) {
             return [...$report, 'status' => 'disabled'];
         }
-        $limit = min(500, max(1, (int) config('event_discovery.daily_host_limit', 500)));
+        // The five-minute single-worker schedule bounds request rate. Leave
+        // enough daily headroom for the evening UTC hours while preserving a
+        // hard host ceiling and the provider's 429/503 backoff behavior.
+        $limit = min(650, max(1, (int) config('event_discovery.daily_host_limit', 650)));
         $queue = (array) $this->stateGet(self::QUEUE_KEY, []);
         if ($retryHost !== null) {
             $row = DB::table('venue_calendar_candidates')->where('host', $retryHost)->first();

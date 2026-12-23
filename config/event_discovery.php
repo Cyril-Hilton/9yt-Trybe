@@ -2,7 +2,7 @@
 
 return [
     'enabled' => env('EVENT_DISCOVERY_ENABLED', true),
-    'daily_host_limit' => (int) env('EVENT_DISCOVERY_DAILY_HOST_LIMIT', 500),
+    'daily_host_limit' => (int) env('EVENT_DISCOVERY_DAILY_HOST_LIMIT', 650),
     'candidates_per_run' => (int) env('EVENT_DISCOVERY_CANDIDATES_PER_RUN', 8),
     'max_seconds' => (int) env('EVENT_DISCOVERY_MAX_SECONDS', 45),
     // Reserve every other provider search for proven high-demand markets while
