@@ -296,9 +296,9 @@ $held = $tribe->parse(json_encode(['events' => [[...$tribeEvent,
 $assert($held === [] && $tribe->reviewIssues() !== [], 'Conflicting official REST timestamps were imported.');
 $bcUrl = 'https://thedukesaloon.com/wp-json/tribe/events/v1/events?start_date=now&per_page=50';
 $bcEvent = [...$tribeEvent, 'id' => 10004020, 'title' => 'BACKCOUNTRY FRIDAYS',
-    'url' => 'https://thedukesaloon.com/event/backcountry-fridays/2026-12-18/',
-    'start_date' => '2026-12-18 21:00:00', 'end_date' => '2026-12-19 02:00:00',
-    'utc_start_date' => '2026-12-19 04:00:00', 'utc_end_date' => '2026-12-19 09:00:00',
+    'url' => 'https://thedukesaloon.com/event/backcountry-fridays/2027-12-18/',
+    'start_date' => '2027-12-18 21:00:00', 'end_date' => '2027-12-19 02:00:00',
+    'utc_start_date' => '2027-12-19 04:00:00', 'utc_end_date' => '2027-12-19 09:00:00',
     'timezone' => 'America/Vancouver', 'venue' => ['venue' => 'The Duke Saloon',
         'address' => '502 Discovery Street', 'city' => 'Victoria', 'country' => 'Canada'],
     'image' => ['url' => 'https://thedukesaloon.com/wp-content/uploads/backcountry.jpg']];
@@ -307,10 +307,10 @@ $bcDefaults = ['timezone' => 'America/Vancouver', 'country_code' => 'CA',
     'verified_fixed_offset' => '-07:00'];
 $bcRows = $tribe->parse(json_encode(['events' => [$bcEvent], 'total_pages' => 1], JSON_THROW_ON_ERROR), $bcUrl, $bcDefaults);
 $assert(count($bcRows) === 1 && $bcRows[0]['timezone'] === '-07:00'
-    && $bcRows[0]['start_date'] === '2026-12-18T21:00:00-07:00',
+    && $bcRows[0]['start_date'] === '2027-12-18T21:00:00-07:00',
     'B.C. permanent Pacific time was rejected by stale server timezone data.');
 $bcBad = $tribe->parse(json_encode(['events' => [[...$bcEvent,
-    'utc_start_date' => '2026-12-19 05:00:00']], 'total_pages' => 1], JSON_THROW_ON_ERROR), $bcUrl, $bcDefaults);
+    'utc_start_date' => '2027-12-19 05:00:00']], 'total_pages' => 1], JSON_THROW_ON_ERROR), $bcUrl, $bcDefaults);
 $assert($bcBad === [] && $tribe->reviewIssues() !== [], 'A conflicting B.C. UTC announcement was accepted.');
 $held = $tribe->parse(json_encode(['events' => [[...$tribeEvent,
     'url' => 'https://outside.example/event/destruct-a-thon/']], 'total_pages' => 1], JSON_THROW_ON_ERROR), $tribeUrl, $tribeDefaults);
