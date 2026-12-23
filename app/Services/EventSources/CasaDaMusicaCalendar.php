@@ -45,7 +45,10 @@ final class CasaDaMusicaCalendar
             }
             $xpath = new DOMXPath($dom);
             $title = trim($xpath->query('//head/title')?->item(0)?->textContent ?? '');
-            if (! str_contains($title, 'Agenda - Casa da Música')) {
+            $pagedTitle = preg_match('/^Agenda - Page ([2-5]) of ([1-9][0-9]?) - Casa da Música$/uD', $title, $parts) === 1
+                && (int) $parts[1] === $page && (int) $parts[2] >= $page;
+            if (($page === 1 && $title !== 'Agenda - Casa da Música')
+                || ($page > 1 && ! $pagedTitle)) {
                 throw new RuntimeException('Casa da Música identity is absent from the agenda.');
             }
             $cards = $xpath->query('//*[@itemscope and @itemtype="https://schema.org/Event"]');

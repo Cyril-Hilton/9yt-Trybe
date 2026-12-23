@@ -41,6 +41,19 @@ if (count($rows) !== 2 || count($adapter->reviewIssues()) !== 3
     || $rows[1]['external_ticket_url'] !== null) {
     throw new RuntimeException('Casa da Música parser accepted a false session or missed safe pagination.');
 }
+$pageTwoBody = str_replace(
+    ['<title>Agenda - Casa da Música</title>', '<link rel="next" href="https://casadamusica.com/agenda/page/2/">'],
+    ['<title>Agenda - Page 2 of 19 - Casa da Música</title>', ''], $body);
+if (count($adapter->parse($pageTwoBody, 'https://casadamusica.com/agenda/page/2/', $defaults, $reference)) !== 2) {
+    throw new RuntimeException('The verified second agenda page was not accepted.');
+}
+try {
+    $adapter->parse(str_replace('Page 2 of 19', 'Page 3 of 19', $pageTwoBody),
+        'https://casadamusica.com/agenda/page/2/', $defaults, $reference);
+    throw new RuntimeException('A mismatched agenda page title was accepted.');
+} catch (RuntimeException $exception) {
+    if (! str_contains($exception->getMessage(), 'identity is absent')) throw $exception;
+}
 $normalized = app(AnnouncedEventNormalizer::class)->normalize($rows[0], config('event_sources.sources.casa-da-musica-official'));
 if ($normalized['city'] !== 'Porto' || $normalized['country_code'] !== 'PT'
     || $normalized['artwork_url'] !== $art || $normalized['time_to_be_confirmed']
