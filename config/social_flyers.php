@@ -15,7 +15,8 @@ return [
             'post_hosts' => ['www.bhimfestival.com'],
             'image_hosts' => ['res.cloudinary.com'],
             'timezone' => 'Africa/Accra',
-            'location' => ['country_code' => 'GH', 'city' => 'Accra', 'venue_names' => ['UG-Sports Stadium Legon', 'UG Sports Stadium', 'University Of Ghana Sports Stadium', 'University of Ghana Sports Stadium, Legon']],
+            // The publisher itself identifies the stadium as Legon, Accra.
+            'location' => ['country_code' => 'GH', 'city' => 'Accra', 'city_aliases' => ['Legon'], 'venue_names' => ['UG-Sports Stadium Legon', 'UG Sports Stadium', 'University Of Ghana Sports Stadium', 'University of Ghana Sports Stadium, Legon']],
             'posts' => [[
                 'url' => 'https://www.bhimfestival.com/news',
                 'image_url' => 'https://res.cloudinary.com/dg8kkh3xx/image/upload/v1792926227/events/dv83fnkhstmucrvwhju8.jpg',

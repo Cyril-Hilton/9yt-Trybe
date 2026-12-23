@@ -321,12 +321,25 @@ class SocialFlyerIntake
         // Store the reviewed display name, not spacing or punctuation copied
         // from stylized logo lettering.
         $facts['venue_name'] = $location['venue_names'][0];
-        foreach (['country_code', 'city'] as $field) {
-            if ($facts[$field] !== null && ! $same($facts[$field], $location[$field])) {
-                throw new InvalidArgumentException('Printed location conflicts with reviewed venue context.');
-            }
-            $facts[$field] = $location[$field];
+        if ($facts['country_code'] !== null && ! $same($facts['country_code'], $location['country_code'])) {
+            throw new InvalidArgumentException('Printed country conflicts with reviewed venue context.');
         }
+        $aliases = $location['city_aliases'] ?? [];
+        if (! is_array($aliases) || ! array_is_list($aliases) || count($aliases) > 8) {
+            throw new InvalidArgumentException('Reviewed city aliases must be a bounded list.');
+        }
+        foreach ($aliases as $alias) {
+            if (! is_string($alias) || trim($alias) === '' || mb_strlen($alias) > 80
+                || preg_match('/[\x00-\x1F]/', $alias)) {
+                throw new InvalidArgumentException('Reviewed city alias is invalid.');
+            }
+        }
+        if ($facts['city'] !== null && ! $same($facts['city'], $location['city'])
+            && ! count(array_filter($aliases, fn ($alias) => $same($facts['city'], $alias)))) {
+            throw new InvalidArgumentException('Printed city conflicts with reviewed venue context.');
+        }
+        $facts['country_code'] = $location['country_code'];
+        $facts['city'] = $location['city'];
         try {
             $day = CarbonImmutable::createFromFormat('!Y-m-d', $facts['date'], $social['timezone']);
         } catch (Throwable) {

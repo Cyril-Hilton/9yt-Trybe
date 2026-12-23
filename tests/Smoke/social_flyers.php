@@ -187,6 +187,14 @@ $logoRow = $intake->eventRow([...$facts, 'venue_name' => 'ENZO', 'city' => null,
     'logo', $posts[0]['url'], $posts[0]['image_url'], $logoVenue, $posts[0]);
 $assert($logoRow['venue_name'] === 'ENZO' && $logoRow['city'] === 'Accra' && $logoRow['country_code'] === 'GH',
     'Readable lettering in a reviewed venue logo did not retain its verified location.');
+$reviewedDistrict = [...$logoVenue, 'location' => [...$logoVenue['location'], 'city_aliases' => ['Legon']]];
+$districtRow = $intake->eventRow([...$facts, 'venue_name' => 'ENZO', 'city' => 'Legon', 'country_code' => null],
+    'district', $posts[0]['url'], $posts[0]['image_url'], $reviewedDistrict, $posts[0]);
+$assert($districtRow['city'] === 'Accra' && $districtRow['country_code'] === 'GH',
+    'A reviewed district printed on the flyer did not resolve to the verified host city.');
+$reject(fn () => $intake->eventRow([...$facts, 'venue_name' => 'ENZO', 'city' => 'Paris'],
+    'wrong-district', $posts[0]['url'], $posts[0]['image_url'], $reviewedDistrict, $posts[0]),
+    'Unreviewed city bypassed the exact district aliases.');
 $styledLogoRow = $intake->eventRow([...$facts, 'venue_name' => 'E N Z O.', 'city' => null, 'country_code' => null],
     'styled-logo', $posts[0]['url'], $posts[0]['image_url'], $logoVenue, $posts[0]);
 $assert($styledLogoRow['venue_name'] === 'ENZO' && $styledLogoRow['city'] === 'Accra',
