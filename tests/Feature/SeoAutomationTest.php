@@ -45,6 +45,7 @@ class SeoAutomationTest extends TestCase
         foreach (['Accra Design Weekend', 'Accra Jazz Night', 'Accra Dance Showcase'] as $offset => $title) {
             Event::factory()->create([
                 'title' => $title,
+                'summary' => "{$title} is an announced Accra programme at the National Theatre, with live performances and venue information on the official event page.",
                 'region' => 'Greater Accra',
                 'venue_name' => 'National Theatre',
                 'start_date' => now()->addDays(120 + $offset),
