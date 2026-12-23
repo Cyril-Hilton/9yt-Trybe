@@ -79,6 +79,14 @@ class ReattestConcordiaAgenda extends Command
                         && str_starts_with($event['artwork_url'], 'https://'.self::HOST.'/'))) {
                     throw new RuntimeException('The official agenda page did not prove future Concordia events.');
                 }
+                $artworkUrl = collect($proof['rows'])->first(fn ($event) => is_string($event['artwork_url'] ?? null)
+                    && str_starts_with($event['artwork_url'], 'https://'.self::HOST.'/'))['artwork_url'];
+                $image = $fetcher->fetch(['url' => $artworkUrl, 'allowed_hosts' => [self::HOST], '_timeout' => 4]);
+                $dimensions = @getimagesizefromstring($image);
+                if (! is_array($dimensions) || ($dimensions[0] ?? 0) < 120 || ($dimensions[1] ?? 0) < 120
+                    || ! in_array($dimensions['mime'] ?? '', ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'], true)) {
+                    throw new RuntimeException('The official agenda artwork could not be verified.');
+                }
             }
             $firstUrls = array_column($first['rows'], 'source_url');
             $secondUrls = array_column($second['rows'], 'source_url');
