@@ -1023,6 +1023,7 @@ $config['sources']['bangalore-international-centre-arts'] = [
     'verified_at' => '2026-12-23T21:40:00Z',
     'default_timezone' => 'Asia/Kolkata', 'default_country_code' => 'IN',
     'default_city' => 'Bengaluru', 'default_venue_name' => 'Bangalore International Centre',
+    'organizer_required_location_prefix' => 'Bangalore International Centre, 7, 4th Main Road, Domlur II Stage',
     'allowed_hosts' => ['bangaloreinternationalcentre.org'],
     'ticket_hosts' => ['bangaloreinternationalcentre.org'],
     'artwork_hosts' => ['bangaloreinternationalcentre.org'],

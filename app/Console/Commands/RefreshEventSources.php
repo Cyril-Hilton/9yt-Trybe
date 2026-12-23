@@ -240,7 +240,7 @@ class RefreshEventSources extends Command
         $cacheKey = 'events:source-refresh:'.hash('sha256', $key);
         $configuredPages = $pages;
         $hash = hash('sha256', json_encode([$pages, $definition['format'] ?? 'json', $definition['default_timezone'] ?? null, $definition['default_country_code'] ?? null,
-            $definition['default_city'] ?? null, $definition['default_venue_name'] ?? null, $definition['exclude_patterns'] ?? [], $definition['include_categories'] ?? [], $definition['excluded_event_ids'] ?? [],
+            $definition['default_city'] ?? null, $definition['default_venue_name'] ?? null, $definition['exclude_patterns'] ?? [], $definition['include_categories'] ?? [], $definition['excluded_event_ids'] ?? [], $definition['organizer_required_location_prefix'] ?? null,
             $definition['verified_fixed_offset'] ?? null, $definition['allow_local_datetime'] ?? false], JSON_THROW_ON_ERROR));
         $state = Cache::get($cacheKey);
         if (! is_array($state) || ($state['pages_hash'] ?? null) !== $hash || ($state['next_page'] ?? 0) >= count($state['pages'] ?? $pages)) {
@@ -300,6 +300,7 @@ class RefreshEventSources extends Command
                             'include_categories' => $definition['include_categories'] ?? [],
                             'excluded_event_ids' => $definition['excluded_event_ids'] ?? [],
                             'organizer_calendar' => $definition['organizer_calendar'] ?? false,
+                            'organizer_required_location_prefix' => $definition['organizer_required_location_prefix'] ?? null,
                             'allowed_hosts' => $definition['allowed_hosts'] ?? [],
                             'organizer_geo_anchor' => $definition['organizer_geo_anchor'] ?? null,
                             'country_names' => $definition['country_names'] ?? [],

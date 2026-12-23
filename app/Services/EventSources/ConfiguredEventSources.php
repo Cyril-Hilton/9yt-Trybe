@@ -40,6 +40,14 @@ class ConfiguredEventSources
                 throw new InvalidArgumentException('Included source categories must be bounded text.');
             }
         }
+        if (array_key_exists('organizer_required_location_prefix', $definition)) {
+            $prefix = $definition['organizer_required_location_prefix'];
+            if (($definition['format'] ?? null) !== 'ics' || ($definition['organizer_calendar'] ?? false) !== true
+                || ! is_string($prefix) || trim($prefix) === '' || mb_strlen($prefix) > 200
+                || preg_match('/[\x00-\x1F]/', $prefix)) {
+                throw new InvalidArgumentException('A required organizer venue address must be bounded and used only with a reviewed iCalendar.');
+            }
+        }
         $excludedIds = $definition['excluded_event_ids'] ?? [];
         if (! is_array($excludedIds) || ! array_is_list($excludedIds) || count($excludedIds) > 200) {
             throw new InvalidArgumentException('A source may configure at most two hundred reviewed identity exclusions.');

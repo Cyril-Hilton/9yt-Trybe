@@ -808,6 +808,13 @@ class EventFeedParser
                     $this->reviewIssues[] = 'Organizer calendar announcement needs a physical venue review.';
                     continue;
                 }
+                $requiredLocation = $defaults['organizer_required_location_prefix'] ?? null;
+                if ($organizer && is_string($requiredLocation) && $requiredLocation !== ''
+                    && ! str_starts_with(mb_strtolower($location), mb_strtolower($requiredLocation))) {
+                    $this->reviewedExclusions++;
+                    $this->reviewIssues[] = 'Announcement location does not match the reviewed organizer venue.';
+                    continue;
+                }
                 $sourceUrl = $this->encodedUrl($value('URL'));
                 if ($organizer && is_string($sourceUrl) && str_starts_with($sourceUrl, 'http://')) {
                     $sourceUrl = 'https://'.substr($sourceUrl, 7);
