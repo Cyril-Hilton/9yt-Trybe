@@ -539,6 +539,13 @@ $archiveLinks = app(App\Services\EventSources\VenueCalendarIndex::class)->detail
     $archiveNavigation, 'https://thedukesaloon.com/events/', 'thedukesaloon.com');
 $assert($archiveLinks === ['https://thedukesaloon.com/event/live-at-the-duke/'],
     'Calendar date/view navigation consumed the bounded detail budget before a real official event link.');
+$ordwayLinks = app(App\Services\EventSources\VenueCalendarIndex::class)->details(
+    '<a href="/events/season/">Season</a><a href="/events/subscriptions/">Subscriptions</a>'
+    .'<a href="/events/groups/">Groups</a><a href="/events/rush-tickets/">Rush tickets</a>'
+    .'<a href="/events/oh-mary/">Oh, Mary!</a>',
+    'https://ordway.org/events/', 'ordway.org');
+$assert($ordwayLinks === ['https://ordway.org/events/oh-mary/'],
+    'Venue navigation consumed the bounded event-detail budget.');
 $stale = new ReflectionMethod(App\Console\Commands\RefreshEventSources::class, 'isStaleVenueDetail');
 $refreshCommand = app(App\Console\Commands\RefreshEventSources::class);
 $assert($stale->invoke($refreshCommand, new RuntimeException('Source returned HTTP 404; redirects are not followed.'))

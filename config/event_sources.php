@@ -796,6 +796,30 @@ $config['sources']['pumpwerk-wilhelmshaven-official'] = [
     'adapter_note' => 'Only official event cards naming Kulturzentrum Pumpwerk at Banter Deich 1a pass. Each requires a dated local start, official same-host event detail and event-specific destination.one image. Venue coordinates come from the previously held Wikidata candidate; the city independently confirms the address.',
 ];
 
+$config['sources']['ordway-saint-paul-official'] = [
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => false,
+    'verified_at' => '2026-12-23T14:40:00Z',
+    'name' => 'Ordway Center for the Performing Arts official calendar',
+    'url' => 'https://ordway.org/events/', 'format' => 'venue-index-jsonld',
+    'default_timezone' => 'America/Chicago', 'default_country_code' => 'US',
+    'default_city' => 'Saint Paul', 'allow_local_datetime' => true,
+    'allowed_hosts' => ['ordway.org'], 'ticket_hosts' => ['boxoffice.ordway.org'],
+    'artwork_hosts' => ['images.ctfassets.net'],
+    'artwork_host_path_prefixes' => ['images.ctfassets.net' => '/won472nmlkwa/'],
+    'verified_venue_identity' => [
+        'names' => ['ordwaymusictheater', 'ordwayconcerthall'],
+        'name' => 'Ordway Center for the Performing Arts', 'country_code' => 'US',
+        'country_names' => ['us', 'unitedstates', 'unitedstatesofamerica'],
+        'city' => 'Saint Paul', 'timezone' => 'America/Chicago',
+        'latitude' => 44.9448, 'longitude' => -93.0982,
+        'venue_address' => '345 Washington Street, Saint Paul, MN 55102, United States',
+        'document_url' => 'https://ordway.org/visit/directions-parking/',
+        'independent_address_url' => 'https://www.ag.state.mn.us/Charity/Search/CHR_GeneralInfo.asp?FederalID=411428998&Yr=CURR&cmdSearch=View',
+        'address_provider' => 'official-directions-and-minnesota-charity-registry-v1',
+    ],
+    'adapter_note' => 'Only same-host event detail pages linked by the official calendar and containing explicit future TheaterEvent records for the two Ordway halls pass. Local wall times use verified Saint Paul timezone. Minnesota Attorney General registry independently confirms the 345 Washington Street address. The official event pages print event-specific artwork and first-party box office URLs; archive/navigation links without valid upcoming events remain held.',
+];
+
 $config['sources']['silverbird-accra-mall-official'] = [
     'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-23T14:00:00Z',
