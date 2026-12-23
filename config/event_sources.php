@@ -906,7 +906,7 @@ foreach ([
 ] as $key => $venue) {
     $host = $venue['host'];
     $config['sources'][$key] = [
-        'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+        'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
         'verified_at' => '2026-12-23T18:35:00Z',
         'name' => $venue['name'].' official meeting calendar',
         'url' => 'https://'.$host.'/fr', 'format' => 'hubber-venue-public',
