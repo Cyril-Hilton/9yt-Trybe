@@ -22,9 +22,10 @@ class VenueCalendarDiscovery
 
     private const FRESH_TURN_KEY = 'events:calendar-discovery:fresh-turn:v1';
 
-    // Recheck incomplete-calendar holds after exact theater/theatre name
-    // matching changed. Retries remain bounded by the existing daily quota.
-    private const VERIFIER_REVISION = 21;
+    // Recheck incomplete-calendar holds after French index/detail discovery
+    // and same-location full venue-name binding changed. Retries remain
+    // bounded by the existing daily host quota.
+    private const VERIFIER_REVISION = 25;
 
     // Exact whole-word street abbreviations can corroborate official
     // addresses without weakening house, postcode, city or coordinate proof.
