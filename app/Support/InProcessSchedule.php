@@ -19,7 +19,12 @@ final class InProcessSchedule
             } finally {
                 $record = ['command'=>$command, 'finished_at_utc'=>gmdate('c'),
                     'duration_ms'=>round((microtime(true)-$started)*1000), 'exit_code'=>$exit];
-                if ($exit !== 0) { try { app(\App\Services\Operations\OperationsAgent::class)->incident('scheduled-job', 'A scheduled job failed.', ['job'=>$command,'exit_code'=>$exit]); } catch (\Throwable $ignored) {} }
+                // The refresh worker clears its aggregate alert under the
+                // command name, while operations_runs keeps the full schedule.
+                $incidentJob = $command === RefreshEventSources::JOB
+                    || str_starts_with($command, RefreshEventSources::JOB.' ')
+                    ? RefreshEventSources::JOB : $command;
+                if ($exit !== 0) { try { app(\App\Services\Operations\OperationsAgent::class)->incident('scheduled-job', 'A scheduled job failed.', ['job'=>$incidentJob,'exit_code'=>$exit]); } catch (\Throwable $ignored) {} }
                 try {
                     if (\Illuminate\Support\Facades\Schema::hasTable('operations_runs')) {
                         \Illuminate\Support\Facades\DB::table('operations_runs')->updateOrInsert(
