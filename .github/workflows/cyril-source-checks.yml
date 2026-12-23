@@ -61,6 +61,7 @@ jobs:
           php tests/Smoke/shanklin_calendar.php
           php tests/Smoke/zenith_caen_calendar.php
           php tests/Smoke/heartfelt_public_calendar.php
+          php tests/Smoke/hubber_venue_calendar.php
           php tests/Smoke/sitemap_invalidation.php
           php tests/Smoke/growth_metrics_visits.php
           php tests/Smoke/seo_landing_geography.php
