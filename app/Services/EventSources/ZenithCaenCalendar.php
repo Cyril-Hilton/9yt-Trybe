@@ -92,11 +92,15 @@ final class ZenithCaenCalendar
         $image = $xpath->query('.//figure/img[@src]', $card)?->item(0)?->getAttribute('src') ?? '';
         $links = $xpath->query('.//a[@href]', $card);
         $detail = null;
+        $hasBooking = false;
         if ($links) {
             foreach ($links as $link) {
+                if (str_contains(' '.$link->getAttribute('class').' ', ' billetterie-link ')
+                    && str_starts_with($link->getAttribute('href'), 'https://')) {
+                    $hasBooking = true;
+                }
                 if (preg_match('~^https://zenith-caen\.fr/evenements/[a-z0-9-]+/?$~iD', $link->getAttribute('href'))) {
                     $detail = $link->getAttribute('href');
-                    break;
                 }
             }
         }
@@ -133,6 +137,10 @@ final class ZenithCaenCalendar
             'venue_address' => '6 Rue Joseph Philippon, 14000 Caen, France',
             'city' => 'Caen', 'region' => 'Normandy', 'country_code' => 'FR',
             'event_status' => 'scheduled', 'artwork_url' => $image,
+            // Send booking traffic to the first-party event detail only when
+            // that card actually advertises a booking action. The official
+            // page then presents its current ticket partner.
+            'external_ticket_url' => $hasBooking ? $detail : null,
         ];
     }
 
