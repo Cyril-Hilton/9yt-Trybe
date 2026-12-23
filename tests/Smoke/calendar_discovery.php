@@ -495,6 +495,33 @@ $stringSource = DB::table('event_sources')->where('url', 'https://stringaddress.
 $assert($stringSource !== null && $stringSource->discovery_status === 'verified' && $stringSource->format === 'venue-index-jsonld'
     && DB::table('venue_calendar_candidates')->where('host', 'stringaddress.example.com')->value('events_imported') === 1,
     'The official event was not imported with a refreshable venue index.');
+$frenchVenue = ['id' => 'Q204', 'name' => 'Zénith Strasbourg Europe', 'aliases' => [],
+    'website' => 'https://frenchcalendar.example.com/', 'country_code' => 'FR', 'country_name' => 'France',
+    'latitude' => 48.60, 'longitude' => 7.69];
+$frenchPlace = ['@type' => 'MusicVenue', 'name' => 'Zénith Strasbourg Europe',
+    'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Eckbolsheim', 'addressCountry' => 'FR'],
+    'geo' => ['@type' => 'GeoCoordinates', 'latitude' => 48.60, 'longitude' => 7.69]];
+$frenchHome = '<html><script type="application/ld+json">'.json_encode($frenchPlace, JSON_THROW_ON_ERROR)
+    .'</script><a href="/evenements/">Tous les événements</a></html>';
+$frenchIndex = '<html><a href="/evenement/premier-show/">Premier show</a>'
+    .'<a href="/evenement/deuxieme-show/">Deuxième show</a></html>';
+$frenchShow = '<html><script type="application/ld+json">'.json_encode([
+    '@type' => 'MusicEvent', 'name' => 'Premier show', 'url' => 'https://frenchcalendar.example.com/evenement/premier-show/',
+    'startDate' => '2027-01-12T20:30:00+01:00', 'endDate' => '2027-01-12T23:00:00+01:00',
+    'location' => $frenchPlace,
+], JSON_THROW_ON_ERROR).'</script></html>';
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn ($request) => Http::response(match (parse_url($request->url(), PHP_URL_PATH)) {
+    '/evenements/' => $frenchIndex,
+    '/evenement/premier-show/' => $frenchShow,
+    default => $frenchHome,
+}));
+$frenchVerified = app(App\Services\EventSources\VenueCalendarVerifier::class)->verify($frenchVenue, microtime(true) + 15, true);
+$assert(($frenchVerified['definition']['url'] ?? null) === 'https://frenchcalendar.example.com/evenements/'
+    && ($frenchVerified['definition']['format'] ?? null) === 'venue-index-jsonld'
+    && count($frenchVerified['rows'] ?? []) === 1,
+    'A French /evenements/ index with a venue-bound /evenement/ detail was not verified as a repeatable source.');
 $nestedVenue = ['id' => 'Q205', 'name' => 'Nested Calendar Club', 'aliases' => [], 'website' => 'https://nestedcalendar.example.com/',
     'country_code' => 'US', 'country_name' => 'United States', 'latitude' => 42.37, 'longitude' => -71.12];
 DB::table('venue_calendar_candidates')->insert(['host' => 'nestedcalendar.example.com', 'provider_item' => 'Q205',

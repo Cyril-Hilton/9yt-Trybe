@@ -11,7 +11,7 @@ use Throwable;
 
 class VenueCalendarVerifier
 {
-    private const INDEX_PATH = '~^/(?:[a-z]{2}/)?(?:venues/[^/]+/)?(?:events?|eventsandshows|events-and-shows|calendar|whats-on|gigs?|programme|programm|program|shows?|agenda|coming-soon|coming-events|evenemang|spielplan|repertoar|programmazione(?:/tutto)?|repertuar|kalendarium|spektakle|wydarzenia|programmation|spectacles|pieces|programacion|cartelera|programacao|espetaculos|veranstaltungen|konzerte|termine|voorstellingen)/?$~iD';
+    private const INDEX_PATH = '~^/(?:[a-z]{2}/)?(?:venues/[^/]+/)?(?:events?|eventsandshows|events-and-shows|evenements|calendar|whats-on|gigs?|programme|programm|program|shows?|agenda|coming-soon|coming-events|evenemang|spielplan|repertoar|programmazione(?:/tutto)?|repertuar|kalendarium|spektakle|wydarzenia|programmation|spectacles|pieces|programacion|cartelera|programacao|espetaculos|veranstaltungen|konzerte|termine|voorstellingen)/?$~iD';
 
     private array $publicHosts = [];
 
@@ -200,7 +200,7 @@ class VenueCalendarVerifier
                     'AT', 'DE' => ['/spielplan/', '/programm/'],
                     'IT' => ['/programmazione/tutto/'],
                     'PL' => ['/repertuar/', '/kalendarium/', '/wydarzenia/'],
-                    'FR' => ['/programmation/', '/spectacles/'],
+                    'FR' => ['/evenements/', '/programmation/', '/spectacles/'],
                     'ES' => ['/programacion/', '/cartelera/'],
                     'PT', 'BR' => ['/programacao/'],
                     default => [],
@@ -350,7 +350,7 @@ class VenueCalendarVerifier
                         } catch (Throwable) {
                             continue;
                         }
-                        if (! preg_match('~^(?:/(?:events?|eventi|tw_event|shows?|programme|program|agenda)/[^/]+|/(?:evento|detail)/[0-9]{1,10}/[^/]+)/?$~iD',
+                        if (! preg_match('~^(?:/(?:events?|evenements?|eventi|tw_event|shows?|programme|program|agenda)/[^/]+|/(?:evento|detail)/[0-9]{1,10}/[^/]+)/?$~iD',
                             (string) parse_url($eventUrl, PHP_URL_PATH))) {
                             continue;
                         }
@@ -646,7 +646,7 @@ class VenueCalendarVerifier
         // can swallow the calendar index and all but the first event link.
         preg_match_all('~<a\b[^>]*\bhref\s*=\s*[\'"]([^\'"]+)[\'"]~is', $body, $matches);
         foreach ($matches[1] as $href) {
-            if (! preg_match('/event|eventi|calendar|programme|program|programmazione|concert|show|coming-soon|coming-events|agenda|diary|whats-on|lineup|gig|evenemang|spielplan|repertoar|repertuar|kalendarium|spektakle|wydarzenia|programmation|spectacles|pieces|programacion|cartelera|programacao|espetaculos|veranstaltungen|konzerte|termine|voorstellingen|\.ics(?:\?|$)/i', $href)) {
+            if (! preg_match('/event|eventi|evenement|calendar|programme|program|programmazione|concert|show|coming-soon|coming-events|agenda|diary|whats-on|lineup|gig|evenemang|spielplan|repertoar|repertuar|kalendarium|spektakle|wydarzenia|programmation|spectacles|pieces|programacion|cartelera|programacao|espetaculos|veranstaltungen|konzerte|termine|voorstellingen|\.ics(?:\?|$)/i', $href)) {
                 continue;
             }
             $candidates[] = $href;

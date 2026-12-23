@@ -30,7 +30,7 @@ class VenueCalendarIndex
                 // Some official venue platforms place detail pages beneath an
                 // explicit /detail/ segment (for example /events/detail/act).
                 // Keep the path shape narrow and same-host.
-                if ((! preg_match('~^/(?:[a-z]{2}/)?(?:events?|eventsandshows|events-and-shows|eventi|calendar|whats-on|gigs?|programme|programm|program|programs|movies|special_events|shows?|agenda|comedy-show|coming-events|evenemang|spielplan|repertoar|repertuar|kalendarium|spektakle|wydarzenia|programmation|spectacles|pieces|programacion|cartelera|programacao|espetaculos|veranstaltungen|konzerte|termine|voorstellingen)/(?!detail/?$)(?:detail/)?[^/]+/?$~iD', $path)
+                if ((! preg_match('~^/(?:[a-z]{2}/)?(?:events?|eventsandshows|events-and-shows|evenements?|eventi|calendar|whats-on|gigs?|programme|programm|program|programs|movies|special_events|shows?|agenda|comedy-show|coming-events|evenemang|spielplan|repertoar|repertuar|kalendarium|spektakle|wydarzenia|programmation|spectacles|pieces|programacion|cartelera|programacao|espetaculos|veranstaltungen|konzerte|termine|voorstellingen)/(?!detail/?$)(?:detail/)?[^/]+/?$~iD', $path)
                     && ! preg_match('~^/(?:event|event-details)/(?!detail/?$)[^/]+/?$~iD', $path)
                     && ! preg_match('~^/evenemang/[^/]+/[^/]+/?$~iD', $path)
                     // Some venue publishers put all productions under a
@@ -47,7 +47,7 @@ class VenueCalendarIndex
                     // Navigation links such as /shows/calendar/ are indexes,
                     // not event details. Their empty JSON-LD must not poison
                     // an otherwise valid refresh cycle.
-                    || preg_match('~/(?:calendar|events?|shows?|whats-on|index)/?$~iD', $path)) {
+                    || preg_match('~/(?:calendar|events?|evenements?|shows?|whats-on|index)/?$~iD', $path)) {
                     continue;
                 }
                 // Calendar download and tracking variants must not become
