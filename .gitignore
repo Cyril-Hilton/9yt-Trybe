@@ -17,6 +17,7 @@
 /public/hot
 /public/storage
 /public/.htaccess
+/public/trybe-deployment.php
 /conference-portal.tar
 /conference-portal2.tar
 /storage/**

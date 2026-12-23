@@ -14,8 +14,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
+            \App\Http\Middleware\EnforceAccountStatus::class,
             \App\Http\Middleware\CurrencyMiddleware::class,
+            \App\Http\Middleware\SetUiLocale::class,
             \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\GrowthMetrics::class,
+            \App\Http\Middleware\PublicOffline::class,
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request) {
@@ -53,6 +57,16 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        $exceptions->report(function (\Throwable $exception) {
+            if ($exception instanceof \Illuminate\Validation\ValidationException
+                || ($exception instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface && $exception->getStatusCode() < 500)) return;
+            try {
+                app(\App\Services\Operations\OperationsAgent::class)->incident(
+                    'application-error', 'An application error needs investigation: '.class_basename($exception),
+                    ['path'=>app()->runningInConsole()?'console':(request()->route()?->uri()??'unmatched-route'),'error_type'=>class_basename($exception)]);
+            } catch (\Throwable $ignored) {}
+        });
+
         $exceptions->renderable(function (\Illuminate\Http\Exceptions\PostTooLargeException $exception, Request $request) {
             $message = 'The uploaded file is too large. Please compress the event flier or upload an image under the server limit, then try again.';
 
