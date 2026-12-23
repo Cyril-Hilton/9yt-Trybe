@@ -752,12 +752,12 @@ $accentRows = app(App\Services\EventSources\EventFeedParser::class)->parse($acce
     'https://grandtheatre.example.com/programmation/official-night/');
 $assert(count($accentRows) === 1 && $accentRows[0]['artwork_url'] === 'https://grandtheatre.example.com/uploads/official-poster.jpg',
     'A publisher-root-relative Event poster was not tied to its official host.');
-$accentDefinition = ['url' => 'https://grandtheatre.example.com/programmation/',
-    'allowed_hosts' => ['grandtheatre.example.com', 'www.grandtheatre.example.com'],
+$accentDefinition = ['url' => 'https://grandtheatre.example.com/programmation/official-night/',
+    'allowed_hosts' => ['grandtheatre.example.com'],
     'verified_venue_identity' => $accentIdentity];
 $accentBound = app(App\Services\EventSources\VerifiedVenueIdentity::class)->bind($accentRows[0], $accentDefinition);
-$assert($accentBound['source_url'] === $accentEvent['url'],
-    'A verified publisher www event URL was replaced by the calendar index.');
+$assert($accentBound['source_url'] === $accentDefinition['url'],
+    'A publisher www event URL did not fall back to its fetched canonical detail page.');
 $wrongAccentPlace = [...$accentPlace, 'name' => 'Grand Théâtre de Montréal'];
 $wrongAccentHtml = '<script type="application/ld+json">'.json_encode($wrongAccentPlace, JSON_THROW_ON_ERROR).'</script>';
 $assert($identityMethod->invoke(app(App\Services\EventSources\VenueCalendarVerifier::class),
