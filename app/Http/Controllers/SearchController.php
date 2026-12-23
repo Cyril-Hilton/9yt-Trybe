@@ -25,7 +25,8 @@ class SearchController extends Controller
      */
     public function index(Request $request)
     {
-        $query = $request->input('q');
+        $input = $request->input('q');
+        $query = is_string($input) ? trim(mb_substr($input, 0, 120)) : '';
         $type = $request->input('type', 'all');
 
         if (empty($query)) {
@@ -65,22 +66,24 @@ class SearchController extends Controller
 
         // Search Events - comprehensive fuzzy search across all relevant fields
         $events = collect();
-        $fuzzyVariations = $this->getFuzzyVariations($searchQuery);
+        $eventPhrases = array_values(array_unique(array_filter([$query, $searchQuery])));
 
         if ($type === 'all' || $type === 'events') {
             $events = Event::where('status', 'approved')
-                ->where(function ($q) use ($terms) {
-                    $this->applyTermSearch($q, ['title', 'summary', 'venue_name'], $terms);
-                    $q->orWhereHas('categories', function ($cq) use ($terms) {
-                        $this->applyTermSearch($cq, ['name', 'slug', 'description'], $terms);
+                ->where(function ($q) use ($eventPhrases) {
+                    $this->applyPreciseEventSearch($q, ['title', 'summary', 'venue_name'], $eventPhrases);
+                    $q->orWhereHas('categories', function ($cq) use ($eventPhrases) {
+                        $this->applyPreciseEventSearch($cq, ['name', 'slug', 'description'], $eventPhrases);
                     });
-                    $q->orWhereHas('company', function ($cq) use ($terms) {
-                        $this->applyTermSearch($cq, ['name', 'description'], $terms);
+                    $q->orWhereHas('company', function ($cq) use ($eventPhrases) {
+                        $this->applyPreciseEventSearch($cq, ['name', 'description'], $eventPhrases);
                     });
                 })
                 ->with(['company:id,name', 'categories:id,name,slug'])
                 ->orderByRaw('CASE WHEN LOWER(title) LIKE ? THEN 0 ELSE 1 END', ['%'.mb_strtolower(trim($query)).'%'])
-                ->latest('start_date')
+                ->orderByRaw('CASE WHEN start_date >= ? THEN 0 ELSE 1 END', [now()])
+                ->orderByRaw('CASE WHEN start_date >= ? THEN start_date END ASC', [now()])
+                ->orderBy('start_date', 'desc')
                 ->take($type === 'all' ? 12 : 24)
                 ->get();
         }
@@ -298,7 +301,8 @@ class SearchController extends Controller
      */
     public function quickSearch(Request $request)
     {
-        $query = trim((string) $request->input('q', ''));
+        $input = $request->input('q', '');
+        $query = is_string($input) ? trim(mb_substr($input, 0, 120)) : '';
 
         if ($query === '' || strlen($query) < 2) {
             return response()->json([
@@ -312,7 +316,8 @@ class SearchController extends Controller
         $primaryTake = $isShortQuery ? 5 : 8;
         $secondaryTake = $isShortQuery ? 3 : 5;
         
-        // Use fuzzy variations for broader matching
+        // Short single-word input can be broad; multi-word names must keep
+        // every significant word so an artist is not buried in unrelated hits.
         $variations = $this->getFuzzyVariations($query);
         $likeAny = '%' . $query . '%';
 
@@ -321,11 +326,8 @@ class SearchController extends Controller
         // Get events with fuzzy logic
         try {
             $events = Event::where('status', 'approved')
-                ->where(function ($q) use ($variations) {
-                    foreach ($variations as $var) {
-                        $q->orWhere('title', 'LIKE', "%{$var}%")
-                          ->orWhere('venue_name', 'LIKE', "%{$var}%");
-                    }
+                ->where(function ($q) use ($query) {
+                    $this->applyPreciseEventSearch($q, ['title', 'venue_name'], [$query]);
                 })
                 ->select('id', 'title', 'slug', 'start_date', 'banner_image', 'venue_name')
                 ->with('company:id,name')
@@ -493,6 +495,40 @@ class SearchController extends Controller
                 $q->orWhere(function ($sub) use ($columns, $like) {
                     foreach ($columns as $column) {
                         $sub->orWhere($column, 'LIKE', $like);
+                    }
+                });
+            }
+        });
+    }
+
+    /** Match the full phrase or all its words, including title + venue searches. */
+    private function applyPreciseEventSearch($query, array $columns, array $phrases): void
+    {
+        $query->where(function ($matches) use ($columns, $phrases) {
+            foreach ($phrases as $phrase) {
+                $phrase = trim((string) $phrase);
+                if ($phrase === '') {
+                    continue;
+                }
+                $matches->orWhere(function ($candidate) use ($columns, $phrase) {
+                    foreach ($columns as $column) {
+                        $candidate->orWhere($column, 'LIKE', '%'.$phrase.'%');
+                    }
+                });
+                $words = array_values(array_unique(array_filter(
+                    preg_split('/[\s\p{P}\p{S}]+/u', $phrase) ?: [],
+                    fn ($word) => mb_strlen($word) >= 2,
+                )));
+                if (count($words) < 2 || count($words) > 8) {
+                    continue;
+                }
+                $matches->orWhere(function ($allWords) use ($columns, $words) {
+                    foreach ($words as $word) {
+                        $allWords->where(function ($oneWord) use ($columns, $word) {
+                            foreach ($columns as $column) {
+                                $oneWord->orWhere($column, 'LIKE', '%'.$word.'%');
+                            }
+                        });
                     }
                 });
             }
