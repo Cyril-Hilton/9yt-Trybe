@@ -43,7 +43,11 @@ class VenueCalendarIndex
                     // navigation. They are not individual announcements, and
                     // can fill the entire bounded detail budget before a real
                     // /event/<slug>/ link is reached.
-                    || preg_match('~^/(?:events?|calendar)/(?:\d{4}-\d{2}-\d{2}|list|month|week|day|today|season|subscriptions|groups|rush-tickets)/?$~iD', $path)
+                    || preg_match('~^/(?:events?|calendar)/(?:\d{4}-\d{2}-\d{2}|list|month|week|day|today)/?$~iD', $path)
+                    // Navigation and sales pages can appear before every show
+                    // in an official calendar. Do not spend the bounded detail
+                    // probes on them or let them displace actual announcements.
+                    || preg_match('~^/(?:events?|calendar)/(?:accessibility|about|faq|faqs|membership|memberships|season|season-tickets|subscription|subscriptions|groups|group-sales|rush-tickets|gift-cards|donate|support-us)/?$~iD', $path)
                     // Navigation links such as /shows/calendar/ are indexes,
                     // not event details. Their empty JSON-LD must not poison
                     // an otherwise valid refresh cycle.

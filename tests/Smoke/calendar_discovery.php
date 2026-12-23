@@ -1400,6 +1400,42 @@ $assert($eventsAndShowsProof['definition']['format'] === 'venue-index-jsonld'
     && $eventsAndShowsProof['definition']['url'] === 'https://venue-shows.example.com/eventsandshows'
     && count($eventsAndShowsProof['rows']) === 1,
     'An official eventsandshows index failed to lead to its future venue-bound detail pages.');
+$navVenue = [...$agendaVenue, 'id' => 'Q9913', 'website' => 'https://venue-nav.example.com/'];
+$navHome = '<html><script type="application/ld+json">'.json_encode($agendaPlace, JSON_THROW_ON_ERROR)
+    .'</script><a href="/events/">Events</a></html>';
+$navIndex = '<html><a href="/events/season/">Season</a>'
+    .'<a href="/events/subscriptions/">Subscriptions</a><a href="/events/groups/">Groups</a>'
+    .'<a href="/events/rush-tickets/">Rush tickets</a>'
+    .'<a href="/events/future-one/">First show</a><a href="/events/future-two/">Second show</a></html>';
+$navDetails = [];
+foreach (['future-one', 'future-two'] as $day => $slug) {
+    $url = 'https://venue-nav.example.com/events/'.$slug.'/';
+    $navDetails['/events/'.$slug.'/'] = '<html><script type="application/ld+json">'
+        .json_encode([...$announcement, '@id' => $url, 'url' => $url,
+            'name' => 'Agenda Club '.ucwords(str_replace('-', ' ', $slug)),
+            'startDate' => '2027-01-'.(26 + $day).'T20:00:00-05:00',
+            'endDate' => '2027-01-'.(26 + $day).'T22:00:00-05:00',
+            'location' => $agendaPlace, 'image' => null, 'offers' => null], JSON_THROW_ON_ERROR)
+        .'</script></html>';
+}
+$navLinks = app(App\Services\EventSources\VenueCalendarIndex::class)->details(
+    $navIndex, 'https://venue-nav.example.com/events/', 'venue-nav.example.com');
+$assert($navLinks === ['https://venue-nav.example.com/events/future-one/',
+    'https://venue-nav.example.com/events/future-two/'],
+    'Calendar sales and navigation links displaced official show details.');
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn ($request) => Http::response(match (parse_url($request->url(), PHP_URL_PATH) ?: '/') {
+    '/events/' => $navIndex,
+    '/events/future-one/', '/events/future-two/' => $navDetails[parse_url($request->url(), PHP_URL_PATH)],
+    default => $navHome,
+}));
+$navProof = app(App\Services\EventSources\VenueCalendarVerifier::class)->verify(
+    $navVenue, microtime(true) + 15, true);
+$assert($navProof['definition']['format'] === 'venue-index-jsonld'
+    && $navProof['definition']['url'] === 'https://venue-nav.example.com/events/'
+    && $navProof['rows'][0]['source_url'] === 'https://venue-nav.example.com/events/future-one/',
+    'Official show details were starved by preceding sales and navigation links.');
 $wixVenue = [...$agendaVenue, 'id' => 'Q991', 'website' => 'https://wix-calendar.example.com/'];
 $wixHome = '<html><script type="application/ld+json">'.json_encode($agendaPlace, JSON_THROW_ON_ERROR)
     .'</script><a href="/event-details/first-show">First</a>'
