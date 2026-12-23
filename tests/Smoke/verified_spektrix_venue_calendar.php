@@ -1,0 +1,126 @@
+<?php
+
+$root = getenv('TRYBE_APP_ROOT') ?: dirname(__DIR__, 2);
+require $root.'/vendor/autoload.php';
+$app = require $root.'/bootstrap/app.php';
+$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+use App\Services\EventSources\AnnouncedEventNormalizer;
+use App\Services\EventSources\EventFeedParser;
+use App\Services\EventSources\EventSourceFetcher;
+use App\Services\EventSources\VerifiedSpektrixVenueCalendar;
+
+$start = (new DateTimeImmutable('now', new DateTimeZone('Europe/London')))->modify('+30 days')->setTime(19, 30);
+$eventId = '270801ACJKLTTJJPKHPSDRDSVDJDCKDQQ';
+$instanceId = '454202ADRTGDGNBRDNBBCMSCPQDPQVBMV';
+$image = 'https://system.spektrix.com/beaconartscentre/files/21e95be2-1f15-4267-8954-2c6b5aa26931.jpg';
+$detail = 'https://www.beaconartscentre.co.uk/event/sample-show-270801/';
+$index = '<html><body><spektrix-basket-summary client-name="beaconartscentre"></spektrix-basket-summary>'
+    .'<div class="card"><h4 class="card-title">Sample Show</h4><a href="'.$detail.'">Book Now</a></div></body></html>';
+$event = ['id' => $eventId, 'name' => 'Sample Show', 'imageUrl' => $image,
+    'lastInstanceDateTime' => $start->format('Y-m-d\TH:i:s')];
+$instance = ['id' => $instanceId, 'event' => ['id' => $eventId],
+    'planId' => '801ARDQDDMGGJKKRTNTJBMCCMMBCPQKCR',
+    'start' => $start->format('Y-m-d\TH:i:s'),
+    'startUtc' => $start->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s'),
+    'cancelled' => false, 'isOnSale' => true];
+$venue = ['id' => '201AGBHDRLQHNHPHKKMPKLGPMDRDTDMVL',
+    'name' => 'Beacon Arts Centre', 'address' => 'Custom House Quay, Greenock, PA15 1HJ'];
+$plan = ['venue' => ['id' => $venue['id']]];
+$fetcher = new class($index, $event, $instance, $plan, $venue) extends EventSourceFetcher {
+    public array $requests = [];
+    public function __construct(private string $index, private array $event, private array $instance,
+        private array $plan, private array $venue) {}
+    public function fetch(array $definition): string
+    {
+        $url = $definition['url'] ?? '';
+        $this->requests[] = $url;
+        if (($definition['format'] ?? null) !== 'jsonld') {
+            throw new RuntimeException('Reader used an unreviewed request format.');
+        }
+        if ($url === 'https://www.beaconartscentre.co.uk/whats-on/') return $this->index;
+        if (str_contains($url, '/api/v3/events?')) return json_encode([$this->event], JSON_THROW_ON_ERROR);
+        if (str_contains($url, '/api/v3/venues/')) return json_encode($this->venue, JSON_THROW_ON_ERROR);
+        if (str_contains($url, '/api/v3/events/'.$this->event['id'].'/instances?')) return json_encode([$this->instance], JSON_THROW_ON_ERROR);
+        if (str_contains($url, '/api/v3/plans/')) return json_encode($this->plan, JSON_THROW_ON_ERROR);
+        throw new RuntimeException('Reader requested an unreviewed URL: '.$url);
+    }
+};
+$definition = config('event_sources.sources.beacon-arts-centre-spektrix');
+if (($definition['enabled'] ?? true) !== false || ($definition['auto_publish'] ?? true) !== false) {
+    throw new RuntimeException('Unreviewed Spektrix source was enabled.');
+}
+$adapter = app(VerifiedSpektrixVenueCalendar::class);
+$body = $adapter->fetch([...$definition, '_dry_run' => true], $fetcher);
+$defaults = [
+    'timezone' => $definition['default_timezone'], 'country_code' => $definition['default_country_code'],
+    'city' => $definition['default_city'], 'venue_name' => $definition['default_venue_name'],
+    'spektrix_client' => $definition['spektrix_client'], 'spektrix_venue_id' => $definition['spektrix_venue_id'],
+    'spektrix_venue_address' => $definition['spektrix_venue_address'],
+];
+$rows = $adapter->parse($body, $definition['url'], $defaults);
+if (count($rows) !== 1 || $rows[0]['start_date'] !== $start->format(DATE_ATOM)
+    || $rows[0]['source_url'] !== $detail || $rows[0]['artwork_url'] !== $image
+    || count($fetcher->requests) !== 5) {
+    throw new RuntimeException('Verified Spektrix fake HTTP path did not retain the exact venue event.');
+}
+$facts = app(AnnouncedEventNormalizer::class)->normalize($rows[0], $definition);
+if ($facts['city'] !== 'Greenock' || $facts['artwork_url'] !== $image
+    || $facts['external_ticket_url'] !== $detail || $facts['time_to_be_confirmed']) {
+    throw new RuntimeException('Verified Spektrix event failed the shared publication guard.');
+}
+$soldOut = json_decode($body, true, 32, JSON_THROW_ON_ERROR);
+$soldOut['records'][0]['instance']['isOnSale'] = false;
+$soldOutRows = $adapter->parse(json_encode($soldOut, JSON_THROW_ON_ERROR), $definition['url'], $defaults);
+if (count($soldOutRows) !== 1 || $soldOutRows[0]['source_url'] !== $detail
+    || $soldOutRows[0]['external_ticket_url'] !== null) {
+    throw new RuntimeException('A sold-out show was omitted or incorrectly marked as bookable.');
+}
+$parser = app(EventFeedParser::class);
+if (count($parser->parse($body, 'verified-spektrix-venue', $definition['url'], $defaults)) !== 1) {
+    throw new RuntimeException('Verified Spektrix event did not pass the source parser.');
+}
+$payload = json_decode($body, true, 32, JSON_THROW_ON_ERROR);
+foreach ([
+    ['event', 'imageUrl', ''],
+    ['venue', 'address', 'Other Street'],
+    ['instance', 'startUtc', '2030-01-01T00:00:00'],
+    ['instance', 'cancelled', true],
+    ['record', 'detail', 'https://unrelated.example/event/sample-show-270801/'],
+] as [$section, $key, $value]) {
+    $altered = $payload;
+    if ($section === 'record') $altered['records'][0][$key] = $value;
+    else $altered['records'][0][$section][$key] = $value;
+    try {
+        $adapter->parse(json_encode($altered, JSON_THROW_ON_ERROR), $definition['url'], $defaults);
+        throw new RuntimeException('An ambiguous venue, artwork, time or link was accepted.');
+    } catch (RuntimeException $exception) {
+        if (! str_contains($exception->getMessage(), 'No complete upcoming venue-bound')) throw $exception;
+    }
+}
+$citizens = config('event_sources.sources.citizens-theatre-spektrix');
+if (($citizens['enabled'] ?? true) !== false || ($citizens['auto_publish'] ?? true) !== false) {
+    throw new RuntimeException('The second reviewed Spektrix source was enabled.');
+}
+$citizensPayload = $payload;
+$citizensPayload['client'] = 'citizenstheatre';
+$citizensPayload['site_client'] = 'citizenstheatre';
+$citizensPayload['page'] = $citizens['url'];
+$citizensPayload['venue_id'] = $citizens['spektrix_venue_id'];
+$citizensPayload['records'][0]['event']['imageUrl'] =
+    'https://system.spektrix.com/citizenstheatre/files/d3c487cb-3f53-4e09-9b94-fd719a333644.jpg';
+$citizensPayload['records'][0]['plan']['venue']['id'] = $citizens['spektrix_venue_id'];
+$citizensPayload['records'][0]['venue'] = ['id' => $citizens['spektrix_venue_id'],
+    'name' => 'Citizens Theatre', 'address' => $citizens['spektrix_venue_address']];
+$citizensPayload['records'][0]['detail'] = 'https://citz.co.uk/whats-on/sample-show/';
+$citizensDefaults = ['timezone' => 'Europe/London', 'country_code' => 'GB',
+    'city' => 'Glasgow', 'venue_name' => 'Citizens Theatre',
+    'spektrix_client' => 'citizenstheatre', 'spektrix_venue_id' => $citizens['spektrix_venue_id'],
+    'spektrix_venue_address' => $citizens['spektrix_venue_address']];
+$citizensRows = $adapter->parse(json_encode($citizensPayload, JSON_THROW_ON_ERROR),
+    $citizens['url'], $citizensDefaults);
+if (count($citizensRows) !== 1 || $citizensRows[0]['city'] !== 'Glasgow'
+    || $citizensRows[0]['source_url'] !== 'https://citz.co.uk/whats-on/sample-show/') {
+    throw new RuntimeException('The Citizens Theatre venue proof was not retained.');
+}
+echo "PASS guarded Spektrix official programme and fake HTTP publication proof\n";

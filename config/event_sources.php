@@ -934,6 +934,41 @@ $config['sources']['movistar-arena-madrid-official'] = [
     'adapter_note' => 'The official filtered programme gives one card per explicitly dated Movistar Arena Madrid session, with an ISO timestamp, matching printed date and clock, same-host event detail and same-card first-party poster. Range dates, N/D times, other venues, cancelled and postponed cards are held. The official help page gives Avenida Felipe II, s/n, Madrid; the official event detail gives the 28009 postcode. Booking points to the first-party detail only when the card itself advertises buying tickets. Production read-only verified-source dry run on 23 December 2026 projected 98 creates, no importer errors, and 33 incomplete or ambiguous cards held; count only after a clean full refresh.',
 ];
 
+$config['sources']['beacon-arts-centre-spektrix'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'name' => 'Beacon Arts Centre official programme',
+    'url' => 'https://www.beaconartscentre.co.uk/whats-on/',
+    'pages' => [
+        'https://www.beaconartscentre.co.uk/whats-on/page/2/',
+        'https://www.beaconartscentre.co.uk/whats-on/page/3/',
+        'https://www.beaconartscentre.co.uk/whats-on/page/4/',
+        'https://www.beaconartscentre.co.uk/whats-on/page/5/',
+    ],
+    'format' => 'verified-spektrix-venue', 'spektrix_client' => 'beaconartscentre',
+    'spektrix_venue_id' => '201AGBHDRLQHNHPHKKMPKLGPMDRDTDMVL',
+    'spektrix_venue_address' => 'Custom House Quay, Greenock, PA15 1HJ',
+    'default_timezone' => 'Europe/London', 'default_country_code' => 'GB',
+    'default_city' => 'Greenock', 'default_venue_name' => 'Beacon Arts Centre',
+    'allowed_hosts' => ['www.beaconartscentre.co.uk'], 'ticket_hosts' => ['www.beaconartscentre.co.uk'],
+    'artwork_hosts' => ['system.spektrix.com'],
+    'artwork_host_path_prefixes' => ['system.spektrix.com' => '/beaconartscentre/files/'],
+    'adapter_note' => 'Disabled pending full fixture and repeated live refresh. Official programme links Spektrix client beaconartscentre; the public venue API confirms Beacon Arts Centre at Custom House Quay, Greenock, PA15 1HJ. Only first-party linked event details and exact future noncancelled instances with venue-plan and specific account image proof qualify.',
+];
+$config['sources']['citizens-theatre-spektrix'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'name' => 'Citizens Theatre official programme',
+    'url' => 'https://citz.co.uk/whats-on/',
+    'format' => 'verified-spektrix-venue', 'spektrix_client' => 'citizenstheatre',
+    'spektrix_venue_id' => '1001ADGKSHLJDTDBJQTBMGLLJRLBJCMNN',
+    'spektrix_venue_address' => '119 Gorbals Street, G5 9DS',
+    'default_timezone' => 'Europe/London', 'default_country_code' => 'GB',
+    'default_city' => 'Glasgow', 'default_venue_name' => 'Citizens Theatre',
+    'allowed_hosts' => ['citz.co.uk'], 'ticket_hosts' => ['citz.co.uk'],
+    'artwork_hosts' => ['system.spektrix.com'],
+    'artwork_host_path_prefixes' => ['system.spektrix.com' => '/citizenstheatre/files/'],
+    'adapter_note' => 'Disabled pending full fixture and repeated live refresh. Official programme links Spektrix client citizenstheatre; the public venue API confirms Citizens Theatre at 119 Gorbals Street, G5 9DS. Only first-party linked event details and exact future noncancelled instances with venue-plan and specific account image proof qualify.',
+];
+
 foreach ([
     'folies-bergere-hubber' => [
         'host' => 'www.foliesbergere.com', 'name' => 'Folies Bergère',
