@@ -893,7 +893,8 @@ $config['sources']['zenith-caen-official'] = [
 ];
 
 $config['sources']['casa-da-musica-official'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-23T19:45:30Z',
     'name' => 'Casa da Música official session agenda',
     'url' => 'https://casadamusica.com/agenda/', 'format' => 'casa-da-musica-public',
     'default_timezone' => 'Europe/Lisbon', 'default_country_code' => 'PT',
@@ -901,7 +902,7 @@ $config['sources']['casa-da-musica-official'] = [
     'allowed_hosts' => ['casadamusica.com'], 'ticket_hosts' => ['casadamusica.com'],
     'artwork_hosts' => ['casadamusica.com'],
     'artwork_host_path_prefixes' => ['casadamusica.com' => '/wp-content/uploads/'],
-    'adapter_note' => 'Disabled pending source checks. The exact first-party agenda supplies session timestamps, room names, event detail pages, event images, and booking links. Only bounded upcoming cards at Casa da Música are eligible; one page is never counted as a healthy source until a real refresh succeeds.',
+    'adapter_note' => 'The official five-page agenda exposes exact session timestamps, named Casa da Música rooms, first-party event detail pages, specific first-party artwork, and same-host booking links. A live read-only PHP parse on 23 December 2026 validated 58 distinct upcoming rows and held two incomplete cards. Count this source as healthy only after a clean full production refresh and approved future listings.',
 ];
 
 foreach ([

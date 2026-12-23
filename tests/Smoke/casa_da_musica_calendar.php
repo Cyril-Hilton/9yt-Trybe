@@ -10,6 +10,12 @@ use App\Services\EventSources\CasaDaMusicaCalendar;
 use App\Services\EventSources\EventFeedParser;
 
 $defaults = ['timezone' => 'Europe/Lisbon', 'country_code' => 'PT', 'city' => 'Porto', 'venue_name' => 'Casa da Música'];
+$source = config('event_sources.sources.casa-da-musica-official');
+if (! ($source['enabled'] ?? false) || ! ($source['fetch_enabled'] ?? false)
+    || ! ($source['official'] ?? false) || ! ($source['auto_publish'] ?? false)
+    || empty($source['verified_at'])) {
+    throw new RuntimeException('Reviewed Casa da Música source is not enabled for verified automatic refresh.');
+}
 $reference = new DateTimeImmutable('2026-12-23 12:00:00', new DateTimeZone('Europe/Lisbon'));
 $card = static function (string $name, string $wall, string $room, string $slug, string $art,
     bool $booking = true): string {
