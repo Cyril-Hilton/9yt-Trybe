@@ -55,8 +55,8 @@ foreach ([
     $assert($adapter->fromPages($index, [$url => $bad]) === [], 'A conflicting detail passed review.');
 }
 $source = app(ConfiguredEventSources::class)->definition('tennessee-theatre-knoxville');
-$assert($source['enabled'] === false && $source['fetch_enabled'] === false && $source['auto_publish'] === false,
-    'Unreviewed source was activated.');
+$assert($source['enabled'] === true && $source['fetch_enabled'] === true && $source['auto_publish'] === true
+    && ! empty($source['verified_at']), 'The reviewed source is not configured to refresh.');
 $facts = app(AnnouncedEventNormalizer::class)->normalize($rows[0], $source);
 $assert($facts['city'] === 'Knoxville' && $facts['country_code'] === 'US'
     && $facts['artwork_url'] === $image && $facts['time_to_be_confirmed'] === false,

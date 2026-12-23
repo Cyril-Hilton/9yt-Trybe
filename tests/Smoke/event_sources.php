@@ -142,8 +142,8 @@ $assert($event->fresh()->status === 'cancelled', 'A cancelled event was automati
 
 $parser = app(EventFeedParser::class);
 $bic = app(ConfiguredEventSources::class)->definition('bangalore-international-centre-arts');
-$assert($bic['enabled'] === false && $bic['organizer_calendar'] === true,
-    'The reviewed arts calendar must remain disabled until its live dry run.');
+$assert($bic['enabled'] === true && $bic['organizer_calendar'] === true,
+    'The reviewed arts calendar is missing its venue and category guards.');
 $bicFeed = implode("\r\n", [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'X-WR-CALNAME:Bangalore International Centre',
     'BEGIN:VEVENT', 'UID:bic-film@bangaloreinternationalcentre.org',

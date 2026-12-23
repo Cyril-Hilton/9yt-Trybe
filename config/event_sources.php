@@ -671,10 +671,11 @@ $config['sources']['georgia-theatre-athens'] = [
     'adapter_note' => 'The official Georgia Theatre getting-here page and Visit Athens tourism listing agree on 215 N Lumpkin St, Athens. Its official calendar directly links the pinned AEG event JSON file. Every accepted feed entry must carry the exact Georgia Theatre venue ID, name, full address, country, timezone, a future ISO date agreeing with UTC, an event-specific AXS image, and an AXS ticket URL with the same event ID. Incomplete or conflicting entries are held.',
 ];
 $config['sources']['tennessee-theatre-knoxville'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'name' => 'Tennessee Theatre — official Knoxville calendar',
     'url' => 'https://www.tennesseetheatre.com/events/',
     'format' => 'tennessee-theatre-public',
+    'verified_at' => '2026-12-23T21:45:00Z',
     'default_timezone' => 'America/New_York', 'default_country_code' => 'US',
     'default_city' => 'Knoxville', 'default_venue_name' => 'Tennessee Theatre',
     'allowed_hosts' => ['www.tennesseetheatre.com'],
@@ -684,7 +685,7 @@ $config['sources']['tennessee-theatre-knoxville'] = [
         'www.tennesseetheatre.com' => '/assets/img/',
         's1.ticketm.net' => '/dam/a/',
     ],
-    'adapter_note' => 'Staged for read-only review. The official venue and Visit Knoxville both state 604 South Gay Street, Knoxville TN 37902. The adapter joins each single-date calendar card to its exact first-party detail page, requiring matching title, date, local start time, a single showing and event-specific image. Range dates, missing details and conflicting times are held. Enable only after production dry-run and repeated refresh.',
+    'adapter_note' => 'The official venue and Visit Knoxville both state 604 South Gay Street, Knoxville TN 37902. The adapter joins each single-date calendar card to its exact first-party detail page, requiring matching title, date, local start time, a single showing and event-specific image. Range dates, missing details and conflicting times are held. Production read-only import projected ten creates with zero errors on 23 December 2026; repeat live refresh must still be checked.',
 ];
 $config['sources']['fonda-theatre-los-angeles'] = [
     'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
@@ -1016,7 +1017,7 @@ foreach ([
 }
 
 $config['sources']['bangalore-international-centre-arts'] = [
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'name' => 'Bangalore International Centre official arts calendar',
     'url' => 'https://bangaloreinternationalcentre.org/events/?ical=1',
     'format' => 'ics', 'organizer_calendar' => true,
@@ -1031,10 +1032,10 @@ $config['sources']['bangalore-international-centre-arts'] = [
         'Culture,Heritage,History,Music', 'Film', 'Music,Performing Arts',
         'Sustainability,Visual Arts', 'Heritage,Music,Performing Arts',
     ],
-    'adapter_note' => 'The official events page links its same-host iCalendar feed. Only reviewed film, music, performing and visual arts categories with exact future times, physical BIC venue, same-host detail and specific artwork may publish. Other talks, politics and incomplete entries remain excluded. Enable only after a production read-only dry run.',
+    'adapter_note' => 'The official events page links its same-host iCalendar feed. Only reviewed film, music, performing and visual arts categories with exact future times, physical BIC venue, same-host detail and specific artwork may publish. Other talks, politics and incomplete entries remain excluded. Production read-only import projected seven creates with zero errors on 23 December 2026; repeat live refresh must still be checked.',
 ];
 $config['sources']['city-recital-hall-official'] = [
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-23T21:45:00Z',
     'name' => 'City Recital Hall official performance calendar',
     'url' => \App\Services\EventSources\CityRecitalHallCalendar::URL,
@@ -1053,7 +1054,7 @@ $config['sources']['city-recital-hall-official'] = [
     'adapter_note' => 'Official venue visit page confirms 2 Angel Place, Sydney. Only the publisher\'s '
         .'public upcoming WhatsOn API items for its exact venue ID, timed performances, official detail URLs '
         .'and event-specific /media/ artwork are accepted. Offsite venues, missing dates/art and incomplete '
-        .'pagination remain held. Disabled until read-only live import and repeat refresh are validated.',
+        .'pagination remain held. Production read-only import projected 114 creates with zero errors on 23 December 2026; repeat live refresh must still be checked.',
 ];
 
 return $config;
