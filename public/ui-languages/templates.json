@@ -38,5 +38,8 @@
   ":trybe_value_1 unique",
   ":trybe_value_1 orders",
   ":trybe_value_1 completed",
-  ":trybe_value_1 badge:trybe_value_2 scheduled"
+  ":trybe_value_1 badge:trybe_value_2 scheduled",
+  "Your daily culture mix. :trybe_value_0 stories from the cached English feed.",
+  "International culture. :trybe_value_0 stories from the cached English feed.",
+  "Local focus: :trybe_value_0. :trybe_value_1 stories from the cached English feed."
 ]
