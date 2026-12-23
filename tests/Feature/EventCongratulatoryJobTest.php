@@ -122,6 +122,8 @@ class EventCongratulatoryJobTest extends TestCase
         $this->assertSame(1, DB::table('event_payouts')->count());
         $this->assertNull(DB::table('event_payouts')->value('congratulatory_email_sent_at'));
 
+        $this->app->forgetInstance('mail.manager');
+        Mail::clearResolvedInstance('mail.manager');
         Mail::fake();
         $this->assertSame(0, Artisan::call('events:send-congratulatory-emails'));
         $this->assertSame(1, DB::table('event_payouts')->count());
