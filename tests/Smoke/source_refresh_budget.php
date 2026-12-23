@@ -426,6 +426,16 @@ $assert(Artisan::call($job) === 0
     && in_array('https://calendar.example.com/priority-many/4', array_slice($priorityFetcher->urls, $firstRequests), true)
     && EventSource::where('key', 'like', 'b-priority-fast-%')->count() === 6,
     'An unfinished first refresh waited behind new sources or starved the fair rotation.');
+$oldSuccess = EventSource::where('key', 'a-priority-many')->firstOrFail();
+$oldSuccess->update(['last_succeeded_at' => '2026-12-05 23:00:00']);
+$nextRequests = count($priorityFetcher->urls);
+Carbon::setTestNow('2026-12-06 13:30:00 UTC');
+CarbonImmutable::setTestNow(Carbon::now());
+$assert(Artisan::call($job) === 0
+    && in_array('https://calendar.example.com/priority-many/7', array_slice($priorityFetcher->urls, $nextRequests), true)
+    && EventSource::where('key', 'a-priority-many')->firstOrFail()->last_succeeded_at->toDateTimeString() === '2026-12-06 13:30:00'
+    && EventSource::where('key', 'like', 'b-priority-fast-%')->count() === 9,
+    'A stale completed source did not finish its saved cycle beside the fair rotation.');
 $app->instance(EventSourceFetcher::class, $realFetcher);
 $heldLock = Cache::lock('events:refresh-sources', 90);
 $heldLock->get();

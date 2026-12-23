@@ -188,13 +188,15 @@ class RefreshEventSources extends Command
         }
         usort($keys, fn ($left, $right) => [($lastFetched[$left] ?? 0), $left] <=> [($lastFetched[$right] ?? 0), $right]);
 
-        // A verified source with a long index may need several bounded passes
-        // before its first completed refresh. Reserve one slot for such a
-        // saved, due cycle; the remaining slots keep oldest-attempt fairness.
+        // A long index may need several bounded passes to complete. Reserve
+        // one slot for a saved, due partial cycle before its first success or
+        // when its previous completed refresh is at least twelve hours old.
+        // The remaining slots keep oldest-attempt fairness.
         if ($limit > 1) {
             foreach ($keys as $key) {
                 $source = $sourceRows->get($key);
-                if (! $source || $source->last_succeeded_at || ! $source->last_fetched_at
+                if (! $source || ! $source->last_fetched_at
+                    || ($source->last_succeeded_at && $source->last_succeeded_at->getTimestamp() > now('UTC')->subHours(12)->timestamp)
                     || ($lastFetched[$key] ?? 0) > now('UTC')->subMinutes(5)->timestamp) {
                     continue;
                 }
