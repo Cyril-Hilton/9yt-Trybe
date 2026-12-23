@@ -936,6 +936,22 @@ DB::table('venue_calendar_candidates')->insert(['host' => 'other-german.example.
     'created_at' => now()->subDays(2), 'updated_at' => now()->subDays(2)]);
 $assert(collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 10))->contains(fn ($venue) => $venue['id'] === $unrelatedGerman['id']),
     'The microdata verifier did not give a previously incomplete official announcement a bounded retry.');
+$recentFrench = ['id' => 'Q1193', 'name' => 'Recent French Hall', 'aliases' => [],
+    'website' => 'https://recent-french.example.com/', 'country_code' => 'FR', 'country_name' => 'France',
+    'latitude' => 48.6, 'longitude' => 7.7];
+$olderFrench = [...$recentFrench, 'id' => 'Q1194', 'name' => 'Older French Hall',
+    'website' => 'https://older-french.example.com/'];
+foreach ([[$olderFrench, now()->subDays(3)], [$recentFrench, now()->subDays(1)]] as [$heldVenue, $attemptedAt]) {
+    DB::table('venue_calendar_candidates')->insert(['host' => parse_url($heldVenue['website'], PHP_URL_HOST),
+        'provider_item' => $heldVenue['id'], 'official_url' => $heldVenue['website'],
+        'country_code' => 'FR', 'status' => 'needs_review', 'attempted_at' => $attemptedAt,
+        'provider_evidence' => json_encode([...$heldVenue, 'verifier_revision' => 20], JSON_THROW_ON_ERROR),
+        'review_reason' => 'No complete, upcoming venue-bound Event announcements were verified.',
+        'created_at' => $attemptedAt, 'updated_at' => $attemptedAt]);
+}
+$assert(($retryMethod->invoke(app(VenueCalendarDiscovery::class), 1)[0]['id'] ?? null) === $recentFrench['id'],
+    'A recently observed French calendar hold was not prioritized for the revised French path verifier.');
+DB::table('venue_calendar_candidates')->whereIn('host', ['recent-french.example.com', 'older-french.example.com'])->delete();
 $addressRetryVenue = [...$retryVenue, 'id' => 'Q283', 'website' => 'https://address-retry.example.com/'];
 DB::table('venue_calendar_candidates')->insert(['host' => 'address-retry.example.com',
     'provider_item' => $addressRetryVenue['id'], 'official_url' => $addressRetryVenue['website'],

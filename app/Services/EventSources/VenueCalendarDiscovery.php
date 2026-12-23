@@ -353,7 +353,12 @@ class VenueCalendarDiscovery
             // identity holds, try exact address mismatches before generic
             // name/deadline holds: only those can benefit from the new
             // independently named forward venue lookup.
-            ->when(! $identityOnly, fn ($query) => $query->orderByRaw("CASE WHEN review_reason = 'No complete, upcoming venue-bound Event announcements were verified.' THEN 0 WHEN review_reason LIKE 'Source returned HTTP 404%' OR review_reason LIKE 'Source returned HTTP 410%' THEN 1 WHEN review_reason LIKE '%address_field_mismatch_postcode%' OR review_reason LIKE '%address_field_mismatch_street%' OR review_reason LIKE '%street_or_number%' THEN 2 WHEN country_code = 'DE' AND review_reason LIKE 'Structured venue name%' THEN 3 ELSE 4 END"))
+            ->when(! $identityOnly, fn ($query) => $query
+                // French index/detail paths changed in revision 25. Check
+                // recently observed French calendar holds first, while the
+                // ordinary quota and alternate fresh-market turn still apply.
+                ->orderByRaw("CASE WHEN country_code = 'FR' AND review_reason = 'No complete, upcoming venue-bound Event announcements were verified.' THEN 0 WHEN review_reason = 'No complete, upcoming venue-bound Event announcements were verified.' THEN 1 WHEN review_reason LIKE 'Source returned HTTP 404%' OR review_reason LIKE 'Source returned HTTP 410%' THEN 2 WHEN review_reason LIKE '%address_field_mismatch_postcode%' OR review_reason LIKE '%address_field_mismatch_street%' OR review_reason LIKE '%street_or_number%' THEN 3 WHEN country_code = 'DE' AND review_reason LIKE 'Structured venue name%' THEN 4 ELSE 5 END")
+                ->orderByRaw("CASE WHEN country_code = 'FR' AND review_reason = 'No complete, upcoming venue-bound Event announcements were verified.' THEN attempted_at END DESC"))
             ->when($identityOnly, fn ($query) => $query->orderByRaw("CASE WHEN review_reason LIKE '%address_field_mismatch_postcode%' OR review_reason LIKE '%address_field_mismatch_street%' OR review_reason LIKE '%street_or_number%' THEN 0 ELSE 1 END"))
             ->orderByDesc('id')->limit(50)->get();
         $venues = [];
