@@ -48,8 +48,8 @@ $fetcher = new class($index, $event, $instance, $plan, $venue) extends EventSour
     }
 };
 $definition = config('event_sources.sources.beacon-arts-centre-spektrix');
-if (($definition['enabled'] ?? true) !== false || ($definition['auto_publish'] ?? true) !== false) {
-    throw new RuntimeException('Unreviewed Spektrix source was enabled.');
+if (($definition['enabled'] ?? false) !== true || ($definition['auto_publish'] ?? false) !== true) {
+    throw new RuntimeException('Verified Spektrix source was not enabled.');
 }
 $adapter = app(VerifiedSpektrixVenueCalendar::class);
 $body = $adapter->fetch([...$definition, '_dry_run' => true], $fetcher);
@@ -103,8 +103,8 @@ foreach ([
     }
 }
 $citizens = config('event_sources.sources.citizens-theatre-spektrix');
-if (($citizens['enabled'] ?? true) !== false || ($citizens['auto_publish'] ?? true) !== false) {
-    throw new RuntimeException('The second reviewed Spektrix source was enabled.');
+if (($citizens['enabled'] ?? false) !== true || ($citizens['auto_publish'] ?? false) !== true) {
+    throw new RuntimeException('The second verified Spektrix source was not enabled.');
 }
 $citizensPayload = $payload;
 $citizensPayload['client'] = 'citizenstheatre';

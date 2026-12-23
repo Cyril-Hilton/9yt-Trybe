@@ -935,7 +935,7 @@ $config['sources']['movistar-arena-madrid-official'] = [
 ];
 
 $config['sources']['beacon-arts-centre-spektrix'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'name' => 'Beacon Arts Centre official programme',
     'url' => 'https://www.beaconartscentre.co.uk/whats-on/',
     'pages' => [
@@ -949,13 +949,14 @@ $config['sources']['beacon-arts-centre-spektrix'] = [
     'spektrix_venue_address' => 'Custom House Quay, Greenock, PA15 1HJ',
     'default_timezone' => 'Europe/London', 'default_country_code' => 'GB',
     'default_city' => 'Greenock', 'default_venue_name' => 'Beacon Arts Centre',
+    'verified_at' => '2026-12-23T20:00:00Z',
     'allowed_hosts' => ['www.beaconartscentre.co.uk'], 'ticket_hosts' => ['www.beaconartscentre.co.uk'],
     'artwork_hosts' => ['system.spektrix.com'],
     'artwork_host_path_prefixes' => ['system.spektrix.com' => '/beaconartscentre/files/'],
-    'adapter_note' => 'Disabled pending full fixture and repeated live refresh. Official programme links Spektrix client beaconartscentre; the public venue API confirms Beacon Arts Centre at Custom House Quay, Greenock, PA15 1HJ. Only first-party linked event details and exact future noncancelled instances with venue-plan and specific account image proof qualify.',
+    'adapter_note' => 'Official programme links Spektrix client beaconartscentre; the public venue API confirms Beacon Arts Centre at Custom House Quay, Greenock, PA15 1HJ. Production read-only dry run on 23 December 2026 projected 22 first-page creates with no importer errors. Only first-party linked event details and exact future noncancelled instances with venue-plan and specific account image proof qualify.',
 ];
 $config['sources']['citizens-theatre-spektrix'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'name' => 'Citizens Theatre official programme',
     'url' => 'https://citz.co.uk/whats-on/',
     'format' => 'verified-spektrix-venue', 'spektrix_client' => 'citizenstheatre',
@@ -963,10 +964,11 @@ $config['sources']['citizens-theatre-spektrix'] = [
     'spektrix_venue_address' => '119 Gorbals Street, G5 9DS',
     'default_timezone' => 'Europe/London', 'default_country_code' => 'GB',
     'default_city' => 'Glasgow', 'default_venue_name' => 'Citizens Theatre',
+    'verified_at' => '2026-12-23T20:00:00Z',
     'allowed_hosts' => ['citz.co.uk'], 'ticket_hosts' => ['citz.co.uk'],
     'artwork_hosts' => ['system.spektrix.com'],
     'artwork_host_path_prefixes' => ['system.spektrix.com' => '/citizenstheatre/files/'],
-    'adapter_note' => 'Disabled pending full fixture and repeated live refresh. Official programme links Spektrix client citizenstheatre; the public venue API confirms Citizens Theatre at 119 Gorbals Street, G5 9DS. Only first-party linked event details and exact future noncancelled instances with venue-plan and specific account image proof qualify.',
+    'adapter_note' => 'Official programme links Spektrix client citizenstheatre; the public venue API confirms Citizens Theatre at 119 Gorbals Street, G5 9DS. Production read-only dry run on 23 December 2026 projected 38 creates with no importer errors and held two incomplete records. Only first-party linked event details and exact future noncancelled instances with venue-plan and specific account image proof qualify.',
 ];
 
 foreach ([
