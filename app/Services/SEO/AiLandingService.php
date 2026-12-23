@@ -20,13 +20,13 @@ class AiLandingService
 
     public function generateCategoryLanding(string $category, array $eventTitles): array
     {
-        $key = 'ai:landing:category:' . md5($category . '|' . implode('|', $eventTitles));
+        $key = 'ai:landing:category:v2:' . md5($category . '|' . implode('|', $eventTitles));
 
         return $this->cachedOrFallback($key, [
             'headline' => "{$category} Events",
             'intro' => "Explore upcoming {$category} events, compare venues and dates, and book tickets through 9yt !Trybe.",
             'meta_title' => "{$category} Events & Tickets | 9yt !Trybe",
-            'meta_description' => "Discover upcoming {$category} events in Ghana. Browse dates, venues, organizers, and ticket options on 9yt !Trybe.",
+            'meta_description' => "Discover upcoming {$category} events. Browse dates, venues, organizers, and ticket options on 9yt !Trybe.",
         ]);
     }
 

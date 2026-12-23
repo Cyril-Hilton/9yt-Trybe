@@ -62,6 +62,7 @@ jobs:
           php tests/Smoke/zenith_caen_calendar.php
           php tests/Smoke/sitemap_invalidation.php
           php tests/Smoke/growth_metrics_visits.php
+          php tests/Smoke/seo_landing_geography.php
       - name: Run application tests
         run: php artisan test
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020

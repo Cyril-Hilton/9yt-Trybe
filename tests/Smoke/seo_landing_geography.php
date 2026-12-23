@@ -25,6 +25,13 @@ $assert(str_contains($region['meta_description'], 'Berlin')
     && ! str_contains($region['meta_description'], 'Ghana'),
     'A worldwide region landing retained the false Ghana claim or an old cached description.');
 
+$oldCategoryKey = 'ai:landing:category:'.md5('Jazz|'.implode('|', $titles));
+Cache::put($oldCategoryKey, ['meta_description' => 'Discover upcoming Jazz events in Ghana.'], 60);
+$category = $service->generateCategoryLanding('Jazz', $titles);
+$assert(str_contains($category['meta_description'], 'Jazz')
+    && ! str_contains($category['meta_description'], 'Ghana'),
+    'A non-Ghana category landing retained the false Ghana claim or an old cached description.');
+
 foreach (['Today', 'This Weekend'] as $label) {
     $oldTimeKey = 'ai:landing:time:'.md5($label.'|'.implode('|', $titles));
     Cache::put($oldTimeKey, [
