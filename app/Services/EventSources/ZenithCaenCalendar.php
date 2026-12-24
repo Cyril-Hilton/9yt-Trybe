@@ -107,7 +107,10 @@ final class ZenithCaenCalendar
         if ($title === '' || mb_strlen($title) > 191 || $detail === null
             || ! preg_match('~^https://zenith-caen\.fr/app/uploads/20\d{2}/\d{2}/[a-zA-Z0-9_.%-]+\.(?:jpe?g|png|webp)$~iD', $image)
             || ! EventArtwork::isSpecific($image)
-            || preg_match('/(?<![\p{L}\p{N}])(?:annul|report)[ée]{1,2}(?![\p{L}\p{N}])/iu', $this->plain($card->textContent))) {
+            // DOM textContent can concatenate adjacent links and labels without
+            // a space; a leading word boundary would miss “reporté” there.
+            || preg_match('/(?:annul|report)[ée]{1,2}(?![\p{L}\p{N}])/iu', $title)
+            || preg_match('/(?:annul|report)[ée]{1,2}(?![\p{L}\p{N}])/iu', $this->plain($card->textContent))) {
             return null;
         }
         if (! preg_match('/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) ([1-9]|[12]\d|3[01]) (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) (20\d{2}) à ([1-9]|1\d|2[0-3])h([0-5]\d)?$/iu',
