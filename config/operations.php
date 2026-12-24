@@ -1,6 +1,8 @@
 <?php
 return [
     'enabled' => env('OPERATIONS_AGENT_ENABLED', true),
+    // The ordinary supervisor checks the existing five-minute source job.
+    'source_refresh_watchdog_enabled' => env('OPERATIONS_SOURCE_REFRESH_WATCHDOG_ENABLED', true),
     'report_email' => env('OPERATIONS_REPORT_EMAIL', '9yttrybe@gmail.com'),
     'recommendation_email' => env('OPERATIONS_RECOMMENDATION_EMAIL', 'cyrilhilton11@gmail.com'),
     'escalation_email' => env('OPERATIONS_ESCALATION_EMAIL', 'cyrilhilton11@gmail.com'),
