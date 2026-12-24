@@ -6,11 +6,16 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
+use RuntimeException;
 
 class TestSeeder extends Seeder
 {
     public function run()
     {
+        if (app()->environment('production')) {
+            throw new RuntimeException('Demo accounts and events cannot be seeded in production.');
+        }
+
         // 1. Create OR Get Company
         $company = DB::table('companies')->where('slug', 'ferrari-events-global')->first();
         if ($company) {
