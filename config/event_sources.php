@@ -688,7 +688,8 @@ $config['sources']['tennessee-theatre-knoxville'] = [
     'adapter_note' => 'The official venue and Visit Knoxville both state 604 South Gay Street, Knoxville TN 37902. The adapter joins each single-date calendar card to its exact first-party detail page, requiring matching title, date, local start time, a single showing and event-specific image. Range dates, missing details and conflicting times are held. Production read-only import projected ten creates with zero errors on 23 December 2026; repeat live refresh must still be checked.',
 ];
 $config['sources']['qncc-ar-rayyan'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-24T18:45:00Z',
     'name' => 'Qatar National Convention Centre — official calendar',
     'url' => 'https://www.qncc.qa/event-calendar', 'format' => 'qncc-public',
     'default_timezone' => 'Asia/Qatar', 'default_country_code' => 'QA',
@@ -706,7 +707,7 @@ $config['sources']['qncc-ar-rayyan'] = [
         'independent_address_url' => 'https://www.qf.org.qa/community/qatar-national-convention-centre',
         'address_provider' => 'official-venue-and-qatar-foundation-v1',
     ],
-    'adapter_note' => 'Staged disabled. Official QNCC calendar publishes bounded Wix event records with exact UTC clock, Asia/Qatar zone, named Exhibition Hall, coordinates, image and detail slug. The reader checks each detail page canonical title, local date, time, hall and same event image. Past start dates and contradictory details are held. Qatar Foundation independently confirms the venue in Ar-Rayyan. Requires CI, production dry-run and repeat refresh before activation/counting.',
+    'adapter_note' => 'Official QNCC calendar publishes bounded Wix event records with exact UTC clock, Asia/Qatar zone, named Exhibition Hall, coordinates, image and detail slug. The reader checks each detail page canonical title, local date, time, hall and same event image. Past start dates and contradictory details are held. Qatar Foundation independently confirms the venue in Ar-Rayyan. Production dry run projected two complete events with no duplicates or importer errors; repeat live refresh is required before counting.',
 ];
 $config['sources']['fonda-theatre-los-angeles'] = [
     'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
@@ -1079,7 +1080,7 @@ $config['sources']['city-recital-hall-official'] = [
 ];
 
 $config['sources']['afas-live-official'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-23T22:15:00Z',
     'name' => 'AFAS Live official performance calendar',
     'url' => \App\Services\EventSources\AfasLiveCalendar::URL,
@@ -1090,15 +1091,16 @@ $config['sources']['afas-live-official'] = [
     'ticket_hosts' => ['www.afaslive.nl'],
     'artwork_hosts' => ['www.afaslive.nl'],
     'artwork_host_path_prefixes' => ['www.afaslive.nl' => '/files/Agenda/'],
-    'adapter_note' => 'Disabled pending production dry run and duplicate review. Official venue route page confirms '
+    'adapter_note' => 'Official venue route page confirms '
         .'Johan Cruijff Boulevard 590, 1101 DS Amsterdam. Only exact timed index cards whose current '
         .'same-host detail confirms title, date/time and event-specific first-party image are projected. '
         .'Unknown times, stale reused slugs and incomplete details remain held. At most eight distinct show '
-        .'details are fetched per refresh, with one-day cache. No ticket destination is inferred.',
+        .'details are fetched per refresh, with one-day cache. No ticket destination is inferred. Production '
+        .'dry run projected twenty complete events with no duplicates or importer errors; repeat live refresh is required before counting.',
 ];
 
 $config['sources']['hota-music-official'] = [
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-23T22:00:00Z',
     'name' => 'HOTA official Gold Coast music calendar',
     'url' => \App\Services\EventSources\HotaMusicCalendar::URL,
@@ -1116,7 +1118,8 @@ $config['sources']['hota-music-official'] = [
     'adapter_note' => 'The official contact page verifies 135 Bundall Road, Surfers Paradise. '
         .'Only five bounded music-category pages and their same-host event details are read. '
         .'An exact on-site room, publisher address, show date, local ticket time and specific HOTA artwork '
-        .'are required. Recurring and offsite shows stay held. Disabled pending live first and repeat review.',
+        .'are required. Recurring and offsite shows stay held. Production dry run projected sixteen complete '
+        .'events across four batches with no duplicates or importer errors; repeat live refresh is required before counting.',
 ];
 
 return $config;
