@@ -108,6 +108,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'afas-live-public') {
+                $adapter = app(AfasLiveCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'movistar-arena-public') {
                 $adapter = app(MovistarArenaMadridCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

@@ -1057,4 +1057,23 @@ $config['sources']['city-recital-hall-official'] = [
         .'pagination remain held. Production read-only import projected 114 creates with zero errors on 23 December 2026; repeat live refresh must still be checked.',
 ];
 
+$config['sources']['afas-live-official'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'verified_at' => '2026-12-23T22:15:00Z',
+    'name' => 'AFAS Live official performance calendar',
+    'url' => \App\Services\EventSources\AfasLiveCalendar::URL,
+    'format' => 'afas-live-public',
+    'default_timezone' => 'Europe/Amsterdam', 'default_country_code' => 'NL',
+    'default_city' => 'Amsterdam', 'default_venue_name' => 'AFAS Live',
+    'allowed_hosts' => ['www.afaslive.nl'],
+    'ticket_hosts' => ['www.afaslive.nl'],
+    'artwork_hosts' => ['www.afaslive.nl'],
+    'artwork_host_path_prefixes' => ['www.afaslive.nl' => '/files/Agenda/'],
+    'adapter_note' => 'Disabled pending production dry run and duplicate review. Official venue route page confirms '
+        .'Johan Cruijff Boulevard 590, 1101 DS Amsterdam. Only exact timed index cards whose current '
+        .'same-host detail confirms title, date/time and event-specific first-party image are projected. '
+        .'Unknown times, stale reused slugs and incomplete details remain held. At most eight distinct show '
+        .'details are fetched per refresh, with one-day cache. No ticket destination is inferred.',
+];
+
 return $config;
