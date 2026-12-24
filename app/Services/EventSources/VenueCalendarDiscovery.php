@@ -22,6 +22,10 @@ class VenueCalendarDiscovery
 
     private const FRESH_TURN_KEY = 'events:calendar-discovery:fresh-turn:v1';
 
+    // A provider batch returns at most 25 venues. Leave that much room in
+    // the pending queue while still giving new markets their alternate turn.
+    private const FRESH_QUEUE_MAX_BEFORE_BATCH = 125;
+
     // Recheck incomplete-calendar holds after exact www/bare-host detail URLs
     // and zero-offset venue times became verifiable. Retries remain bounded
     // by the daily host quota and run only once per held host.
@@ -110,7 +114,7 @@ class VenueCalendarDiscovery
         // Reserve every other bounded run for one new market search even when
         // a prior market left a large venue queue. Probe one fresh candidate
         // first, then preserve the existing queue in its original order.
-        if ($retryHost === null && $queue !== [] && count($queue) < 100 && $turn % 2 === 0
+        if ($retryHost === null && $queue !== [] && count($queue) <= self::FRESH_QUEUE_MAX_BEFORE_BATCH && $turn % 2 === 0
             && DB::table('venue_calendar_candidates')->whereDate('attempted_at', now()->toDateString())->count() < $limit
             && (int) $this->stateGet(self::BACKOFF_KEY, 0) <= now()->getTimestamp()) {
             try {

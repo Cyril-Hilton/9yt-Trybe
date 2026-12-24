@@ -1009,6 +1009,44 @@ DB::table('venue_calendar_candidates')->insert(['host' => 'address-retry.example
     'review_reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim.',
     'created_at' => now()->subDays(2), 'updated_at' => now()->subDays(2)]);
 $queuedFreshVenue = [...$addressRetryVenue, 'id' => 'Q284', 'website' => 'https://queued-fresh.example.com/'];
+$savedCursor = Cache::get('events:calendar-discovery:cursor:v1');
+$largeBacklog = [];
+for ($i = 0; $i < 108; $i++) {
+    $largeBacklog[] = [...$queuedFreshVenue, 'id' => 'Q'.(200000 + $i),
+        'website' => sprintf('https://backlog-%03d.example.com/', $i)];
+}
+Cache::forever('events:calendar-discovery:pending:v1', $largeBacklog);
+Cache::forever('events:calendar-discovery:fresh-turn:v1', 0);
+Cache::forget('events:calendar-discovery:provider-retry-after');
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn () => Http::response(['query' => ['search' => []]]));
+$assert(Artisan::call('events:discover-calendars', ['--max-candidates' => '1']) === 0
+    && Cache::get(VenueCalendarDiscovery::HEALTH_KEY)['provider_batches'] === 1
+    && count(Cache::get('events:calendar-discovery:pending:v1', [])) === 107
+    && (Cache::get('events:calendar-discovery:pending:v1')[0]['id'] ?? null) === $largeBacklog[1]['id'],
+    'A 108-host pending queue starved the bounded fresh-market turn or discarded queued venues.');
+DB::table('venue_calendar_candidates')->where('host', 'backlog-000.example.com')->delete();
+$overfullBacklog = [];
+for ($i = 0; $i < 126; $i++) {
+    $overfullBacklog[] = [...$queuedFreshVenue, 'id' => 'Q'.(300000 + $i),
+        'website' => sprintf('https://overfull-%03d.example.com/', $i)];
+}
+Cache::forever('events:calendar-discovery:pending:v1', $overfullBacklog);
+Cache::forever('events:calendar-discovery:fresh-turn:v1', 0);
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn () => Http::response(['query' => ['search' => []]]));
+$assert(Artisan::call('events:discover-calendars', ['--max-candidates' => '1']) === 0
+    && Cache::get(VenueCalendarDiscovery::HEALTH_KEY)['provider_batches'] === 0
+    && count(Cache::get('events:calendar-discovery:pending:v1', [])) === 125,
+    'A queue over the reserved capacity fetched more provider venues.');
+DB::table('venue_calendar_candidates')->where('host', 'overfull-000.example.com')->delete();
+if ($savedCursor === null) {
+    Cache::forget('events:calendar-discovery:cursor:v1');
+} else {
+    Cache::forever('events:calendar-discovery:cursor:v1', $savedCursor);
+}
 Cache::forever('events:calendar-discovery:pending:v1', [$queuedFreshVenue]);
 Cache::forever('events:calendar-discovery:fresh-turn:v1', 1);
 Http::swap(new Factory);
