@@ -216,6 +216,12 @@ class EventFeedParser
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->nextPageUrls = $adapter->nextPageUrls();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'teatro-colon-public') {
+                $adapter = app(TeatroColonCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->nextPageUrls = $adapter->nextPageUrls();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'bridgeworks-public') {
                 $adapter = app(BridgeworksCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

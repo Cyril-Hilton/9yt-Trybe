@@ -1146,4 +1146,24 @@ $config['sources']['auditorio-nacional-official'] = [
         .'At most eighty detail leads are processed in twenty resumable four-detail batches.',
 ];
 
+$config['sources']['teatro-colon-main-hall-official'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'verified_at' => '2026-12-24T19:20:00Z',
+    'name' => 'Teatro Colón official main-hall season',
+    'url' => \App\Services\EventSources\TeatroColonCalendar::URL,
+    'format' => 'teatro-colon-public',
+    'default_timezone' => 'America/Argentina/Buenos_Aires',
+    'default_country_code' => 'AR', 'default_city' => 'Buenos Aires',
+    'default_venue_name' => 'Teatro Colón · Sala principal',
+    'allowed_hosts' => ['teatrocolon.org.ar'], 'ticket_hosts' => ['teatrocolon.org.ar'],
+    'artwork_hosts' => ['teatrocolon.org.ar'],
+    'artwork_host_path_prefixes' => ['teatrocolon.org.ar' => '/wp-content/uploads/'],
+    'adapter_note' => 'Disabled pending live dry-run and repeat refresh. The official 2027 season has at most six '
+        .'pages of ten production cards. Only its main-hall cards with a matching first-party poster and '
+        .'detail URL are read. A detail must corroborate the Teatro Colón name, Tucumán 1171 entrance, '
+        .'2027 season, printed date and clock, matching mobile date text, and first-party OG artwork. '
+        .'The venue itself identifies Tucumán 1171 as a theatre entrance. Other halls, undated, '
+        .'offsite, cancelled and incomplete sessions are held. At most eighteen four-detail batches.',
+];
+
 return $config;

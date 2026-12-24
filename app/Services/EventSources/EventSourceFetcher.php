@@ -41,6 +41,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'auditorio-nacional-public') {
             return app(AuditorioNacionalCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'teatro-colon-public') {
+            return app(TeatroColonCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'georgia-theatre-axs') {
             return app(GeorgiaTheatreCalendar::class)->fetch($definition, $this);
         }

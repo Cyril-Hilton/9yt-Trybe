@@ -260,7 +260,7 @@ class RefreshEventSources extends Command
             $nextPage = $pages[$state['next_page']];
             $venueDetail = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'hubber-venue-public'], true)
                 && ! in_array($nextPage, $configuredPages, true);
-            $minimumFetchBudget = $venueDetail ? 8.5 : (in_array($definition['format'] ?? '', ['hota-music-public', 'auditorio-nacional-public'], true) ? 8.0 : 4.0);
+            $minimumFetchBudget = $venueDetail ? 8.5 : (in_array($definition['format'] ?? '', ['hota-music-public', 'auditorio-nacional-public', 'teatro-colon-public'], true) ? 8.0 : 4.0);
             if ($state['pending'] === null && $deadline - microtime(true) < $minimumFetchBudget) {
                 break;
             }
@@ -466,6 +466,16 @@ class RefreshEventSources extends Command
                         foreach ($parser->nextPageUrls() as $next) {
                             app(SourceUrlPolicy::class)->validate($next, $definition['allowed_hosts'] ?? []);
                             if (! in_array($next, $pages, true) && count($pages) < \App\Services\EventSources\AuditorioNacionalCalendar::MAX_BATCHES) {
+                                $pages[] = $next;
+                            }
+                        }
+                        $state['pages'] = $pages;
+                        $report['pages_total'] = count($pages);
+                    }
+                    if (($definition['format'] ?? '') === 'teatro-colon-public') {
+                        foreach ($parser->nextPageUrls() as $next) {
+                            app(SourceUrlPolicy::class)->validate($next, $definition['allowed_hosts'] ?? []);
+                            if (! in_array($next, $pages, true) && count($pages) < \App\Services\EventSources\TeatroColonCalendar::MAX_BATCHES) {
                                 $pages[] = $next;
                             }
                         }
