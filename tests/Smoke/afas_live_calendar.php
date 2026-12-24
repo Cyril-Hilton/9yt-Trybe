@@ -4,6 +4,10 @@ $root = getenv('TRYBE_APP_ROOT') ?: dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+set_exception_handler(static function (Throwable $exception): void {
+    fwrite(STDERR, 'FAIL '.get_class($exception).': '.$exception->getMessage()."\n");
+    exit(1);
+});
 
 use App\Services\EventSources\AfasLiveCalendar;
 use App\Services\EventSources\AnnouncedEventNormalizer;

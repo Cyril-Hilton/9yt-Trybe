@@ -75,7 +75,7 @@ final class QnccCalendar
             $local = $start ? $start->setTimezone(new DateTimeZone('Asia/Qatar')) : null;
             if (! is_string($url) || ! preg_match('~^https://www\.qncc\.qa/event-details/[a-z0-9-]+$~D', $url)
                 || ($row['id'] ?? null) !== 'qncc-'.substr(hash('sha256', $url), 0, 32) || isset($seen[$row['id']])
-                || ! is_string($image) || ! preg_match('~^https://static\.wixstatic\.com/media/[a-zA-Z0-9_~-]+\.(?:jpe?g|png|webp)$~iD', $image)
+                || ! is_string($image) || ! preg_match('#^https://static\.wixstatic\.com/media/[a-zA-Z0-9_~-]+\.(?:jpe?g|png|webp)$#iD', $image)
                 || ! EventArtwork::isSpecific($image) || ! is_string($row['title'] ?? null) || trim($row['title']) === ''
                 || mb_strlen($row['title']) > 191 || ! in_array($row['venue_name'] ?? null, [
                     'Qatar National Convention Centre — Exhibition Hall 3',
@@ -127,7 +127,7 @@ final class QnccCalendar
         if (! is_string($slug) || ! preg_match('/^[a-z0-9-]+$/D', $slug)
             || ! is_string($title) || trim($title) === '' || mb_strlen($title) > 191
             || preg_match('/cancel|postpon|resched/i', $title) || ($entry['status'] ?? null) !== 0 || ! is_string($image)
-            || ! preg_match('~^https://static\.wixstatic\.com/media/[a-zA-Z0-9_~-]+\.(?:jpe?g|png|webp)$~iD', $image)
+            || ! preg_match('#^https://static\.wixstatic\.com/media/[a-zA-Z0-9_~-]+\.(?:jpe?g|png|webp)$#iD', $image)
             || ! EventArtwork::isSpecific($image) || ! is_string($clock)
             || ! preg_match('/^20\d{2}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/D', $clock)
             || ($schedule['config']['scheduleTbd'] ?? true) !== false

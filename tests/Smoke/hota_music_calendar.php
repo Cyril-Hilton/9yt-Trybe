@@ -5,6 +5,10 @@ require $root.'/vendor/autoload.php';
 if (getenv('TRYBE_TEST_CLASS')) require getenv('TRYBE_TEST_CLASS');
 $app = require $root.'/bootstrap/app.php';
 $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+set_exception_handler(static function (Throwable $exception): void {
+    fwrite(STDERR, 'FAIL '.get_class($exception).': '.$exception->getMessage()."\n");
+    exit(1);
+});
 
 use App\Services\EventSources\AnnouncedEventNormalizer;
 use App\Services\EventSources\EventSourceFetcher;
@@ -101,4 +105,4 @@ try {
 } catch (RuntimeException $exception) {
     if (! str_contains($exception->getMessage(), 'continuation')) throw $exception;
 }
-echo "HOTA music fake HTTP and publication proof passed.\n";
+echo "PASS HOTA music fake HTTP and publication proof.\n";

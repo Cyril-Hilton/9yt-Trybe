@@ -11,6 +11,10 @@ $root = getenv('TRYBE_APP_ROOT') ?: dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+set_exception_handler(static function (Throwable $exception): void {
+    fwrite(STDERR, 'FAIL '.get_class($exception).': '.$exception->getMessage()."\n");
+    exit(1);
+});
 $assert = static function (bool $ok, string $message): void { if (! $ok) throw new RuntimeException($message); };
 $zone = new DateTimeZone('Asia/Qatar');
 $date = (new DateTimeImmutable('now', $zone))->modify('+30 days')->setTime(20, 0);
