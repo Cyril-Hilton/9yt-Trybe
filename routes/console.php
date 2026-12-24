@@ -138,14 +138,16 @@ Schedule::call(function () { \Illuminate\Support\Facades\Cache::put('scheduler:l
 \App\Support\InProcessSchedule::command('events:recover-artwork --limit=3 --max-seconds=25')->cron('8,28,48 * * * *')->withoutOverlapping();
 \App\Support\InProcessSchedule::command('operations:run')->everyMinute()->withoutOverlapping();
 \App\Support\InProcessSchedule::command('operations:hosting-case')->everyThirtyMinutes()->withoutOverlapping();
-\App\Support\InProcessSchedule::command('events:refresh-sources --max-sources=5 --max-seconds=45')->cron('3,8,13,18,23,28,33,38,43,48,53,58 * * * *')->withoutOverlapping();
+// A crashed callback must not hold source refreshes for Laravel's default
+// 24-hour overlap expiry. The command itself is bounded to 45 seconds.
+\App\Support\InProcessSchedule::command('events:refresh-sources --max-sources=5 --max-seconds=45')->cron('3,8,13,18,23,28,33,38,43,48,53,58 * * * *')->withoutOverlapping(3);
 // Short original previews follow verified announcements; updates keep their original publication date.
 \App\Support\InProcessSchedule::command('news:publish-event-previews --limit=3 --max-seconds=20')->cron('9,39 * * * *')->withoutOverlapping();
 // A small original guide compares newly verified announcements in one city; thin previews stay readable but unindexed.
 \App\Support\InProcessSchedule::command('news:publish-original-event-guides')->hourlyAt(45)->timezone('Africa/Accra')->withoutOverlapping();
 // Two candidates receive up to half the pass budget each. Twelve passes per
 // hour can still reach the durable 500-host daily cap without rushed checks.
-\App\Support\InProcessSchedule::command('events:discover-calendars --max-candidates=3 --max-seconds=45')->cron('4,9,14,19,24,29,34,39,44,49,54,59 * * * *')->withoutOverlapping();
+\App\Support\InProcessSchedule::command('events:discover-calendars --max-candidates=3 --max-seconds=45')->cron('4,9,14,19,24,29,34,39,44,49,54,59 * * * *')->withoutOverlapping(3);
 \App\Support\InProcessSchedule::command('events:discover-organizer-ics --max-candidates=2 --max-seconds=35')->cron('12,42 * * * *')->withoutOverlapping();
 // Recheck one signed single-event source per pass for a real recurring calendar.
 \App\Support\InProcessSchedule::command('events:upgrade-calendars --max-seconds=35')->cron('1,21,41 * * * *')->withoutOverlapping();
