@@ -1124,7 +1124,7 @@ $config['sources']['hota-music-official'] = [
 
 
 $config['sources']['auditorio-nacional-official'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-24T18:00:00Z',
     'name' => 'Auditorio Nacional official Mexico City programme',
     'url' => \App\Services\EventSources\AuditorioNacionalCalendar::URL,
@@ -1138,7 +1138,9 @@ $config['sources']['auditorio-nacional-official'] = [
         'www.auditorio.com.mx' => '/assets/images/cartelera/',
         'imagenes.auditorio.com.mx' => '/assets/images/cartelera/',
     ],
-    'adapter_note' => 'Disabled pending complete production dry run and repeat refresh. The public sitemap supplies '
+    'adapter_note' => 'The complete official sitemap passed bounded production read-only previews with 52 future '
+        .'venue-bound publishable performances, zero duplicates or importer errors, and the source and event '
+        .'tables unchanged. A full live refresh and repeat are still required before it is counted. The sitemap supplies '
         .'only same-host 2027 detail leads. The reader requires a matching first-party title, on-site Auditorio '
         .'Nacional venue, its official Paseo de la Reforma 50 address, specific first-party poster, printed '
         .'date/time and the publisher calendar-link start. The page mislabels its two-hour end as startDate; '

@@ -16,8 +16,9 @@ use App\Services\EventSources\EventFeedParser;
 use App\Services\EventSources\EventSourceFetcher;
 
 $source = config('event_sources.sources.auditorio-nacional-official');
-if (($source['enabled'] ?? true) !== false || ($source['auto_publish'] ?? true) !== false) {
-    throw new RuntimeException('The Auditorio candidate was activated before live review.');
+if (($source['enabled'] ?? false) !== true || ($source['fetch_enabled'] ?? false) !== true
+    || ($source['official'] ?? false) !== true || ($source['auto_publish'] ?? false) !== true) {
+    throw new RuntimeException('The reviewed Auditorio calendar is not enabled for strict official refresh.');
 }
 $detailUrl = static fn (string $slug) => 'https://www.auditorio.com.mx/cartelera/2027/enero/'.$slug.'.html';
 $urls = array_map($detailUrl, ['apocalyptica','sample-two','sample-three','manon','sample-five']);
