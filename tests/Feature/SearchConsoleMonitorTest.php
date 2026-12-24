@@ -95,6 +95,46 @@ final class SearchConsoleMonitorTest extends TestCase
         app(SearchConsoleClient::class)->inspect('https://example.com/private');
     }
 
+    public function test_successful_empty_google_window_reports_zero_rather_than_missing_data(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake(function ($request) {
+            $url = $request->url();
+            if ($url === 'https://oauth2.googleapis.com/token') {
+                return Http::response(['access_token' => 'test-token', 'expires_in' => 3600]);
+            }
+            if (str_contains($url, '/searchAnalytics/query')) {
+                return Http::response([]);
+            }
+            if (str_contains($url, '/sitemaps')) {
+                return Http::response(['sitemap' => [[
+                    'path' => 'https://9yttrybe.com/sitemap.xml', 'errors' => 0,
+                    'warnings' => 0, 'isPending' => false,
+                ]]]);
+            }
+            if (str_contains($url, 'urlInspection/index:inspect')) {
+                return Http::response(['inspectionResult' => [
+                    'indexStatusResult' => ['verdict' => 'PASS'],
+                ]]);
+            }
+            if (str_contains($url, '/sites/')) {
+                return Http::response(['siteUrl' => 'sc-domain:9yttrybe.com',
+                    'permissionLevel' => 'siteRestrictedUser']);
+            }
+
+            return Http::response([], 404);
+        });
+
+        $this->artisan('seo:check-google')->assertSuccessful();
+        $report = Cache::get('seo:gsc:last-audit');
+        $this->assertSame('healthy', $report['status']);
+        $this->assertSame(0, $report['web_clicks']);
+        $this->assertSame(0, $report['web_impressions']);
+        $this->assertSame(0, $report['branded_clicks']);
+        $this->assertSame(0, $report['branded_impressions']);
+        $this->assertNull($report['latest_returned_date']);
+    }
+
     public function test_disabled_connection_makes_no_api_requests(): void
     {
         config(['search_console.enabled' => false]);

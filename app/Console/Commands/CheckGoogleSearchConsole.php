@@ -81,10 +81,12 @@ final class CheckGoogleSearchConsole extends Command
                 'checked_at' => now()->toIso8601String(),
                 'performance_window' => [$start->toDateString(), $end->toDateString()],
                 'latest_returned_date' => $rows === [] ? null : max(array_map(fn ($row) => $row['keys'][0], $rows)),
-                'web_clicks' => $rows === [] ? null : $clicks,
-                'web_impressions' => $rows === [] ? null : $impressions,
-                'branded_clicks' => is_array($brandRow) ? (int) ($brandRow['clicks'] ?? 0) : null,
-                'branded_impressions' => is_array($brandRow) ? (int) ($brandRow['impressions'] ?? 0) : null,
+                // A successful empty response means zero Google results in
+                // this finalized window, rather than an unavailable measure.
+                'web_clicks' => $clicks,
+                'web_impressions' => $impressions,
+                'branded_clicks' => is_array($brandRow) ? (int) ($brandRow['clicks'] ?? 0) : 0,
+                'branded_impressions' => is_array($brandRow) ? (int) ($brandRow['impressions'] ?? 0) : 0,
                 'branded_query_scope' => 'reported queries containing 9yttrybe; other spellings and anonymized queries are excluded',
                 'sitemap' => $sitemap === null ? null : [
                     'last_downloaded' => $sitemap['lastDownloaded'] ?? null,
