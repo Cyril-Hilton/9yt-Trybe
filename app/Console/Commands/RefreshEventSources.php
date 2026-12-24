@@ -452,6 +452,16 @@ class RefreshEventSources extends Command
                         $state['pages'] = $pages;
                         $report['pages_total'] = count($pages);
                     }
+                    if (($definition['format'] ?? '') === 'hota-music-public') {
+                        foreach ($parser->nextPageUrls() as $next) {
+                            app(SourceUrlPolicy::class)->validate($next, $definition['allowed_hosts'] ?? []);
+                            if (! in_array($next, $pages, true) && count($pages) < 2) {
+                                $pages[] = $next;
+                            }
+                        }
+                        $state['pages'] = $pages;
+                        $report['pages_total'] = count($pages);
+                    }
                     if (($definition['format'] ?? '') === 'hubber-venue-public' && $page === $definition['url']) {
                         foreach ($parser->nextPageUrls() as $next) {
                             app(SourceUrlPolicy::class)->validate($next, $definition['allowed_hosts'] ?? []);

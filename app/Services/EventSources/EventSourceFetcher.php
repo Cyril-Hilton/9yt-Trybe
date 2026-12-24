@@ -35,6 +35,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'verified-spektrix-venue') {
             return app(VerifiedSpektrixVenueCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'hota-music-public') {
+            return app(HotaMusicCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'georgia-theatre-axs') {
             return app(GeorgiaTheatreCalendar::class)->fetch($definition, $this);
         }

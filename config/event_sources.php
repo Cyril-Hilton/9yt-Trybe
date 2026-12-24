@@ -1097,4 +1097,26 @@ $config['sources']['afas-live-official'] = [
         .'details are fetched per refresh, with one-day cache. No ticket destination is inferred.',
 ];
 
+$config['sources']['hota-music-official'] = [
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-23T22:00:00Z',
+    'name' => 'HOTA official Gold Coast music calendar',
+    'url' => \App\Services\EventSources\HotaMusicCalendar::URL,
+    'format' => 'hota-music-public',
+    'default_timezone' => 'Australia/Brisbane', 'default_country_code' => 'AU',
+    'default_city' => 'Gold Coast', 'default_venue_name' => 'HOTA - Home of the Arts',
+    'allowed_hosts' => ['hota.com.au'], 'ticket_hosts' => ['hota.com.au'],
+    'artwork_hosts' => ['hota.com.au'],
+    'artwork_host_path_prefixes' => ['hota.com.au' => ['/api/img/', '/uploads/']],
+    'verified_venue_identity' => [
+        'names' => ['hotahomeofthearts'], 'name' => 'HOTA - Home of the Arts',
+        'country_code' => 'AU', 'country_names' => ['au', 'australia'],
+        'city' => 'Gold Coast', 'latitude' => -28.0015, 'longitude' => 153.416,
+    ],
+    'adapter_note' => 'The official contact page verifies 135 Bundall Road, Surfers Paradise. '
+        .'Only the first two bounded music-category pages and their same-host event details are read. '
+        .'An exact on-site room, publisher address, show date, local ticket time and specific HOTA artwork '
+        .'are required. Recurring and offsite shows stay held. Disabled pending live first and repeat review.',
+];
+
 return $config;
