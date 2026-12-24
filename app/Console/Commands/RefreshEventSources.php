@@ -11,6 +11,7 @@ use App\Services\EventSources\EventSourceFetcher;
 use App\Services\EventSources\SourcePagePending;
 use App\Services\EventSources\SourceProviderCooldown;
 use App\Services\EventSources\SourceRedirect;
+use App\Services\EventSources\SourceRefreshCheckpoint;
 use App\Services\EventSources\SourceUrlPolicy;
 use App\Services\EventSources\TribeRestCalendar;
 use App\Services\EventSources\VenueCalendarIndex;
@@ -42,6 +43,9 @@ class RefreshEventSources extends Command
     private const ATTEMPTS_KEY = 'events:source-refresh:attempts';
 
     private const RETRY_KEY = 'events:source-refresh:retry:';
+
+    private ?SourceRefreshCheckpoint $checkpoints = null;
+
 
     public function handle(ConfiguredEventSources $sources, EventSourceFetcher $fetcher, EventFeedParser $parser, AnnouncedEventImporter $importer, OperationsAgent $operations): int
     {
@@ -80,12 +84,12 @@ class RefreshEventSources extends Command
                 $report = null;
                 $sourceFailed = false;
                 try {
-                    if (! $dryRun) {
-                        $attempts = (array) Cache::get(self::ATTEMPTS_KEY, []);
-                        $attempts[$key] = now()->getTimestamp();
-                        Cache::forever(self::ATTEMPTS_KEY, $attempts);
-                    }
                     $definition = $sources->definition($key);
+                    if (! $dryRun) {
+                        $attempts = (array) $this->checkpointGet(self::ATTEMPTS_KEY, []);
+                        $attempts[$key] = now()->getTimestamp();
+                        $this->checkpointPut(self::ATTEMPTS_KEY, $attempts);
+                    }
                     if (empty($definition['enabled']) || ! ($definition['fetch_enabled'] ?? true)) {
                         $this->warn("{$key}: disabled or manual import only; skipped.");
 
@@ -107,11 +111,12 @@ class RefreshEventSources extends Command
                     // Leave the exact page cursor and any earlier error intact.
                     if (! $dryRun) {
                         $retryKey = self::RETRY_KEY.hash('sha256', $key);
-                        $previous = (array) Cache::get($retryKey, []);
-                        Cache::put($retryKey, [
+                        $previous = (array) $this->checkpointGet($retryKey, []);
+                        $until = max(now()->timestamp + 60, $exception->retryAt);
+                        $this->checkpointPut($retryKey, [
                             'streak' => (int) ($previous['streak'] ?? 0),
-                            'until' => max(now()->timestamp + 60, $exception->retryAt),
-                        ], now()->addDays(2));
+                            'until' => $until,
+                        ], max(now()->addDays(2)->timestamp, $until + 60));
                     } else {
                         $failed = true;
                     }
@@ -137,12 +142,12 @@ class RefreshEventSources extends Command
                 }
                 $retryKey = self::RETRY_KEY.hash('sha256', $key);
                 if ($sourceFailed) {
-                    $previous = Cache::get($retryKey, []);
+                    $previous = $this->checkpointGet($retryKey, []);
                     $streak = min(3, max(0, (int) ($previous['streak'] ?? 0)) + 1);
                     $delay = [1 => 900, 2 => 3600, 3 => 21600][$streak];
-                    Cache::put($retryKey, ['streak' => $streak, 'until' => now()->timestamp + $delay], now()->addDay());
+                    $this->checkpointPut($retryKey, ['streak' => $streak, 'until' => now()->timestamp + $delay], now()->addDay()->timestamp);
                 } elseif ($report !== null && $report['cycle_complete'] && in_array($report['status'], ['completed', 'completed_with_review'], true)) {
-                    Cache::forget($retryKey);
+                    $this->checkpointForget($retryKey);
                 }
                 $sourceJob = self::JOB.' --source='.$key;
                 // Never include unknown CLI inputs, upstream errors or URLs in an incident.
@@ -177,13 +182,15 @@ class RefreshEventSources extends Command
         // A failed source stays visible in source health and incidents, but
         // cannot monopolize every automatic rotation. Explicit --source
         // probes bypass this delay for diagnosis or confirmed recovery.
-        $keys = array_values(array_filter($keys, function (string $key): bool {
-            $retry = Cache::get(self::RETRY_KEY.hash('sha256', $key), []);
+        $retryKeys = array_map(fn (string $key) => self::RETRY_KEY.hash('sha256', $key), $keys);
+        $retries = $this->checkpointStore()->getMany($retryKeys, []);
+        $keys = array_values(array_filter($keys, function (string $key) use ($retries): bool {
+            $retry = $retries[self::RETRY_KEY.hash('sha256', $key)] ?? [];
             return (int) ($retry['until'] ?? 0) <= now()->timestamp;
         }));
         $sourceRows = EventSource::whereIn('key', $keys)->get(['key', 'last_fetched_at', 'last_succeeded_at'])->keyBy('key');
         $lastFetched = $sourceRows->mapWithKeys(fn ($source) => [$source->key => $source->last_fetched_at?->getTimestamp() ?? 0])->all();
-        foreach ((array) Cache::get(self::ATTEMPTS_KEY, []) as $key => $attempted) {
+        foreach ((array) $this->checkpointGet(self::ATTEMPTS_KEY, []) as $key => $attempted) {
             $lastFetched[$key] = max($lastFetched[$key] ?? 0, (int) $attempted);
         }
         usort($keys, fn ($left, $right) => [($lastFetched[$left] ?? 0), $left] <=> [($lastFetched[$right] ?? 0), $right]);
@@ -200,7 +207,7 @@ class RefreshEventSources extends Command
                     || ($lastFetched[$key] ?? 0) > now('UTC')->subMinutes(5)->timestamp) {
                     continue;
                 }
-                $progress = Cache::get('events:source-refresh:'.hash('sha256', $key));
+                $progress = $this->checkpointGet('events:source-refresh:'.hash('sha256', $key));
                 if (! is_array($progress) || ! is_array($progress['pages'] ?? null)
                     || ($progress['next_page'] ?? 0) < 1
                     || ($progress['next_page'] ?? 0) >= count($progress['pages'])) {
@@ -242,7 +249,7 @@ class RefreshEventSources extends Command
         $hash = hash('sha256', json_encode([$pages, $definition['format'] ?? 'json', $definition['default_timezone'] ?? null, $definition['default_country_code'] ?? null,
             $definition['default_city'] ?? null, $definition['default_venue_name'] ?? null, $definition['exclude_patterns'] ?? [], $definition['include_categories'] ?? [], $definition['excluded_event_ids'] ?? [], $definition['organizer_required_location_prefix'] ?? null,
             $definition['verified_fixed_offset'] ?? null, $definition['allow_local_datetime'] ?? false], JSON_THROW_ON_ERROR));
-        $state = Cache::get($cacheKey);
+        $state = $this->checkpointGet($cacheKey);
         if (! is_array($state) || ($state['pages_hash'] ?? null) !== $hash || ($state['next_page'] ?? 0) >= count($state['pages'] ?? $pages)) {
             $state = $this->freshState($hash, $pages);
         }
@@ -690,8 +697,29 @@ class RefreshEventSources extends Command
     private function persist(string $key, array $state, bool $dryRun): void
     {
         if (! $dryRun) {
-            Cache::forever($key, $state);
+            $this->checkpointPut($key, $state);
         }
+    }
+
+    /** The discovery state table also holds source cursors and retry deadlines. */
+    private function checkpointGet(string $key, mixed $default = null): mixed
+    {
+        return $this->checkpointStore()->get($key, $default);
+    }
+
+    private function checkpointPut(string $key, mixed $value, ?int $expiresAt = null): void
+    {
+        $this->checkpointStore()->put($key, $value, $expiresAt);
+    }
+
+    private function checkpointForget(string $key): void
+    {
+        $this->checkpointStore()->forget($key);
+    }
+
+    private function checkpointStore(): SourceRefreshCheckpoint
+    {
+        return $this->checkpoints ??= app(SourceRefreshCheckpoint::class);
     }
 
     private function note(array &$state, array &$report, int $index, string $message, bool $review = false): void

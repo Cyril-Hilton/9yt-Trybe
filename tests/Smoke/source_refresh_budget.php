@@ -9,6 +9,7 @@ use App\Services\EventSources\EventSourceFetcher;
 use App\Services\EventSources\PublicHostResolver;
 use App\Services\EventSources\SourcePagePending;
 use App\Services\EventSources\SourceProviderCooldown;
+use App\Services\EventSources\SourceRefreshCheckpoint;
 use App\Services\Operations\OperationsAgent;
 use App\Services\Operations\TechnicalIncidentFeed;
 use App\Support\InProcessSchedule;
@@ -41,7 +42,7 @@ $setClock = static function (int $minute): void {
 $setClock(0);
 Schema::create('companies', fn (Blueprint $table) => $table->id());
 Schema::create('admins', fn (Blueprint $table) => $table->id());
-foreach (['2025_10_29_000001_create_events_table.php', '2025_11_27_112953_make_company_id_nullable_in_events_table.php', '2025_11_12_150000_add_external_event_fields_to_events_table.php', '2025_10_31_112216_add_region_to_events_table.php', '2026_12_06_120000_add_event_source_imports.php', '2026_12_06_130000_create_operations_agent_tables.php'] as $migration) {
+foreach (['2025_10_29_000001_create_events_table.php', '2025_11_27_112953_make_company_id_nullable_in_events_table.php', '2025_11_12_150000_add_external_event_fields_to_events_table.php', '2025_10_31_112216_add_region_to_events_table.php', '2026_12_06_120000_add_event_source_imports.php', '2026_12_06_130000_create_operations_agent_tables.php', '2026_12_15_040000_create_event_discovery_state.php'] as $migration) {
     (require database_path('migrations/'.$migration))->up();
 }
 foreach (['event_tickets', 'event_orders'] as $table) {
@@ -224,7 +225,7 @@ $assert($pendingState['pending']['offset'] === 0 && count($pendingState['pending
 $legacy = $pendingState;
 unset($legacy['cycle_error_notes'], $legacy['cycle_review_notes'], $legacy['cycle_reviewed_exclusions']);
 $legacy['cycle_notes'] = ['Configured page 1: A parser exclusion needs review.'];
-Cache::forever('events:source-refresh:'.hash('sha256', 'pending'), $legacy);
+app(SourceRefreshCheckpoint::class)->put('events:source-refresh:'.hash('sha256', 'pending'), $legacy);
 $assert(Artisan::call('events:refresh-sources', ['--source' => 'pending']) === 0 && EventSourceRecord::where('external_id', 'pending-row')->exists() && $slowFetcher->calls === 1, 'Pending rows were fetched again instead of resuming their import.');
 $assert(str_contains(Artisan::output(), 'completed_with_review') && EventSource::where('key', 'pending')->value('last_error') === null, 'Legacy review migration lost the cursor or retained a false fetch failure.');
 $app->instance(EventSourceFetcher::class, $realFetcher);
@@ -291,7 +292,7 @@ $assert($failedHealth['errors'] !== [] && $failedHealth['reviewed_exclusions'] =
 $legacy = Cache::get('events:source-refresh:'.hash('sha256', 'pending-failure'));
 unset($legacy['cycle_error_notes'], $legacy['cycle_review_notes'], $legacy['cycle_reviewed_exclusions']);
 $legacy['cycle_notes'] = $failedHealth['errors'];
-Cache::forever('events:source-refresh:'.hash('sha256', 'pending-failure'), $legacy);
+app(SourceRefreshCheckpoint::class)->put('events:source-refresh:'.hash('sha256', 'pending-failure'), $legacy);
 $assert(Artisan::call('events:refresh-sources', ['--source' => 'pending-failure']) === 0 && EventSourceRecord::where('external_id', 'pending-recovery')->whereNotNull('event_id')->exists() && str_contains(Artisan::output(), 'completed_with_errors'), 'Legacy genuine pending error lost its actual history during successful resumption.');
 $assert(EventSource::where('key', 'pending-failure')->value('last_error') !== null, 'A genuine prior detail failure was cleared as if it were merely a parser hold.');
 $assert($sourceIncident('pending-failure')->status === 'open', 'A resumed cycle with recorded errors was marked recovered.');
@@ -444,4 +445,71 @@ try {
 } finally {
     $heldLock->release();
 }
-echo "PASS {$checks} checks: bounded source rotation, 11-page resumption, fairness, partial success/errors, parser review notes, remaining-network budgets, pending-row resumption, unchanged event timestamps, dry runs, locks and source-specific incident recovery. In-memory database and fake HTTP only.\n";
+
+$durableFetcher = new class($row) extends EventSourceFetcher
+{
+    public array $urls = [];
+
+    public function __construct(private \Closure $row) {}
+
+    public function fetch(array $definition): string
+    {
+        $url = $definition['url'];
+        $this->urls[] = $url;
+        $id = trim(str_replace('/', '-', parse_url($url, PHP_URL_PATH)), '-');
+
+        return json_encode(['events' => [($this->row)($id)]], JSON_THROW_ON_ERROR);
+    }
+};
+$app->instance(EventSourceFetcher::class, $durableFetcher);
+config(['event_sources.sources' => ['durable-page' => [...$definition,
+    'pages' => array_map(static fn ($i) => 'https://calendar.example.com/durable/'.$i, range(1, 5))]]]);
+$assert(Artisan::call($job, ['--source' => 'durable-page']) === 0
+    && count($durableFetcher->urls) === 3
+    && EventSource::where('key', 'durable-page')->firstOrFail()->last_succeeded_at === null,
+    'The durable fixture did not stop after its first three pages.');
+$checkpointKey = 'events:source-refresh:'.hash('sha256', 'durable-page');
+$savedCheckpoint = DB::table('event_discovery_state')->where('name', $checkpointKey)->value('payload');
+$assert(is_string($savedCheckpoint)
+    && (json_decode($savedCheckpoint, true)['value']['next_page'] ?? null) === 3,
+    'The exact source page cursor was not saved outside cache.');
+$assert(Artisan::call($job, ['--source' => 'durable-page', '--dry-run' => true]) === 0
+    && DB::table('event_discovery_state')->where('name', $checkpointKey)->value('payload') === $savedCheckpoint,
+    'A dry run changed the durable source checkpoint.');
+Cache::flush();
+$durableFetcher->urls = [];
+$assert(Artisan::call($job, ['--source' => 'durable-page']) === 0
+    && $durableFetcher->urls === ['https://calendar.example.com/durable/4', 'https://calendar.example.com/durable/5']
+    && EventSource::where('key', 'durable-page')->firstOrFail()->last_succeeded_at !== null,
+    'A cache clear restarted the verified source from page one instead of resuming its database cursor.');
+
+$delayedFetcher = new class extends EventSourceFetcher
+{
+    public int $calls = 0;
+
+    public function fetch(array $definition): string
+    {
+        $this->calls++;
+        throw new SourceProviderCooldown(now()->timestamp + 3 * 86400);
+    }
+};
+$app->instance(EventSourceFetcher::class, $delayedFetcher);
+config(['event_sources.sources' => ['provider-delay' => [...$definition,
+    'url' => 'https://calendar.example.com/provider-delay']]]);
+$assert(Artisan::call($job, ['--source' => 'provider-delay']) === 0 && $delayedFetcher->calls === 1,
+    'The provider Retry-After fixture was not saved.');
+$retryKey = 'events:source-refresh:retry:'.hash('sha256', 'provider-delay');
+$savedRetry = json_decode((string) DB::table('event_discovery_state')->where('name', $retryKey)->value('payload'), true);
+$assert(($savedRetry['value']['until'] ?? 0) === now()->timestamp + 3 * 86400
+    && ($savedRetry['expires_at'] ?? 0) > $savedRetry['value']['until'],
+    'The durable retry expires before a three-day provider Retry-After.');
+Cache::flush();
+$manyRetryKeys = array_map(static fn ($i) => 'events:source-refresh:retry:'.hash('sha256', 'rotation-'.$i), range(1, 1000));
+$manyRetryKeys[] = $retryKey;
+$manyRetries = app(SourceRefreshCheckpoint::class)->getMany($manyRetryKeys, []);
+$assert(count($manyRetries) === 1001 && ($manyRetries[$retryKey]['until'] ?? 0) === $savedRetry['value']['until'],
+    'A 1,001-source retry rotation exceeded SQLite bind limits or lost a durable cooldown.');
+$assert(Artisan::call($job) === 0 && $delayedFetcher->calls === 1,
+    'A cache clear bypassed the provider Retry-After.');
+
+echo "PASS {$checks} checks: bounded source rotation, durable page and provider retry checkpoints, fairness, partial success/errors, parser review notes, remaining-network budgets, pending-row resumption, unchanged event timestamps, dry runs, locks and source-specific incident recovery. In-memory database and fake HTTP only.\n";

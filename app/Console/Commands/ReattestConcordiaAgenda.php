@@ -4,11 +4,11 @@ namespace App\Console\Commands;
 
 use App\Services\EventSources\DiscoveredSourceTrust;
 use App\Services\EventSources\EventSourceFetcher;
+use App\Services\EventSources\SourceRefreshCheckpoint;
 use App\Services\EventSources\SourceUrlPolicy;
 use App\Services\EventSources\VenueCalendarIndex;
 use App\Services\EventSources\VenueCalendarVerifier;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
@@ -42,7 +42,7 @@ class ReattestConcordiaAgenda extends Command
                 || ($oldDefinition['allowed_hosts'] ?? null) !== [self::HOST]) {
                 throw new RuntimeException('The existing venue attestation does not match Concordia.');
             }
-            $retry = Cache::get('events:source-refresh:retry:'.hash('sha256', self::KEY), []);
+            $retry = app(SourceRefreshCheckpoint::class)->get('events:source-refresh:retry:'.hash('sha256', self::KEY), []);
             if ((int) ($retry['until'] ?? 0) > now()->timestamp) {
                 throw new RuntimeException('The source cooldown is still active.');
             }
