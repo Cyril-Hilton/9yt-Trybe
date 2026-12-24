@@ -58,8 +58,9 @@ try {
     if (! str_contains($error->getMessage(), 'address')) throw $error;
 }
 $definition = config('event_sources.sources.afas-live-official');
-if (($definition['enabled'] ?? true) !== false || ($definition['auto_publish'] ?? true) !== false) {
-    throw new RuntimeException('AFAS candidate source was enabled before dry-run review.');
+if (($definition['enabled'] ?? false) !== true || ($definition['fetch_enabled'] ?? false) !== true
+    || ($definition['auto_publish'] ?? false) !== true || empty($definition['verified_at'])) {
+    throw new RuntimeException('The reviewed AFAS source is not configured for verified publication.');
 }
 $normalized = app(AnnouncedEventNormalizer::class)->normalize($rows[0], $definition);
 if ($normalized['venue_address'] !== AfasLiveCalendar::ADDRESS || $normalized['country_code'] !== 'NL'

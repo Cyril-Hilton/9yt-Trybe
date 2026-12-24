@@ -62,8 +62,9 @@ foreach ([
     $assert($adapter->fromPages($index([$changed]), [$url1 => $page]) === [], 'A conflicting detail or venue was accepted.');
 }
 $source = app(ConfiguredEventSources::class)->definition('qncc-ar-rayyan');
-$assert($source['enabled'] === false && $source['fetch_enabled'] === false && $source['auto_publish'] === false,
-    'Unreviewed QNCC source was activated.');
+$assert($source['enabled'] === true && $source['fetch_enabled'] === true && $source['auto_publish'] === true
+    && $source['official'] === true && ! empty($source['verified_at']),
+    'The reviewed QNCC source is not configured for verified publication.');
 $normal = app(AnnouncedEventNormalizer::class)->normalize($rows[0], $source);
 $assert($normal['country_code'] === 'QA' && $normal['city'] === 'Ar Rayyan'
     && $normal['artwork_url'] === $image && $normal['time_to_be_confirmed'] === false,

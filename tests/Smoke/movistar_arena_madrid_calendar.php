@@ -4,6 +4,10 @@ $root = getenv('TRYBE_APP_ROOT') ?: dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+set_exception_handler(static function (Throwable $exception): void {
+    fwrite(STDERR, 'FAIL '.get_class($exception).': '.$exception->getMessage()."\n");
+    exit(1);
+});
 
 use App\Services\EventSources\AnnouncedEventNormalizer;
 use App\Services\EventSources\EventFeedParser;
@@ -50,8 +54,9 @@ $body = '<html><head><title>Programación de eventos | Movistar Arena</title>'
     .$badOffset
     .'</div></body></html>';
 $definition = config('event_sources.sources.movistar-arena-madrid-official');
-if (($definition['enabled'] ?? true) !== false || ($definition['auto_publish'] ?? true) !== false) {
-    throw new RuntimeException('Unreviewed Movistar Arena source was enabled.');
+if (($definition['enabled'] ?? false) !== true || ($definition['fetch_enabled'] ?? false) !== true
+    || ($definition['auto_publish'] ?? false) !== true || empty($definition['verified_at'])) {
+    throw new RuntimeException('The reviewed Movistar source is not configured for verified publication.');
 }
 $fetcher = new class($body) extends EventSourceFetcher {
     public array $requests = [];

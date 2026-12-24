@@ -4,6 +4,10 @@ $root = getenv('TRYBE_APP_ROOT') ?: dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+set_exception_handler(static function (Throwable $exception): void {
+    fwrite(STDERR, 'FAIL '.get_class($exception).': '.$exception->getMessage()."\n");
+    exit(1);
+});
 
 use App\Services\EventSources\AnnouncedEventNormalizer;
 use App\Services\EventSources\EventFeedParser;
@@ -60,8 +64,9 @@ if (count($rows) !== 2 || $rows[0]['source_url'] !== $showA || $rows[0]['artwork
     throw new RuntimeException('TNP admitted an offsite, wrong-hall, undated or unmatched show.');
 }
 $definition = config('event_sources.sources.tnp-villeurbanne-official');
-if (($definition['enabled'] ?? true) !== false || ($definition['auto_publish'] ?? true) !== false) {
-    throw new RuntimeException('Unreviewed TNP source was enabled.');
+if (($definition['enabled'] ?? false) !== true || ($definition['fetch_enabled'] ?? false) !== true
+    || ($definition['auto_publish'] ?? false) !== true || empty($definition['verified_at'])) {
+    throw new RuntimeException('The reviewed TNP source is not configured for verified publication.');
 }
 $normalized = app(AnnouncedEventNormalizer::class)->normalize($rows[0], $definition);
 if ($normalized['city'] !== 'Villeurbanne' || $normalized['country_code'] !== 'FR'
