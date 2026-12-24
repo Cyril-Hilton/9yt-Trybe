@@ -687,6 +687,27 @@ $config['sources']['tennessee-theatre-knoxville'] = [
     ],
     'adapter_note' => 'The official venue and Visit Knoxville both state 604 South Gay Street, Knoxville TN 37902. The adapter joins each single-date calendar card to its exact first-party detail page, requiring matching title, date, local start time, a single showing and event-specific image. Range dates, missing details and conflicting times are held. Production read-only import projected ten creates with zero errors on 23 December 2026; repeat live refresh must still be checked.',
 ];
+$config['sources']['qncc-ar-rayyan'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'name' => 'Qatar National Convention Centre — official calendar',
+    'url' => 'https://www.qncc.qa/event-calendar', 'format' => 'qncc-public',
+    'default_timezone' => 'Asia/Qatar', 'default_country_code' => 'QA',
+    'default_city' => 'Ar Rayyan', 'default_venue_name' => 'Qatar National Convention Centre',
+    'allowed_hosts' => ['www.qncc.qa'], 'ticket_hosts' => ['www.qncc.qa'],
+    'artwork_hosts' => ['static.wixstatic.com'],
+    'artwork_host_path_prefixes' => ['static.wixstatic.com' => '/media/'],
+    'verified_venue_identity' => [
+        'names' => ['qatarnationalconventioncentreexhibitionhall3', 'qatarnationalconventioncentreexhibitionhall8', 'qatarnationalconventioncentreexhibitionhall9'],
+        'name' => 'Qatar National Convention Centre', 'country_code' => 'QA',
+        'country_names' => ['qa', 'qatar'], 'city' => 'Ar Rayyan',
+        'timezone' => 'Asia/Qatar', 'latitude' => 25.3219654, 'longitude' => 51.4372725,
+        'venue_address' => 'Al Luqta Street, Education City, Ar Rayyan, Qatar',
+        'document_url' => 'https://www.qncc.qa/visitors/find-qncc',
+        'independent_address_url' => 'https://www.qf.org.qa/community/qatar-national-convention-centre',
+        'address_provider' => 'official-venue-and-qatar-foundation-v1',
+    ],
+    'adapter_note' => 'Staged disabled. Official QNCC calendar publishes bounded Wix event records with exact UTC clock, Asia/Qatar zone, named Exhibition Hall, coordinates, image and detail slug. The reader checks each detail page canonical title, local date, time, hall and same event image. Past start dates and contradictory details are held. Qatar Foundation independently confirms the venue in Ar-Rayyan. Requires CI, production dry-run and repeat refresh before activation/counting.',
+];
 $config['sources']['fonda-theatre-los-angeles'] = [
     'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-22T19:45:00Z',

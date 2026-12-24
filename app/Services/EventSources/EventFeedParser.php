@@ -129,6 +129,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'qncc-public') {
+                $adapter = app(QnccCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'tennessee-theatre-public') {
                 $adapter = app(TennesseeTheatreCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

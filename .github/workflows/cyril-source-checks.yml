@@ -64,6 +64,7 @@ jobs:
           php tests/Smoke/tnp_villeurbanne_calendar.php
           php tests/Smoke/movistar_arena_madrid_calendar.php
           php tests/Smoke/verified_spektrix_venue_calendar.php
+          php tests/Smoke/qncc_calendar.php
           php tests/Smoke/tennessee_theatre_calendar.php
           php tests/Smoke/heartfelt_public_calendar.php
           php tests/Smoke/hubber_venue_calendar.php

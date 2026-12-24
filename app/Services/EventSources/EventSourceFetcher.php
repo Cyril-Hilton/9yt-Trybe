@@ -38,6 +38,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'georgia-theatre-axs') {
             return app(GeorgiaTheatreCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'qncc-public') {
+            return app(QnccCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'tennessee-theatre-public') {
             return app(TennesseeTheatreCalendar::class)->fetch($definition, $this);
         }
