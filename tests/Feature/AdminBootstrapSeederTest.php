@@ -81,7 +81,12 @@ final class AdminBootstrapSeederTest extends TestCase
     public function test_first_install_requires_private_password_and_starts_with_zero_sms_credits(): void
     {
         $this->company();
-        $this->assertNotSame(0, Artisan::call('db:seed', ['--class' => AdminAccountSeeder::class, '--force' => true]));
+        try {
+            Artisan::call('db:seed', ['--class' => AdminAccountSeeder::class, '--force' => true]);
+            $this->fail('Bootstrap seeding must reject a missing private password.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('TRYBE_BOOTSTRAP_ADMIN_PASSWORD', $exception->getMessage());
+        }
         $this->assertSame(0, Admin::count());
 
         $secret = 'unique-test-password-2026';
@@ -124,7 +129,12 @@ final class AdminBootstrapSeederTest extends TestCase
 
     public function test_generic_default_admin_seeder_cannot_create_an_account(): void
     {
-        $this->assertNotSame(0, Artisan::call('db:seed', ['--class' => DefaultAdminSeeder::class, '--force' => true]));
+        try {
+            Artisan::call('db:seed', ['--class' => DefaultAdminSeeder::class, '--force' => true]);
+            $this->fail('Generic admin seeding must remain disabled.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('Generic default admin accounts are disabled', $exception->getMessage());
+        }
         $this->assertSame(0, Admin::count());
     }
 }
