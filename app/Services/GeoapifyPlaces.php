@@ -1,5 +1,6 @@
 <?php
 namespace App\Services;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\URL;
@@ -29,11 +30,14 @@ final class GeoapifyPlaces
    }catch(\Throwable $e){$raw=Cache::get($key.':last-good',[]);$stale=true;}
   }
   $places=[];
+  // The preview image is cached publicly for seven days. Keep its signed URL
+  // stable during the same week so repeat visits can reuse the browser copy.
+  $mapExpiry=CarbonImmutable::now('UTC')->startOfWeek()->addWeeks(2);
   foreach($raw as $feature){$v=$feature['properties']??[];$coords=$feature['geometry']['coordinates']??[];$vlat=$v['lat']??($coords[1]??null);$vlon=$v['lon']??($coords[0]??null);if($vlat===null||$vlon===null||empty($v['name']))continue;
    $a=sin(deg2rad($vlat-$lat)/2)**2+cos(deg2rad($lat))*cos(deg2rad($vlat))*sin(deg2rad($vlon-$lon)/2)**2;$distance=6371*2*asin(min(1,sqrt($a)));if($distance*1000>$radius)continue;
    $tags=$v['categories']??[];$kind=$category;if($category==='all'){$kind=in_array('adult.nightclub',$tags,true)?'club':(in_array('catering.bar',$tags,true)||in_array('catering.pub',$tags,true)?'bar':(in_array('accommodation.hotel',$tags,true)?'hotel':(in_array('catering.restaurant',$tags,true)||in_array('catering.fast_food',$tags,true)?'restaurant':'experience')));}
    $places[]=['id'=>$v['place_id']??sha1(json_encode($coords)),'name'=>$v['name'],'address'=>$v['formatted']??'','latitude'=>$vlat,'longitude'=>$vlon,'distance_km'=>round($distance,2),'category'=>$kind,'rating'=>null,'user_ratings_total'=>0,'provider'=>'geoapify','photo_url'=>null,'photo_is_placeholder'=>true,
-    'map_preview_url'=>URL::temporarySignedRoute('api.venue.map-preview',now()->addDay(),['lat'=>number_format((float)$vlat,5,'.',''),'lng'=>number_format((float)$vlon,5,'.','')]),
+    'map_preview_url'=>URL::temporarySignedRoute('api.venue.map-preview',$mapExpiry,['lat'=>number_format((float)$vlat,5,'.',''),'lng'=>number_format((float)$vlon,5,'.','')]),
     'maps_url'=>'https://www.google.com/maps/search/?api=1&query='.rawurlencode((string)$vlat.','.(string)$vlon)];
   }
   usort($places,fn($a,$b)=>$a['distance_km']<=>$b['distance_km']);return ['places'=>$places,'total_results'=>count($places),'provider'=>'geoapify','stale'=>$stale,'status'=>$stale&&!$places?'UNAVAILABLE':'OK','error'=>$stale&&!$places?'Nearby discovery is temporarily unavailable. Please try again shortly.':null];

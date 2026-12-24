@@ -67,14 +67,29 @@ const safeUrl = value => {try {const u = new URL(value,location.origin);return /
 const make = (tag, className, content) => {const el=document.createElement(tag);if(className)el.className=className;if(content != null)el.textContent=content;return el;};
 const imageObserver = new IntersectionObserver(entries=>entries.forEach(entry=>{if(!entry.isIntersecting)return;const img=entry.target;img.src=img.dataset.lazySrc;delete img.dataset.lazySrc;imageObserver.unobserve(img);}),{rootMargin:'400px 0px'});
 function deferImage(img,url){img.dataset.lazySrc=safeUrl(url);img.decoding='async';img.fetchPriority='low';imageObserver.observe(img);}
+// Static maps share a small provider budget. Fetch visible maps one at a time
+// so a row of place cards does not fire several uncached requests together.
+const mapImageQueue=[];
+let mapImageLoading=false;
+function pumpMapImages(){
+ if(mapImageLoading||!mapImageQueue.length)return;
+ const img=mapImageQueue.shift();mapImageLoading=true;
+ let finished=false,timer;
+ const done=()=>{if(finished)return;finished=true;clearTimeout(timer);img.removeEventListener('load',done);img.removeEventListener('error',done);setTimeout(()=>{mapImageLoading=false;pumpMapImages();},350);};
+ img.addEventListener('load',done);img.addEventListener('error',done);
+ timer=setTimeout(()=>{img.dispatchEvent(new Event('error'));done();},10000);
+ img.src=img.dataset.lazySrc;delete img.dataset.lazySrc;
+}
+const mapImageObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(!entry.isIntersecting)return;const img=entry.target;mapImageObserver.unobserve(img);mapImageQueue.push(img);pumpMapImages();}),{rootMargin:'180px 0px'});
+function deferMapImage(img,url){img.dataset.lazySrc=safeUrl(url);img.decoding='async';img.fetchPriority='low';mapImageObserver.observe(img);}
 document.querySelectorAll('img[data-lazy-src]').forEach(img=>deferImage(img,img.dataset.lazySrc));
 
 function externalArrowLabel(className,text){const label=make('span',className,text);const ns='http://www.w3.org/2000/svg';const icon=document.createElementNS(ns,'svg');for(const [key,value]of Object.entries({width:'14',height:'14',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.5','aria-hidden':'true'}))icon.setAttribute(key,value);icon.style.cssText='display:inline-block;vertical-align:middle;margin-left:6px';const path=document.createElementNS(ns,'path');path.setAttribute('d','M7 17 17 7M7 7h10v10');icon.append(path);label.append(icon);return label;}
 
-function imageBox(url, alt, unavailableText = 'Photo unavailable') {
+function imageBox(url, alt, unavailableText = 'Photo unavailable', isMap = false) {
  const box=make('div','card-image');
  if(!url){box.classList.add('no-photo');box.append(make('span','mono',unavailableText));return box;}
- const img=make('img');img.alt=alt;img.loading='lazy';deferImage(img,url);
+ const img=make('img');img.alt=alt;img.loading='lazy';(isMap?deferMapImage:deferImage)(img,url);
  img.addEventListener('error',()=>{img.remove();box.classList.add('no-photo');box.querySelector('.map-preview-label')?.remove();box.prepend(make('span','mono',unavailableText));});
  box.append(img,externalArrowLabel('image-arrow',''));return box;
 }
@@ -155,7 +170,7 @@ async function loadPlaces(){
  const copy=make('div','card-copy');copy.append(make('p','mono',`${place.category==='lodging'?'Short stay':place.category||'Place'} / ${place.distance_km!=null?(Number(place.distance_km)<.1?'< 0.1':Number(place.distance_km).toFixed(1))+' KM':'Nearby'}`),make('h3','',place.name),make('p','',place.address||'View on map'),externalArrowLabel('mono','OPEN IN MAPS'));
  if(place.rating!=null)copy.append(make('p','mono',`★ ${Number(place.rating).toFixed(1)} / ${place.user_ratings_total||0} reviews${place.is_open_now===true?' · Open now':place.is_open_now===false?' · Closed now':''}`));
  if(!place.photo_is_placeholder&&place.photo_url){const media=imageBox(place.photo_url,'');media.querySelector('img')?.addEventListener('error',()=>{clearTimeout(photoProviderRetryTimer);photoProviderRetryTimer=setTimeout(()=>{if(!document.hidden)loadPlaces();},30000);});link.append(media);}
- else if(place.map_preview_url){const media=imageBox(place.map_preview_url,`Street map near ${place.name}`,'Map preview unavailable');media.classList.add('place-map-preview');media.append(make('span','map-preview-label','Map preview'));link.append(media);}
+ else if(place.map_preview_url){const media=imageBox(place.map_preview_url,`Street map near ${place.name}`,'Map preview unavailable',true);media.classList.add('place-map-preview');media.append(make('span','map-preview-label','Map preview'));link.append(media);}
  link.append(copy);card.append(link);
  if(place.map_preview_url&&(!place.photo_url||place.photo_is_placeholder)){const credit=make('div','place-map-credit');const geo=make('a','','Powered by Geoapify');geo.href='https://www.geoapify.com/';geo.target='_blank';geo.rel='noopener noreferrer';const osm=make('a','','© OpenStreetMap contributors');osm.href='https://www.openstreetmap.org/copyright';osm.target='_blank';osm.rel='noopener noreferrer';credit.append(geo,make('span','',' · '),osm);card.append(credit);}
  for(const credit of place.photo_attributions||[]){
