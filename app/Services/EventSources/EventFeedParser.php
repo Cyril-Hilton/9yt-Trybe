@@ -210,6 +210,12 @@ class EventFeedParser
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->nextPageUrls = $adapter->nextPageUrls();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'auditorio-nacional-public') {
+                $adapter = app(AuditorioNacionalCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->nextPageUrls = $adapter->nextPageUrls();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'bridgeworks-public') {
                 $adapter = app(BridgeworksCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

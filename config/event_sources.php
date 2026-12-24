@@ -1122,4 +1122,25 @@ $config['sources']['hota-music-official'] = [
         .'events across four batches with no duplicates or importer errors; repeat live refresh is required before counting.',
 ];
 
+
+$config['sources']['auditorio-nacional-official'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'verified_at' => '2026-12-24T18:00:00Z',
+    'name' => 'Auditorio Nacional official Mexico City programme',
+    'url' => \App\Services\EventSources\AuditorioNacionalCalendar::URL,
+    'format' => 'auditorio-nacional-public',
+    'default_timezone' => 'America/Mexico_City', 'default_country_code' => 'MX',
+    'default_city' => 'Mexico City', 'default_venue_name' => 'Auditorio Nacional',
+    'allowed_hosts' => ['www.auditorio.com.mx'],
+    'ticket_hosts' => ['www.auditorio.com.mx'],
+    'artwork_hosts' => ['www.auditorio.com.mx'],
+    'artwork_host_path_prefixes' => ['www.auditorio.com.mx' => '/assets/images/cartelera/'],
+    'adapter_note' => 'Disabled pending complete production dry run and repeat refresh. The public sitemap supplies '
+        .'only same-host 2027 detail leads. The reader requires a matching first-party title, on-site Auditorio '
+        .'Nacional venue, its official Paseo de la Reforma 50 address, specific first-party poster, printed '
+        .'date/time and the publisher calendar-link start. The page mislabels its two-hour end as startDate; '
+        .'this exact discrepancy is required, while other conflicts and Met satellite screenings are held. '
+        .'At most eighty detail leads are processed in twenty resumable four-detail batches.',
+];
+
 return $config;

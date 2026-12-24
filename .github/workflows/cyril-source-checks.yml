@@ -71,6 +71,7 @@ jobs:
           php tests/Smoke/hubber_venue_calendar.php
           php tests/Smoke/city_recital_hall_calendar.php
           php tests/Smoke/hota_music_calendar.php
+          php tests/Smoke/auditorio_nacional_calendar.php
           php tests/Smoke/afas_live_calendar.php
           php tests/Smoke/sitemap_invalidation.php
           php tests/Smoke/growth_metrics_visits.php

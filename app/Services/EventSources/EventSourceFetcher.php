@@ -38,6 +38,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'hota-music-public') {
             return app(HotaMusicCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'auditorio-nacional-public') {
+            return app(AuditorioNacionalCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'georgia-theatre-axs') {
             return app(GeorgiaTheatreCalendar::class)->fetch($definition, $this);
         }
