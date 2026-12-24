@@ -15,9 +15,9 @@ use App\Services\EventSources\EventSourceFetcher;
 use App\Services\EventSources\TeatroColonCalendar;
 
 $source = config('event_sources.sources.teatro-colon-main-hall-official');
-if (($source['enabled'] ?? true) !== false || ($source['fetch_enabled'] ?? true) !== false
-    || ($source['auto_publish'] ?? true) !== false) {
-    throw new RuntimeException('The unreviewed Teatro Colón candidate was activated.');
+if (($source['enabled'] ?? false) !== true || ($source['fetch_enabled'] ?? false) !== true
+    || ($source['auto_publish'] ?? false) !== true) {
+    throw new RuntimeException('The reviewed Teatro Colón source was not activated.');
 }
 $url = static fn (int $n) => 'https://teatrocolon.org.ar/produccion/show-'.$n.'/';
 $image = static fn (int $n, string $size) => 'https://teatrocolon.org.ar/wp-content/uploads/2026/12/Show-'.$n.'-'.$size.'.png';
