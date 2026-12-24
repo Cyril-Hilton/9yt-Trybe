@@ -1133,8 +1133,11 @@ $config['sources']['auditorio-nacional-official'] = [
     'default_city' => 'Mexico City', 'default_venue_name' => 'Auditorio Nacional',
     'allowed_hosts' => ['www.auditorio.com.mx'],
     'ticket_hosts' => ['www.auditorio.com.mx'],
-    'artwork_hosts' => ['www.auditorio.com.mx'],
-    'artwork_host_path_prefixes' => ['www.auditorio.com.mx' => '/assets/images/cartelera/'],
+    'artwork_hosts' => ['www.auditorio.com.mx', 'imagenes.auditorio.com.mx'],
+    'artwork_host_path_prefixes' => [
+        'www.auditorio.com.mx' => '/assets/images/cartelera/',
+        'imagenes.auditorio.com.mx' => '/assets/images/cartelera/',
+    ],
     'adapter_note' => 'Disabled pending complete production dry run and repeat refresh. The public sitemap supplies '
         .'only same-host 2027 detail leads. The reader requires a matching first-party title, on-site Auditorio '
         .'Nacional venue, its official Paseo de la Reforma 50 address, specific first-party poster, printed '

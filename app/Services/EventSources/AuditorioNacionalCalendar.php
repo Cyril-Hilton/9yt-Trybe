@@ -131,9 +131,10 @@ final class AuditorioNacionalCalendar
         $ogUrl = $this->plain($xp->evaluate('string(//head/meta[@property="og:url"]/@content)'));
         $image = $this->plain($xp->evaluate('string(//head/meta[@property="og:image"]/@content)'));
         $ld = $this->plain($xp->evaluate('string(//head/script[@type="application/ld+json"])'));
+        $artwork = $this->artworkUrl($image);
         if ($title === '' || mb_strlen($title) > 191 || $hero !== $title || $venue !== 'Auditorio Nacional'
             || $ogUrl !== $url || ! str_contains($ld, 'Paseo de la Reforma 50')
-            || ! str_contains($ld, '"addressCountry": "MX"') || ! $this->artwork($image)
+            || ! str_contains($ld, '"addressCountry": "MX"') || $artwork === null
             || preg_match('/(?:cancelad[oa]|pospuest[oa]|reprogramad[oa]|transmisi[oó]n en vivo desde el met)/iu', $title.' '.$subtitle)) {
             return [];
         }
@@ -174,7 +175,7 @@ final class AuditorioNacionalCalendar
                 'end_time_to_be_confirmed' => true, 'timezone' => 'America/Mexico_City',
                 'location_type' => 'venue', 'venue_name' => 'Auditorio Nacional',
                 'venue_address' => self::ADDRESS, 'city' => 'Mexico City', 'region' => 'CDMX',
-                'country_code' => 'MX', 'event_status' => 'scheduled', 'artwork_url' => self::BASE.ltrim($image, '/'),
+                'country_code' => 'MX', 'event_status' => 'scheduled', 'artwork_url' => $artwork,
                 'external_ticket_url' => $xp->query('//section[contains(@class,"info-evento")]//a[contains(.,"Compra tus boletos")]')?->length ? $url : null,
             ];
         }
@@ -252,9 +253,22 @@ final class AuditorioNacionalCalendar
 
     private function artwork(string $value): bool
     {
-        if (str_starts_with($value, self::BASE)) $value = substr($value, strlen(self::BASE));
-        return preg_match('~^assets/images/cartelera/20[2-9]\d/[a-zA-Z0-9%_.-]+/[a-zA-Z0-9%_.-]+\.(?:jpe?g|png|webp)$~iD', $value) === 1
-            && EventArtwork::isSpecific($value);
+        return $this->artworkUrl($value) !== null;
+    }
+
+    /** The publisher uses two exact image hosts; retain only its show-poster path. */
+    private function artworkUrl(string $value): ?string
+    {
+        $value = str_replace(' ', '%20', $value);
+        if (str_starts_with($value, 'assets/images/cartelera/')) {
+            $value = self::BASE.$value;
+        }
+        if (! preg_match('~^https://(?:www|imagenes)\.auditorio\.com\.mx/assets/images/cartelera/20[2-9]\d/[a-zA-Z0-9_.-]+(?:%20[a-zA-Z0-9_.-]+)*/[a-zA-Z0-9_.-]+(?:%20[a-zA-Z0-9_.-]+)*\.(?:jpe?g|png|webp)$~iD', $value)
+            || ! EventArtwork::isSpecific($value)) {
+            return null;
+        }
+
+        return $value;
     }
 
     private function id(string $url, DateTimeImmutable $start): string

@@ -51,11 +51,18 @@ if (count($rows) !== 1 || $rows[0]['start_date'] !== '2027-01-16T20:00:00-06:00'
     || $rows[0]['external_ticket_url'] !== $urls[0]) {
     throw new RuntimeException('The first-party Auditorio date, venue, booking and poster were lost.');
 }
+$publisherImage = 'https://imagenes.auditorio.com.mx/assets/images/cartelera/2027/alex-ubago/Auditorio-Nacional-ALEX UBAGO-CARTELERA-01.jpg';
+$publisherRows = $reader->detail(str_replace($image, $publisherImage, $pages[$urls[0]]), $urls[0], $reference);
+if (count($publisherRows) !== 1 || $publisherRows[0]['artwork_url'] !== str_replace(' ', '%20', $publisherImage)) {
+    throw new RuntimeException('The publisher image subdomain or its encoded poster path was lost.');
+}
 foreach ([
     str_replace('2027-01-16 22:00:00', '2027-01-16 21:00:00', $pages[$urls[0]]),
     str_replace('Auditorio Nacional</p>', 'Lunario</p>', $pages[$urls[0]]),
     str_replace('assets/images/cartelera/2027/Apocalyptica/', 'assets/images/global/', $pages[$urls[0]]),
     str_replace('T200000', 'T210000', $pages[$urls[0]]),
+    str_replace($image, 'https://other.auditorio.com.mx/assets/images/cartelera/2027/alex-ubago/other.jpg', $pages[$urls[0]]),
+    str_replace($image, 'https://imagenes.auditorio.com.mx/assets/images/global/Auditorio-Nacional-ALEX-UBAGO.jpg', $pages[$urls[0]]),
 ] as $wrong) {
     if ($reader->detail($wrong, $urls[0], $reference) !== []) {
         throw new RuntimeException('A conflicting clock, offsite venue, generic artwork or satellite screening was accepted.');
@@ -68,6 +75,10 @@ $normal = app(AnnouncedEventNormalizer::class)->normalize($rows[0], $source);
 if ($normal['city'] !== 'Mexico City' || $normal['country_code'] !== 'MX'
     || $normal['artwork_url'] !== $rows[0]['artwork_url'] || $normal['time_to_be_confirmed']) {
     throw new RuntimeException('The Auditorio session failed shared publication normalization.');
+}
+$publisherNormal = app(AnnouncedEventNormalizer::class)->normalize($publisherRows[0], $source);
+if ($publisherNormal['artwork_url'] !== $publisherRows[0]['artwork_url']) {
+    throw new RuntimeException('The reviewed publisher subdomain poster failed shared publication normalization.');
 }
 $sitemap = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
 foreach ($urls as $url) $sitemap .= '<url><loc>'.$url.'</loc></url>';
