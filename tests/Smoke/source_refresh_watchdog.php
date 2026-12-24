@@ -57,6 +57,8 @@ try {
     $feed = app(TechnicalIncidentFeed::class)->payload()['incidents'];
     $assert(collect($feed)->contains(fn ($item) => ($item['job'] ?? null) === RefreshEventSources::JOB
         && ($item['status'] ?? null) === 'open'), 'Codex incident feed did not expose the stopped source job.');
+    app(OperationsAgent::class)->incident('source-refresh', 'A calendar source refresh failed.',
+        ['job' => RefreshEventSources::JOB.' --source=reviewed-fixture']);
 
     $insertRun = static function (string $period, string $status, Carbon $finished): void {
         DB::table('operations_runs')->insert(['job' => SourceRefreshScheduleWatchdog::SCHEDULED_JOB,
@@ -65,7 +67,10 @@ try {
     };
     $insertRun('fresh-complete', 'completed', now());
     $runSupervisor();
-    $assert($incident()?->status === 'resolved', 'A completed scheduled run did not resolve only the stopped-job alert.');
+    $assert($incident()?->status === 'resolved'
+        && DB::table('operations_incidents')->where('category', 'source-refresh')
+            ->where('summary', 'A calendar source refresh failed.')->where('status', 'open')->exists(),
+        'A completed scheduled run must clear only the stopped-job alert, not a failing source.');
 
     DB::table('operations_runs')->where('period', 'fresh-complete')->update(['finished_at' => now()->subMinutes(18)]);
     $runSupervisor();
