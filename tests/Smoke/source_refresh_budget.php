@@ -487,6 +487,8 @@ $delayedFetcher = new class extends EventSourceFetcher
 {
     public int $calls = 0;
 
+    public function __construct() {}
+
     public function fetch(array $definition): string
     {
         $this->calls++;
