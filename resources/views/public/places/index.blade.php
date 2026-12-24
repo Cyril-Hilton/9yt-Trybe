@@ -66,5 +66,5 @@ if($area)$breadcrumbs['itemListElement'][]=['@type'=>'ListItem','position'=>3,'n
 </section>
 @endsection
 @section('scripts')
-<script src="{{ asset('js/places-map-fallback.js') }}" defer></script>
+<script src="{{ asset('js/places-map-fallback.js') }}?v={{ filemtime(public_path('js/places-map-fallback.js')) }}" defer></script>
 @endsection
