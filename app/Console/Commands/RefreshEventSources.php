@@ -84,12 +84,12 @@ class RefreshEventSources extends Command
                 $report = null;
                 $sourceFailed = false;
                 try {
-                    $definition = $sources->definition($key);
-                    if (! $dryRun) {
+                    if (! $dryRun && preg_match('/^[a-z0-9][a-z0-9_-]{0,99}$/D', $key)) {
                         $attempts = (array) $this->checkpointGet(self::ATTEMPTS_KEY, []);
                         $attempts[$key] = now()->getTimestamp();
                         $this->checkpointPut(self::ATTEMPTS_KEY, $attempts);
                     }
+                    $definition = $sources->definition($key);
                     if (empty($definition['enabled']) || ! ($definition['fetch_enabled'] ?? true)) {
                         $this->warn("{$key}: disabled or manual import only; skipped.");
 
