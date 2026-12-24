@@ -2,27 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\Admin;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class DefaultAdminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        Admin::create([
-            'name' => 'Super Admin',
-            'email' => 'admin@admin.com',
-            'password' => Hash::make('password'),
-            'role' => 'super_admin',
-            'is_active' => true,
-        ]);
-
-        $this->command->info('Default admin created successfully!');
-        $this->command->info('Email: admin@admin.com');
-        $this->command->info('Password: password');
+        throw new RuntimeException('Generic default admin accounts are disabled. Use AdminAccountSeeder with a private bootstrap password.');
     }
 }

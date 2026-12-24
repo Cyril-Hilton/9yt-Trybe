@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 ################################################################################
 # 9yt !Trybe Conference Portal - Production Setup Script
@@ -36,13 +37,13 @@ composer install --no-dev --optimize-autoloader
 echo -e "${GREEN}✅ Dependencies installed${NC}"
 echo ""
 
-# Clear caches
-echo -e "${YELLOW}Step 4: Clearing caches...${NC}"
+# Clear only compiled application files. General cache clearing loses
+# calendar cursors, retry delays, discovery queues and scheduler health.
+echo -e "${YELLOW}Step 4: Refreshing compiled application files...${NC}"
 php artisan config:clear
-php artisan cache:clear
 php artisan route:clear
 php artisan view:clear
-echo -e "${GREEN}✅ Caches cleared${NC}"
+echo -e "${GREEN}✅ Compiled files refreshed${NC}"
 echo ""
 
 # Run migrations
@@ -51,12 +52,11 @@ php artisan migrate --force
 echo -e "${GREEN}✅ Migrations completed${NC}"
 echo ""
 
-# Seed admin account and SMS credits
-echo -e "${YELLOW}Step 6: Creating admin account and SMS credits...${NC}"
+# The seeder preserves existing admin credentials and SMS balances. On a
+# first install, export a unique TRYBE_BOOTSTRAP_ADMIN_PASSWORD privately.
+echo -e "${YELLOW}Step 6: Checking the platform admin account...${NC}"
 php artisan db:seed --class=AdminAccountSeeder --force
-echo -e "${GREEN}✅ Admin account created${NC}"
-echo -e "${GREEN}   Email: 9yttrybe@gmail.com${NC}"
-echo -e "${GREEN}   Password: Justbe999!${NC}"
+echo -e "${GREEN}✅ Existing credentials and balances preserved${NC}"
 echo ""
 
 # Optimize Laravel
@@ -123,7 +123,6 @@ echo ""
 echo -e "${YELLOW}Admin Login:${NC}"
 echo -e "  URL: https://yourdomain.com/admin"
 echo -e "  Email: 9yttrybe@gmail.com"
-echo -e "  Password: Justbe999!"
 echo ""
 echo -e "${YELLOW}Services Running:${NC}"
 echo -e "  ✅ MySQL Database"

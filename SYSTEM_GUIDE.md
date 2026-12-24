@@ -67,9 +67,13 @@ DB_PASSWORD=your_password
 **5. Run Migrations & Seeders**
 
 ```bash
-php artisan migrate --seed
-php artisan db:seed --class=AdminAccountSeeder
+php artisan migrate --force
+# For a first install, export a unique bootstrap password in the private shell.
+# Keep it out of commands, logs, repository files and this guide.
+php artisan db:seed --class=AdminAccountSeeder --force
 ```
+
+The seeder requires `TRYBE_BOOTSTRAP_ADMIN_PASSWORD` (at least 16 characters) only when the admin does not already exist. Set `TRYBE_BOOTSTRAP_ADMIN_EMAIL` if the owner address differs from `9yttrybe@gmail.com`. It preserves an existing account and its password.
 
 **6. Create Storage Link**
 
@@ -85,15 +89,9 @@ php artisan serve
 
 Visit: `http://localhost:8000`
 
-### Default Admin Credentials
+### Admin bootstrap
 
-```
-Email: 9yttrybe@gmail.com
-Password: Justbe999!
-Login URL: http://localhost:8000/admin
-```
-
-**⚠️ IMPORTANT:** Change the admin password immediately in production!
+No reusable default password is supplied. Create the first admin with a private `TRYBE_BOOTSTRAP_ADMIN_PASSWORD`; use the owner email and `/admin` to sign in. If a password was ever published in the repository, rotate the live account password and any reused credentials.
 
 ---
 
@@ -385,18 +383,7 @@ php artisan config:clear
 
 ### Step 6: Initialize Platform SMS Credits
 
-The platform tracks SMS credits in the database for Company ID 1 (platform owner).
-
-Run the admin seeder to add 1000 free credits for testing:
-
-```bash
-php artisan db:seed --class=AdminAccountSeeder
-```
-
-This creates:
-- Admin account (9yttrybe@gmail.com)
-- Platform company (ID: 1)
-- 1000 SMS credits for testing
+The platform tracks SMS credits in the database for the platform company. The admin seeder creates an empty credit record if needed; rerunning it preserves the current balance, purchase total and usage. It must not be used to replenish credits or generate testing credits in production.
 
 ### Testing SMS Delivery
 
@@ -459,10 +446,7 @@ The system auto-formats Ghana numbers:
 
 **"Insufficient SMS credits":**
 
-```bash
-# Solution: Run seeder to add credits
-php artisan db:seed --class=AdminAccountSeeder
-```
+Check the actual balance and use the approved credit purchase or allocation process. Rerunning the admin seeder does not change credits.
 
 **"Failed to send SMS":**
 
@@ -842,7 +826,7 @@ EXIT;
 # Run migrations
 php artisan migrate --force
 
-# Seed admin account
+# Seed the first admin only after setting a private TRYBE_BOOTSTRAP_ADMIN_PASSWORD
 php artisan db:seed --class=AdminAccountSeeder --force
 ```
 
@@ -994,8 +978,8 @@ tail -f storage/logs/laravel.log
 # Check Nginx error log
 sudo tail -f /var/log/nginx/error.log
 
-# Clear all caches
-php artisan cache:clear
+# Refresh compiled configuration, routes and views during a release.
+# Avoid cache:clear and optimize:clear: they erase source cursors and backoffs.
 php artisan config:clear
 php artisan route:clear
 php artisan view:clear
@@ -1144,8 +1128,10 @@ php artisan optimize
 # View logs in real-time
 tail -f storage/logs/laravel.log
 
-# Clear all caches
-php artisan optimize:clear
+# Refresh only compiled configuration, routes and views during a release
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
 
 # Check queue status
 php artisan queue:work --once  # Process one job
