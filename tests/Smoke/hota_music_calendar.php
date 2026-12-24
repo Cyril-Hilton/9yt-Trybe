@@ -83,19 +83,8 @@ foreach ([
         throw new RuntimeException('An offsite room, address, generic artwork or conflicting date was accepted.');
     }
 }
-$pageOne = json_decode($body, true, 32, JSON_THROW_ON_ERROR);
-$pageOne['total'] = 11;
-$pageOne['next'] = 'https://hota.com.au/events?category=music&page=2';
-$continuation = new HotaMusicCalendar;
-$continuation->parse(json_encode($pageOne, JSON_THROW_ON_ERROR), $source['url'], [
-    'allowed_hosts' => $source['allowed_hosts'], 'timezone' => $source['default_timezone'],
-    'country_code' => $source['default_country_code'],
-]);
-if ($continuation->nextPageUrls() !== ['https://hota.com.au/events?category=music&page=2']) {
-    throw new RuntimeException('The bounded second HOTA page was not queued.');
-}
 $bad = json_decode($body, true, 32, JSON_THROW_ON_ERROR);
-$bad['next'] = 'https://hota.com.au/events?category=music&page=2';
+$bad['next'] = 'https://hota.com.au/events?category=music&page=3';
 try {
     (new HotaMusicCalendar)->parse(json_encode($bad, JSON_THROW_ON_ERROR), $source['url'], [
         'allowed_hosts' => $source['allowed_hosts'], 'timezone' => $source['default_timezone'],
@@ -105,4 +94,72 @@ try {
 } catch (RuntimeException $exception) {
     if (! str_contains($exception->getMessage(), 'continuation')) throw $exception;
 }
+$makeIndex = static function (int $page, int $total): string {
+    $first = 1 + 10 * ($page - 1);
+    $last = min($total, 10 * $page);
+    $cards = '';
+    for ($i = $first; $i <= $last; $i++) {
+        $cards .= '<h3><a href="/events/show-'.$i.'">Show '.$i.'</a></h3>';
+    }
+
+    return '<html><body><div id="events-list">'.$cards.'</div><p>Showing <!-- -->'.$first
+        .'<!-- -->–<!-- -->'.$last.'<!-- --> of<!-- --> <!-- -->'.$total.'<!-- --> event<!-- -->s</p></body></html>';
+};
+$makeDetail = static fn (int $i) => '<html><head><link rel="canonical" href="https://hota.com.au/events/show-'.$i.'"/></head><body>'
+    .'<div class="tn-event-detail" data-tn-item-date="'.$date.'" data-tn-item-name="Show '.$i.'">'
+    .'<section><img src="/api/img/5aa7/6bb8/show-'.$i.'-poster.jpg?v=abc&amp;w=1220"/></section>'
+    .'<h1>Show '.$i.'</h1><div><p>Where</p><p>Theatre 1</p></div>'
+    .'<div><h3>Location</h3><p>135 Bundall Rd, Surfers Paradise, QLD 4217</p></div>'
+    .'<div><p>Times</p><ul><li><a href="/events/show-'.$i.'/tickets?performanceId='.(1000 + $i).'">'
+    .$display.' →</a></li></ul></div></div></body></html>';
+$pagedFetcher = new class($makeIndex, $makeDetail) extends EventSourceFetcher {
+    public array $requests = [];
+    public function __construct(private Closure $index, private Closure $detail) {}
+    public function fetch(array $definition): string
+    {
+        $url = $definition['url'] ?? '';
+        $this->requests[] = $url;
+        if (($definition['format'] ?? null) !== 'jsonld') throw new RuntimeException('Unreviewed HOTA transport format.');
+        if (preg_match('~^https://hota\.com\.au/events\?category=music&page=([1-5])$~D', $url, $match)) {
+            return ($this->index)((int) $match[1], 21);
+        }
+        if (preg_match('~^https://hota\.com\.au/events/show-([0-9]+)$~D', $url, $match)) {
+            return ($this->detail)((int) $match[1]);
+        }
+        throw new RuntimeException('A fragment or unreviewed HOTA URL reached the HTTP fetcher.');
+    }
+};
+$urls = [HotaMusicCalendar::URL, HotaMusicCalendar::URL.'#hota-batch-2',
+    'https://hota.com.au/events?category=music&page=2',
+    'https://hota.com.au/events?category=music&page=2#hota-batch-2',
+    'https://hota.com.au/events?category=music&page=3'];
+$allIds = [];
+foreach ($urls as $index => $url) {
+    $reader = new HotaMusicCalendar;
+    $pageBody = $reader->fetch([...$source, 'url' => $url, '_timeout' => 8.5], $pagedFetcher);
+    $pageRows = $reader->parse($pageBody, $url, [
+        'allowed_hosts' => $source['allowed_hosts'], 'timezone' => $source['default_timezone'],
+        'country_code' => $source['default_country_code'],
+    ]);
+    if (count($pageRows) !== ($index === 4 ? 1 : 5)
+        || $reader->nextPageUrls() !== (isset($urls[$index + 1]) ? [$urls[$index + 1]] : [])) {
+        throw new RuntimeException('The five resumable HOTA batches skipped or repeated a page.');
+    }
+    array_push($allIds, ...array_column($pageRows, 'id'));
+}
+if (count($allIds) !== 21 || count(array_unique($allIds)) !== 21
+    || count($pagedFetcher->requests) !== 26) {
+    throw new RuntimeException('The bounded HOTA third page did not yield 21 distinct performances.');
+}
+$tooManyHeld = false;
+try {
+    $reader->fetch([...$source, 'url' => HotaMusicCalendar::URL],
+        new class($makeIndex) extends EventSourceFetcher {
+            public function __construct(private Closure $index) {}
+            public function fetch(array $definition): string { return ($this->index)(1, 51); }
+        });
+} catch (RuntimeException) {
+    $tooManyHeld = true;
+}
+if (! $tooManyHeld) throw new RuntimeException('An unreviewed sixth HOTA page was silently accepted.');
 echo "PASS HOTA music fake HTTP and publication proof.\n";

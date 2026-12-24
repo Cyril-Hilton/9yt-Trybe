@@ -1114,7 +1114,7 @@ $config['sources']['hota-music-official'] = [
         'city' => 'Gold Coast', 'latitude' => -28.0015, 'longitude' => 153.416,
     ],
     'adapter_note' => 'The official contact page verifies 135 Bundall Road, Surfers Paradise. '
-        .'Only the first two bounded music-category pages and their same-host event details are read. '
+        .'Only five bounded music-category pages and their same-host event details are read. '
         .'An exact on-site room, publisher address, show date, local ticket time and specific HOTA artwork '
         .'are required. Recurring and offsite shows stay held. Disabled pending live first and repeat review.',
 ];

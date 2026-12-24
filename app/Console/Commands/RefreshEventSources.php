@@ -260,7 +260,7 @@ class RefreshEventSources extends Command
             $nextPage = $pages[$state['next_page']];
             $venueDetail = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'hubber-venue-public'], true)
                 && ! in_array($nextPage, $configuredPages, true);
-            $minimumFetchBudget = $venueDetail ? 8.5 : 4.0;
+            $minimumFetchBudget = $venueDetail ? 8.5 : (($definition['format'] ?? '') === 'hota-music-public' ? 8.0 : 4.0);
             if ($state['pending'] === null && $deadline - microtime(true) < $minimumFetchBudget) {
                 break;
             }
@@ -455,7 +455,7 @@ class RefreshEventSources extends Command
                     if (($definition['format'] ?? '') === 'hota-music-public') {
                         foreach ($parser->nextPageUrls() as $next) {
                             app(SourceUrlPolicy::class)->validate($next, $definition['allowed_hosts'] ?? []);
-                            if (! in_array($next, $pages, true) && count($pages) < 2) {
+                            if (! in_array($next, $pages, true) && count($pages) < \App\Services\EventSources\HotaMusicCalendar::MAX_BATCHES) {
                                 $pages[] = $next;
                             }
                         }

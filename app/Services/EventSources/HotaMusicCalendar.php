@@ -12,6 +12,9 @@ use RuntimeException;
 final class HotaMusicCalendar
 {
     public const URL = 'https://hota.com.au/events?category=music&page=1';
+    public const MAX_PAGES = 5;
+    public const MAX_BATCHES = 10;
+    private const DETAILS_PER_BATCH = 5;
     private const BASE = 'https://hota.com.au';
     private const ROOMS = ['Outdoor Stage', 'Lakeside Room', 'Theatre 1', 'Basement'];
 
@@ -23,13 +26,19 @@ final class HotaMusicCalendar
 
     public function fetch(array $definition, EventSourceFetcher $fetcher): string
     {
-        $page = $this->page((string) ($definition['url'] ?? ''));
+        [$page, $batch] = $this->cursor((string) ($definition['url'] ?? ''));
         if (($definition['allowed_hosts'] ?? null) !== ['hota.com.au']) {
             throw new RuntimeException('The HOTA publisher scope changed.');
         }
-        $deadline = microtime(true) + min(20.0, max(1.0, (float) ($definition['_timeout'] ?? 20)));
-        $index = $fetcher->fetch([...$definition, 'format' => 'jsonld', '_timeout' => min(4.0, max(.2, $deadline - microtime(true)))]);
+        $budget = min(20.0, max(.1, (float) ($definition['_timeout'] ?? 20)));
+        if ($budget < 8.0) {
+            throw new RuntimeException('The HOTA batch needs at least eight seconds for a safe attempt.');
+        }
+        $deadline = microtime(true) + $budget;
+        $index = $fetcher->fetch([...$definition, 'url' => $this->indexUrl($page),
+            'format' => 'jsonld', '_timeout' => min(3.0, max(.2, $deadline - microtime(true)))]);
         [$links, $total] = $this->indexLinks($index, $page);
+        $links = array_slice($links, self::DETAILS_PER_BATCH * ($batch - 1), self::DETAILS_PER_BATCH);
         $rows = [];
         $issues = [];
         foreach ($links as $path) {
@@ -50,9 +59,10 @@ final class HotaMusicCalendar
                 }
             }
         }
-        $next = $page === 1 && $total > 10 ? self::BASE.'/events?category=music&page=2' : null;
+        $next = $this->expectedNext($page, $batch, $total);
 
-        return json_encode(['page' => $page, 'total' => $total, 'rows' => $rows,
+        return json_encode(['page' => $page, 'batch' => $batch, 'total' => $total,
+            'scanned' => count($links), 'rows' => $rows,
             'issues' => $issues, 'next' => $next], JSON_THROW_ON_ERROR);
     }
 
@@ -60,7 +70,7 @@ final class HotaMusicCalendar
     {
         $this->issues = [];
         $this->next = [];
-        $page = $this->page($sourceUrl);
+        [$page, $batch] = $this->cursor($sourceUrl);
         if (($defaults['allowed_hosts'] ?? null) !== ['hota.com.au']
             || ($defaults['timezone'] ?? null) !== 'Australia/Brisbane'
             || ($defaults['country_code'] ?? null) !== 'AU'
@@ -71,12 +81,17 @@ final class HotaMusicCalendar
         $rows = $data['rows'] ?? null;
         $issues = $data['issues'] ?? null;
         $total = $data['total'] ?? null;
-        if (($data['page'] ?? null) !== $page || ! is_int($total) || $total < 1 || $total > 20
-            || ! is_array($rows) || ! array_is_list($rows) || count($rows) > 10
+        $pageItems = is_int($total) ? min(10, max(0, $total - 10 * ($page - 1))) : 0;
+        $expectedScanned = min(self::DETAILS_PER_BATCH,
+            max(0, $pageItems - self::DETAILS_PER_BATCH * ($batch - 1)));
+        if (($data['page'] ?? null) !== $page || ($data['batch'] ?? null) !== $batch
+            || ! is_int($total) || $total < 1 || $total > self::MAX_PAGES * 10
+            || $expectedScanned < 1 || ($data['scanned'] ?? null) !== $expectedScanned
+            || ! is_array($rows) || ! array_is_list($rows) || count($rows) > $expectedScanned
             || ! is_array($issues) || ! array_is_list($issues) || count($issues) > 20) {
             throw new RuntimeException('The bounded HOTA calendar batch changed.');
         }
-        $expectedNext = $page === 1 && $total > 10 ? self::BASE.'/events?category=music&page=2' : null;
+        $expectedNext = $this->expectedNext($page, $batch, $total);
         if (($data['next'] ?? null) !== $expectedNext) {
             throw new RuntimeException('The HOTA page continuation skipped or changed.');
         }
@@ -86,13 +101,29 @@ final class HotaMusicCalendar
         return $rows;
     }
 
-    private function page(string $url): int
+    /** @return array{0: int, 1: int} */
+    private function cursor(string $url): array
     {
-        if (! preg_match('~^https://hota\.com\.au/events\?category=music&page=([12])$~D', $url, $match)) {
+        if (! preg_match('~^https://hota\.com\.au/events\?category=music&page=([1-5])(?:#hota-batch-(2))?$~D', $url, $match)) {
             throw new RuntimeException('Only the reviewed HOTA music pages are allowed.');
         }
 
-        return (int) $match[1];
+        return [(int) $match[1], isset($match[2]) ? 2 : 1];
+    }
+
+    private function indexUrl(int $page): string
+    {
+        return self::BASE.'/events?category=music&page='.$page;
+    }
+
+    private function expectedNext(int $page, int $batch, int $total): ?string
+    {
+        $pageItems = min(10, max(0, $total - 10 * ($page - 1)));
+        if ($batch === 1 && $pageItems > self::DETAILS_PER_BATCH) {
+            return $this->indexUrl($page).'#hota-batch-2';
+        }
+
+        return $page * 10 < $total ? $this->indexUrl($page + 1) : null;
     }
 
     /** @return array{0: array<int, string>, 1: int} */
@@ -103,7 +134,7 @@ final class HotaMusicCalendar
             throw new RuntimeException('The HOTA music listing has no bounded result count.');
         }
         $first = (int) $match[1]; $last = (int) $match[2]; $total = (int) $match[3];
-        if ($total < 1 || $total > 20 || $first !== 1 + 10 * ($page - 1)
+        if ($total < 1 || $total > self::MAX_PAGES * 10 || $first !== 1 + 10 * ($page - 1)
             || $last !== min($total, 10 * $page) || $last < $first) {
             throw new RuntimeException('The HOTA music listing pagination changed.');
         }
