@@ -1,6 +1,7 @@
 <?php
 namespace App\Console\Commands;
 use App\Services\Operations\OperationsAgent;
+use App\Services\Operations\SourceRefreshScheduleWatchdog;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\{Cache,Schema};
 class RunOperationsAgent extends Command {
@@ -11,7 +12,7 @@ class RunOperationsAgent extends Command {
   if($this->option('status')){$this->line(json_encode($agent->snapshot(),JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES));return self::SUCCESS;}
   if(!config('operations.enabled')){$this->info('Operations agent is paused.');return self::SUCCESS;}
   $lock=Cache::lock('operations:supervisor',55);if(!$lock->get())return self::SUCCESS;
-  try{Cache::put('operations:last-heartbeat',gmdate('c'),now()->addDays(2));$stamp=Cache::get('scheduler:last-heartbeat');if(!$stamp||strtotime($stamp)<time()-900)$agent->incident('scheduler','General scheduler heartbeat is stale.');else $agent->resolve('scheduler');
+  try{Cache::put('operations:last-heartbeat',gmdate('c'),now()->addDays(2));$stamp=Cache::get('scheduler:last-heartbeat');if(!$stamp||strtotime($stamp)<now()->timestamp-900)$agent->incident('scheduler','General scheduler heartbeat is stale.');else {$agent->resolve('scheduler');app(SourceRefreshScheduleWatchdog::class)->inspect($agent);}
    $n=now(config('operations.timezone'));if($this->option('report')||($n->dayOfWeek==config('operations.report_day')&&$n->hour>=config('operations.report_hour')))$agent->weeklyReport();
    if($n->hour>=8)$agent->sendDailyProgress();
    \Illuminate\Support\Facades\DB::table('operations_runs')->where('created_at','<',now()->subDays(35))->where('job','!=',\App\Services\Operations\HostingCase::JOB)->delete();
