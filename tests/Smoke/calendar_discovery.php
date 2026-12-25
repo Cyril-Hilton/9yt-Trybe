@@ -1363,7 +1363,9 @@ $assert(app(ConfiguredEventSources::class)->definition($rowsKey)['format'] === '
 $reattestKey = 'venue-q994-12345678';
 $reattestOld = [...$rowsProof['definition'], 'url' => 'https://index-rows.example.com/shows/stale',
     'format' => 'venue-index-jsonld'];
-$reattestEvidence = $rowsProof['evidence'];
+$reattestEvidence = [...$rowsProof['evidence'],
+    'index_url' => 'https://index-rows.example.com/shows/stale',
+    'calendar_url' => 'https://index-rows.example.com/shows/stale'];
 $reattestOldSignature = app(DiscoveredSourceTrust::class)->signature($reattestOld, $reattestEvidence);
 DB::table('event_sources')->insert(['key' => $reattestKey, 'name' => 'Agenda Club stale index',
     'url' => $reattestOld['url'], 'format' => $reattestOld['format'],
