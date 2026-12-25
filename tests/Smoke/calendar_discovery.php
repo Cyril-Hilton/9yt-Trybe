@@ -565,6 +565,13 @@ $detailLinks = app(App\Services\EventSources\VenueCalendarIndex::class)->details
     'https://nestedcalendar.example.com/', 'nestedcalendar.example.com');
 $assert($detailLinks === ['https://nestedcalendar.example.com/events/detail/upcoming'],
     'A same-host /events/detail page was missed or an unrelated path gained calendar authority.');
+$publisherTemplateLinks = app(App\Services\EventSources\VenueCalendarIndex::class)->details(
+    '<a href="/shows/ford-vip-lounge#content">Same index</a>'
+    .'<a href="/shows/data.link">Template</a><a href="/shows/data.full_url">Template</a>'
+    .'<a href="/event/future-show">Real show</a>',
+    'https://www.ryman.com/shows/ford-vip-lounge', 'www.ryman.com');
+$assert($publisherTemplateLinks === ['https://www.ryman.com/event/future-show'],
+    'An index fragment or literal publisher template href consumed event-detail probes.');
 $comingLinks = app(App\Services\EventSources\VenueCalendarIndex::class)->details(
     '<a href="/coming-events/cowboy-up">Show</a><a href="/coming-events/cowboy-up?format=ical">Download</a>'
     .'<a href="/coming-events/">Calendar</a><a href="https://outside.example.com/coming-events/other">Other host</a>',

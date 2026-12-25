@@ -38,7 +38,12 @@ class VenueCalendarIndex
                     // still has to state this verified venue and a future
                     // date before the source can be accepted.
                     && ! preg_match('~^/whats-on/productions/[^/]+/?$~iD', $path))
-                    || $url === $indexUrl || str_ends_with(strtolower($path), '.ics')
+                    // Publisher templates may expose literal `data.link` or
+                    // `data.full_url` hrefs. A fragment/query on the index
+                    // itself is likewise not a distinct event detail.
+                    || rtrim($path, '/') === rtrim((string) parse_url($indexUrl, PHP_URL_PATH), '/')
+                    || preg_match('~/(?:data\.(?:link|full_url))/?$~iD', $path)
+                    || str_ends_with(strtolower($path), '.ics')
                     // The Events Calendar uses these paths for date and view
                     // navigation. They are not individual announcements, and
                     // can fill the entire bounded detail budget before a real
