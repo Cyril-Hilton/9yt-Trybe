@@ -64,13 +64,13 @@ $detailData = ['query' => ['path' => ['_site_espweb', 'whats-on', 'festivals-and
 $index = $wrap($indexData);
 $detail = $wrap($detailData);
 $definition = config('event_sources.sources.esplanade-huayi-2027-official');
-if (($definition['enabled'] ?? null) !== false || ($definition['fetch_enabled'] ?? null) !== false
-    || ($definition['auto_publish'] ?? null) !== false || isset($definition['verified_at'])) {
-    throw new RuntimeException('The candidate Esplanade source must remain disabled and unverified.');
+if (($definition['enabled'] ?? null) !== true || ($definition['fetch_enabled'] ?? null) !== true
+    || ($definition['auto_publish'] ?? null) !== true || ! isset($definition['verified_at'])) {
+    throw new RuntimeException('The reviewed Esplanade source must be enabled and verified.');
 }
 if (app(\App\Services\EventSources\ConfiguredEventSources::class)->definition('esplanade-huayi-2027-official')['format'] !== 'esplanade-huayi-public'
-    || in_array('esplanade-huayi-2027-official', app(\App\Services\EventSources\ConfiguredEventSources::class)->enabledKeys(), true)) {
-    throw new RuntimeException('The candidate source is not registered safely.');
+    || ! in_array('esplanade-huayi-2027-official', app(\App\Services\EventSources\ConfiguredEventSources::class)->enabledKeys(), true)) {
+    throw new RuntimeException('The reviewed source is not registered for refresh.');
 }
 $adapter = app(EsplanadeHuayiCalendar::class);
 $now = new DateTimeImmutable('2026-12-25T00:00:00Z');

@@ -1170,7 +1170,8 @@ $config['sources']['teatro-colon-main-hall-official'] = [
 ];
 
 $config['sources']['esplanade-huayi-2027-official'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-25T14:25:00Z',
     'name' => 'Esplanade official Huayi 2027 programme',
     'url' => \App\Services\EventSources\EsplanadeHuayiCalendar::URL,
     'format' => 'esplanade-huayi-public',
@@ -1179,12 +1180,11 @@ $config['sources']['esplanade-huayi-2027-official'] = [
     'allowed_hosts' => ['www.esplanade.com'], 'ticket_hosts' => ['www.esplanade.com'],
     'artwork_hosts' => ['edge.sitecorecloud.io'],
     'artwork_host_path_prefixes' => ['edge.sitecorecloud.io' => '/theesplanad5789-esplanade9e9b-prod2dbd-27bc/media/project/esplanade/images/whats-on/festival-and-series/2027/huayi/events/'],
-    'adapter_note' => 'Candidate held disabled. The official Huayi 2027 index currently embeds all sixteen first-party show cards despite pagination metadata showing two pages. '
+    'adapter_note' => 'Production no-write preview twice verified sixteen first-party show cards, sixteen details and thirty-five complete timed sessions with artwork. One mismatched workshop is held. The official Huayi 2027 index currently embeds all sixteen first-party show cards despite pagination metadata showing two pages. '
         .'At most four same-host show details are fetched in each rotating refresh. A timed session requires matching '
         .'index/detail title, first start, venue tag, on-site Esplanade room, exact start and end, visible local clock '
         .'and the same first-party event image. Partial, off-site, all-day and changed-publisher records are held. '
-        .'The official publisher address is 1 Esplanade Drive, Singapore 038981. No ticket URL is inferred. '
-        .'A production no-write dry run and repeat have not yet verified this source.',
+        .'The official publisher address is 1 Esplanade Drive, Singapore 038981. No ticket URL is inferred.',
 ];
 
 return $config;
