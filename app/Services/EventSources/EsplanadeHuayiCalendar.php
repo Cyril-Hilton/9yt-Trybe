@@ -4,7 +4,6 @@ namespace App\Services\EventSources;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Illuminate\Support\Facades\Cache;
 use RuntimeException;
 use Throwable;
 
@@ -30,7 +29,7 @@ final class EsplanadeHuayiCalendar
         $index = $fetcher->fetch(['url' => self::URL, 'allowed_hosts' => ['www.esplanade.com'],
             'format' => 'jsonld', '_timeout' => min(7.0, max(.2, $deadline - microtime(true) - 1))]);
         $cards = $this->cards($index);
-        $offset = ($definition['_dry_run'] ?? false) ? 0 : (int) Cache::get(self::CURSOR, 0);
+        $offset = ($definition['_dry_run'] ?? false) ? 0 : (int) app(SourceRefreshCheckpoint::class)->get(self::CURSOR, 0);
         $offset = $offset % count($cards);
         $details = [];
         $attempted = 0;
@@ -49,7 +48,8 @@ final class EsplanadeHuayiCalendar
             }
         }
         if (! ($definition['_dry_run'] ?? false)) {
-            Cache::put(self::CURSOR, ($offset + max(1, $attempted)) % count($cards), now()->addDays(30));
+            app(SourceRefreshCheckpoint::class)->put(self::CURSOR,
+                ($offset + max(1, $attempted)) % count($cards), now()->addDays(30)->timestamp);
         }
         $fetchIssues = $this->issues;
         $rows = $this->fromPages($index, $details);
