@@ -118,6 +118,49 @@ $report = $recovery->run();
 $assert($report['protected'] === 1 && $race->fresh()->banner_image === 'events/uploads/human-poster.jpg', 'An editorial upload during HTTP was overwritten.');
 $assert($race->fresh()->sourceRecord->payload['artwork_url'] === null, 'A concurrent editorial upload received forged source ownership.');
 
+// HDK publishes a production portrait on its own show page; many dated
+// performances share that page. Match the page H1 and exact hero-image alt,
+// never the venue logo, a cast photo, or an unrelated OG image.
+$hdkKey = 'venue-q1734009-21561734';
+$hdkUrl = 'https://www.hdk.cz/repertoar/andel-pane';
+$hdkImage = 'https://www.hdk.cz/assets/components/phpthumbof/cache/3000x1542-ap-01.350146a6edabc872b2dc581a3a0bfaa1.jpg';
+$hdkDefinition = [...$definition, 'url' => 'https://www.hdk.cz/', 'allowed_hosts' => ['www.hdk.cz'],
+    'artwork_hosts' => ['www.hdk.cz'], 'format' => 'venue-index-jsonld', 'default_timezone' => 'Europe/Prague',
+    'default_country_code' => 'CZ'];
+config(['event_sources.sources.'.$hdkKey => $hdkDefinition]);
+$hdkRow = ['id' => 'hdk-andel-20261225', 'source_url' => $hdkUrl, 'title' => 'Anděl Páně',
+    'start_date' => '2026-12-25T18:00:00+01:00', 'end_date' => '2026-12-25T21:00:00+01:00',
+    'timezone' => 'Europe/Prague', 'venue_name' => 'Hudební divadlo Karlín', 'city' => 'Prague', 'country_code' => 'CZ'];
+$assert($importer->import($hdkKey, [$hdkRow])['created'] === 1, 'HDK production fixture failed to import.');
+$hdkEvent = Event::where('title', 'Anděl Páně')->firstOrFail();
+$hdkPage = static fn (string $title = 'Anděl Páně', string $imageAlt = 'Anděl Páně', string $extra = ''): string =>
+    '<html><head><meta property="og:image" content="https://www.hdk.cz/assets/images/hdk-logo-white.svg"></head>'
+    .'<body><main id="main-content" class="page-performance"><h1>'.$title.'</h1>'
+    .'<img src="/assets/images/hdk-logo-white.svg" alt="Logo Hudební divadlo Karlín">'
+    .'<img src="/assets/components/phpthumbof/cache/3000x1542-ap-01.350146a6edabc872b2dc581a3a0bfaa1.jpg" alt="'.$imageAlt.'">'
+    .$extra.'</main></body></html>';
+$hdkArtwork = app(App\Services\EventSources\HdkProductionArtwork::class);
+$assert($hdkArtwork->recover($hdkUrl, $hdkPage(), $hdkRow, $hdkDefinition) === $hdkImage,
+    'HDK production artwork did not match the exact official show image.');
+foreach ([
+    [$hdkUrl, $hdkPage('Different show')],
+    [$hdkUrl, $hdkPage('Anděl Páně', 'Different show')],
+    [$hdkUrl, $hdkPage('Anděl Páně', 'Anděl Páně', '<img src="/assets/components/phpthumbof/cache/other.jpg" alt="Anděl Páně">')],
+    ['https://www.hdk.cz/o-divadle/andel-pane', $hdkPage()],
+] as [$url, $page]) {
+    $assert($hdkArtwork->recover($url, $page, $hdkRow, $hdkDefinition) === null,
+        'HDK mismatched page, title or image escaped exact artwork proof.');
+}
+Http::swap(new Factory); Http::preventStrayRequests();
+Http::fake(fn ($request) => Http::response($request->url() === $hdkImage ? $png : $hdkPage(), 200,
+    ['Content-Type' => $request->url() === $hdkImage ? 'image/png' : 'text/html']));
+$hdkReport = $recovery->run(1, 25, $hdkKey);
+$assert($hdkReport['recovered'] === 1 && $hdkEvent->fresh()->banner_image === $hdkImage,
+    'HDK production image was not recovered into the approved listing.');
+$assert($hdkEvent->fresh()->sourceRecord->payload['artwork_url'] === $hdkImage
+    && Storage::disk('public')->exists(SourceArtworkCache::relativePath($hdkImage)),
+    'HDK recovery lost source ownership or optimized local artwork cache.');
+
 $retry = Event::where('title', 'Verified Night wrong-year')->firstOrFail();
 DB::table('event_artwork_cases')->where('event_id', $retry->id)->update(['next_attempt_at' => now()->subMinute()]);
 $fake($html([$node($retry)])); $report = $recovery->run(1);

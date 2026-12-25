@@ -152,6 +152,12 @@ class EventArtworkRecovery
                 if ($url === null) {
                     throw new RuntimeException('No matching official production image.');
                 }
+            } elseif ($record->source->key === 'venue-q1734009-21561734') {
+                $reason = 'no_exact_official_production_artwork';
+                $url = app(HdkProductionArtwork::class)->recover($sourceUrl, $body, $record->payload, $definition);
+                if ($url === null) {
+                    throw new RuntimeException('No matching official production image.');
+                }
             } else {
                 $rows = $this->parser->parse($body, 'jsonld', $sourceUrl, [
                     'timezone' => $record->payload['timezone'] ?? 'UTC', 'country_code' => $record->payload['country_code'] ?? null,
@@ -197,7 +203,7 @@ class EventArtworkRecovery
 
                 return true;
             });
-            $imageEvidence = $record->source->key === 'venue-q113045495-13d0a5ff'
+            $imageEvidence = in_array($record->source->key, ['venue-q113045495-13d0a5ff', 'venue-q1734009-21561734'], true)
                 ? 'verified_official_production_image' : 'verified_structured_event_image';
             $this->finish($case->id, $changed ? 'recovered' : 'resolved', $changed ? $imageEvidence : 'editorial_change_preserved',
                 ['source_url' => $sourceUrl, 'artwork_sha256' => hash('sha256', $url), 'verified_at' => now()->toIso8601String()]);
