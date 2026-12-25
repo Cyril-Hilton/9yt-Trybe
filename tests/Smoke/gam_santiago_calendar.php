@@ -42,7 +42,7 @@ $event = ['@context' => 'https://schema.org', '@type' => 'Event',
 $detail = static fn (array $data, string $extra = 'Duración: 60 min'): string =>
     '<html><head><link rel="canonical" href="'.$url.'"><meta property="og:image" content="'.$artwork.'"></head><body><h1>Calenda Maia</h1>'
     .'<script type="application/ld+json">'.json_encode($data, JSON_THROW_ON_ERROR | JSON_HEX_TAG).'</script>'
-    .'<div>'.$extra.'</div></body></html>';
+    .'<div class="g-aside__block g-aside__rich g-aside__box"><p>'.$extra.'</p><h2>Accesibilidad</h2></div></body></html>';
 
 $definition = config('event_sources.sources.gam-santiago-fitam-2027-official');
 if (($definition['enabled'] ?? null) !== true || ($definition['fetch_enabled'] ?? null) !== true
@@ -79,6 +79,10 @@ if ($adapter->fromPages($index, [$url => $detail($bad)], $now) !== []) {
 }
 if ($adapter->fromPages($index, [$url => $detail($event, 'No duration shown')], $now) !== []) {
     throw new RuntimeException('Unannounced performance duration was inferred.');
+}
+$separatedDuration = $detail($event, 'Duración: <b>60 min</b>');
+if (count($adapter->fromPages($index, [$url => $separatedDuration], $now)) !== 1) {
+    throw new RuntimeException('Visible duration split by markup was lost.');
 }
 $wrongDate = str_replace('23 Ene 2027', '23 Ene 2026', $index);
 try {

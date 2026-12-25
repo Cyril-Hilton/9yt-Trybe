@@ -184,7 +184,10 @@ final class GamSantiagoCalendar
             throw new RuntimeException('GAM card and show disagree on the first performance date.');
         }
         if ($start <= $now || $start > $now->modify('+730 days')) return null;
-        $plain = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if (! preg_match('~<div class="g-aside__block g-aside__rich g-aside__box">(.*?)</div>~s', $html, $durationBox)) {
+            throw new RuntimeException('GAM show lacks its visible performance details.');
+        }
+        $plain = html_entity_decode(preg_replace('~<[^>]+>~', ' ', $durationBox[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         if (! preg_match('/Duraci[oó]n\s*:\s*(\d{2,3})\s*min\b/iu', $plain, $duration)
             || (int) $duration[1] < 30 || (int) $duration[1] > 300) {
             throw new RuntimeException('GAM show has no explicit bounded duration.');
