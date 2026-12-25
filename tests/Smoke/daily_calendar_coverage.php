@@ -147,7 +147,7 @@ $check($report['targets'][0]['published_today'] === 4, 'old creation dates and u
 $insert('2026-01-01 00:00:00', '2027-12-31 23:59:59', ['created_at' => '2026-01-01 00:00:00', 'approved_at' => '2026-01-01 00:00:00']);
 $report = $audit->run();
 $check($report['targets'][0]['daily']['days'][1]['verified_source_starts'] === 1 && $report['targets'][0]['daily']['days'][1]['ongoing_events'] >= 2, 'a year-long span does not become daily new starts');
-Cache::put('growth:metrics:2026-12-06', ['views' => 12, 'visits' => 5, 'sources' => ['search' => 2], 'visit_sources' => ['search' => 1],
+Cache::put('growth:metrics:2026-12-06', ['views' => 12, 'visits' => 5, 'sources' => ['search' => 2], 'visit_sources' => ['search' => 1, 'internal' => 3, 'direct_or_unknown' => 1],
     'search_landing_pages' => ['news' => 1, 'events' => 1], 'search_first_visits' => ['news' => 1],
     'section_visits' => ['events' => 3, 'news' => 2]]);
 Cache::put('growth:metrics:2026-12-05', ['views' => 7, 'visits' => 3, 'sources' => ['search' => 1], 'visit_sources' => ['search' => 1],
@@ -194,6 +194,11 @@ $check(($metrics['traffic']['today_visit_sources']['search'] ?? 0) === 1
     && (bool) array_filter($lines, fn ($line) => str_contains($line, 'Estimated first measured public-page source today:')
         && str_contains($line, 'not verified organic traffic')),
     'entry referrers are reported separately from confirmed organic search');
+$check((bool) array_filter($lines, fn ($line) => str_contains($line, 'Acquisition attribution quality: 3 of 5 estimated visits')
+        && str_contains($line, '60%') && str_contains($line, 'Their original arrival channel is unknown'))
+    && str_contains($dailyProgress, 'Acquisition attribution quality: 3 of 5 estimated visits')
+    && str_contains($dailyProgress, 'do not count these as proven search, social, or new-customer acquisition'),
+    'daily and weekly reports distinguish internal first measurements from proven acquisition');
 $check((bool) array_filter($lines, fn ($line) => str_contains($line, '1,000 estimated visits per day')),
     'traffic goal is stated in visits rather than page views');
 $check((bool) array_filter($lines, fn ($line) => str_contains($line, 'do not prove organic acquisition')),

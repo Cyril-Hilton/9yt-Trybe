@@ -330,6 +330,10 @@ final class CoverageMetrics
             $lines[] = 'Estimated first measured public-page source today: '.implode('; ', array_map(fn ($source, $count) => $source.': '.$count,
                 array_keys($t['today_visit_sources'] ?? []), $t['today_visit_sources'] ?? []))
                 .'. Internal means the browser came from another site page before its first measured public page, so original acquisition is unknown. Direct or unknown includes missing referrers; tagged channels come from campaign links, which are not independently verified. Search is inferred from a referrer, not verified organic traffic.';
+            $internalFirst = min((int) ($t['today_visits'] ?? 0), max(0, (int) ($t['today_visit_sources']['internal'] ?? 0)));
+            $internalShare = ($t['today_visits'] ?? 0) > 0 ? round(100 * $internalFirst / $t['today_visits'], 1) : 0;
+            $lines[] = 'Acquisition attribution quality: '.$internalFirst.' of '.($t['today_visits'] ?? 0)
+                .' estimated visits first appeared with an internal site referrer ('.$internalShare.'%). Their original arrival channel is unknown; do not count these as proven search, social, or new-customer acquisition.';
             $lines[] = 'Social entry visits by platform: '.implode('; ', array_map(
                 fn ($platform) => ucfirst($platform).' '.($t['today_social_platform_visits'][$platform] ?? 0).' today / '.($t['seven_day_social_platform_visits'][$platform] ?? 0).' in seven days',
                 ['instagram', 'tiktok', 'facebook', 'x']
