@@ -1982,6 +1982,13 @@ $localizedVenue = $venueMethod->invoke(app(App\Services\EventSources\VenueCalend
 $assert(in_array('Teatr Wielki im. Stanisława Moniuszki w Poznaniu', $localizedVenue['aliases'] ?? [], true)
     && in_array('Teatr Wielki w Poznaniu', $localizedVenue['aliases'] ?? [], true),
     'Country-relevant official-language Wikidata labels did not reach venue identity checks.');
+$festivalSeries = $wikidataVenue;
+$festivalSeries['labels']['en']['value'] = 'Grand Summer Festival';
+$festivalSeries['descriptions']['en']['value'] = 'annual music festival';
+$festivalSeries['claims']['P31'] = [];
+$assert($venueMethod->invoke(app(App\Services\EventSources\VenueCalendarDiscovery::class),
+    'Q53210', $festivalSeries, ['item' => 'Q36', 'code' => 'PL', 'name' => 'Poland']) === null,
+    'A festival series without a physical venue type must not consume venue-verification capacity.');
 $contactVenue = [...$viennaVenue, 'id' => 'Q997', 'website' => 'https://jazz.example.com/'];
 $contactHome = '<html><title>Porgy & Bess - Jazz & Music Club</title><body>'
     .'<a href="/kontakt-und-team/">Contact</a><a href="/events/">Events</a></body></html>';

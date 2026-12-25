@@ -521,7 +521,7 @@ class VenueCalendarDiscovery
         $query = 'haswbstatement:P856 haswbstatement:P625 haswbstatement:P17='.$country['item'].' ';
         $query .= $typed
             ? 'haswbstatement:P31='.$type
-            : '("music venue" OR nightclub OR "jazz club" OR "concert hall" OR theatre OR theater OR "live music" OR festival OR "cultural center" OR "arts center" OR arena OR stadium OR "comedy club" OR "event venue" OR auditorium OR cinema OR "movie theater")';
+            : '("music venue" OR nightclub OR "jazz club" OR "concert hall" OR theatre OR theater OR "live music" OR "cultural center" OR "arts center" OR arena OR stadium OR "comedy club" OR "event venue" OR auditorium OR cinema OR "movie theater")';
         $search = $this->api(['action' => 'query', 'list' => 'search', 'srnamespace' => 0, 'srlimit' => 25, 'sroffset' => $offset,
             'srsearch' => $query], $deadline);
         if (! is_array($search['query']['search'] ?? null)) {
@@ -732,7 +732,10 @@ class VenueCalendarDiscovery
         $types = array_map(fn ($claim) => $claim['mainsnak']['datavalue']['value']['id'] ?? null, $claims('P31'));
         $venueTypeItems = ['Q8719053', 'Q18674739', 'Q24354', 'Q1060829', 'Q622425', 'Q132241', 'Q1329623', 'Q483110', 'Q641226', 'Q153562', 'Q16875712'];
         $description = ($entity['descriptions']['en']['value'] ?? '').' '.($entity['labels']['en']['value'] ?? '');
-        if (in_array('Q5', $types, true) || (! array_intersect($types, $venueTypeItems) && ! preg_match('/venue|night\s?club|jazz\s?club|concert hall|theat(re|er)|performing arts|auditorium|music (pub|club|hall)|arena|festival|cultural cent(re|er)|arts cent(re|er)|stadium|comedy club|opera house|amphitheat(re|er)|cinema|movie theat(re|er)/i', $description))) {
+        // A festival is an event series, not evidence that its website is a
+        // physical venue calendar. It may still enter through a verified
+        // venue type or another concrete venue term in its description.
+        if (in_array('Q5', $types, true) || (! array_intersect($types, $venueTypeItems) && ! preg_match('/venue|night\s?club|jazz\s?club|concert hall|theat(re|er)|performing arts|auditorium|music (pub|club|hall)|arena|cultural cent(re|er)|arts cent(re|er)|stadium|comedy club|opera house|amphitheat(re|er)|cinema|movie theat(re|er)/i', $description))) {
             return null;
         }
         $countries = array_values(array_unique(array_map(fn ($claim) => $claim['mainsnak']['datavalue']['value']['id'] ?? null, $claims('P17'))));
