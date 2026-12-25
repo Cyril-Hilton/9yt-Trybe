@@ -29,7 +29,7 @@ $artwork = 'https://gam.cl/media/images/Calenda.2e16d0ba.fill-1200x630.png';
 $index = '<html><head><title>Festival Internacional Teatro a Mil 2027 | GAM</title></head><body>'
     .'<article class="g-card g-card--box"><a class="g-card__media" href="'.$url.'">'
     .'<img src="'.$cardImage.'"></a><div><h3 class="g-card__title"><a href="'.$url.'">Calenda Maia</a>'
-    .'</h3><div class="g-card__meta">23 Ene 2027 — Sá 20 h</div></div></article></body></html>';
+    .'</h3><div class="g-card__meta"><span>23 Ene 2027</span><span>Sá 20 h</span></div></div></article></body></html>';
 $event = ['@context' => 'https://schema.org', '@type' => 'Event',
     'name' => 'Calenda Maia: FITAM 2027', 'image' => [$artwork],
     'startDate' => '2027-01-23T20:00:00', 'endDate' => '2027-01-23T20:00:00',

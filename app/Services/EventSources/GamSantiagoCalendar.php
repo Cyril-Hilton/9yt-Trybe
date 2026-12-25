@@ -123,7 +123,10 @@ final class GamSantiagoCalendar
             $url = html_entity_decode($title[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $name = trim(html_entity_decode(strip_tags($title[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
             $imagePath = html_entity_decode($image[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-            $dateText = trim(html_entity_decode(strip_tags($meta[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            // Adjacent date and weekday spans need a boundary; strip_tags()
+            // alone turns "2027</span><span>Mi" into "2027Mi".
+            $dateText = trim(preg_replace('/\s+/u', ' ', html_entity_decode(
+                preg_replace('~<[^>]+>~', ' ', $meta[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
             if (! $this->detailUrl($url) || ! $this->image('https://gam.cl'.$imagePath)
                 || $name === '' || mb_strlen($name) > 191
                 || ! preg_match('/^\s*(\d{1,2})\b.*\bEne\s+2027\b/iu', $dateText, $date)
