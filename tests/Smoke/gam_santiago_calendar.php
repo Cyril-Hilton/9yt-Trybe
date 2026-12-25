@@ -45,13 +45,13 @@ $detail = static fn (array $data, string $extra = 'Duración: 60 min'): string =
     .'<div>'.$extra.'</div></body></html>';
 
 $definition = config('event_sources.sources.gam-santiago-fitam-2027-official');
-if (($definition['enabled'] ?? null) !== false || ($definition['fetch_enabled'] ?? null) !== false
-    || ($definition['auto_publish'] ?? null) !== false || isset($definition['verified_at'])) {
-    throw new RuntimeException('Unreviewed GAM candidate must remain disabled.');
+if (($definition['enabled'] ?? null) !== true || ($definition['fetch_enabled'] ?? null) !== true
+    || ($definition['auto_publish'] ?? null) !== true || ! isset($definition['verified_at'])) {
+    throw new RuntimeException('Reviewed GAM source must be enabled and verified.');
 }
 if (app(\App\Services\EventSources\ConfiguredEventSources::class)->definition('gam-santiago-fitam-2027-official')['format'] !== 'gam-santiago-public'
-    || in_array('gam-santiago-fitam-2027-official', app(\App\Services\EventSources\ConfiguredEventSources::class)->enabledKeys(), true)) {
-    throw new RuntimeException('GAM candidate registration is unsafe.');
+    || ! in_array('gam-santiago-fitam-2027-official', app(\App\Services\EventSources\ConfiguredEventSources::class)->enabledKeys(), true)) {
+    throw new RuntimeException('Reviewed GAM source is not registered for refresh.');
 }
 $adapter = app(GamSantiagoCalendar::class);
 $now = new DateTimeImmutable('2026-12-25T00:00:00Z');

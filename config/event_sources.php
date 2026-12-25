@@ -1188,7 +1188,8 @@ $config['sources']['esplanade-huayi-2027-official'] = [
 ];
 
 $config['sources']['gam-santiago-fitam-2027-official'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-25T14:55:00Z',
     'name' => 'GAM Santiago official Teatro a Mil 2027 programme',
     'url' => \App\Services\EventSources\GamSantiagoCalendar::URL,
     'format' => 'gam-santiago-public',
@@ -1196,12 +1197,11 @@ $config['sources']['gam-santiago-fitam-2027-official'] = [
     'default_city' => 'Santiago', 'default_venue_name' => 'Centro Gabriela Mistral - GAM',
     'allowed_hosts' => ['gam.cl'], 'ticket_hosts' => [], 'artwork_hosts' => ['gam.cl'],
     'artwork_host_path_prefixes' => ['gam.cl' => '/media/images/'],
-    'adapter_note' => 'Candidate held disabled. The official Teatro a Mil 2027 festival index links first-party GAM show pages. '
+    'adapter_note' => 'Two production no-write previews each found sixteen complete normalized first performances from 34 official detail pages, with unchanged event/source counts. A card with conflicting 2026/2027 dates and pages lacking timing or venue evidence are held. The official Teatro a Mil 2027 festival index links first-party GAM show pages. '
         .'At most four show details are fetched per rotating pass. A first announced performance needs a matching '
-        .'index title and image, the show canonical page, Event data for its start, on-site GAM room and street address, '
+        .'index title and date, the show canonical page, matching official OG/Event artwork, Event data for its start, on-site GAM room and street address, '
         .'a first-party image and a visible duration. Multi-day endDate is treated as the run end, never as a single '
-        .'performance duration. Off-site, untimed and incomplete shows are held. No ticket URL is inferred. '
-        .'A production no-write preview and repeat have not yet verified this source.',
+        .'performance duration. Off-site, untimed and incomplete shows are held. No ticket URL is inferred.',
 ];
 
 return $config;
