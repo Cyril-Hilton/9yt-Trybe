@@ -188,7 +188,7 @@ final class GamSantiagoCalendar
             throw new RuntimeException('GAM show lacks its visible performance details.');
         }
         $plain = html_entity_decode(preg_replace('~<[^>]+>~', ' ', $durationBox[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        if (! preg_match('/Duraci[oó]n\s*:\s*(\d{2,3})\s*min\b/iu', $plain, $duration)
+        if (! preg_match('/Duraci[oó]n\s*:?\s*(\d{2,3})\s*min\b/iu', $plain, $duration)
             || (int) $duration[1] < 30 || (int) $duration[1] > 300) {
             throw new RuntimeException('GAM show has no explicit bounded duration.');
         }

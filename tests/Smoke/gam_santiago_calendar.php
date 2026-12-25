@@ -84,6 +84,10 @@ $separatedDuration = $detail($event, 'Duración: <b>60 min</b>');
 if (count($adapter->fromPages($index, [$url => $separatedDuration], $now)) !== 1) {
     throw new RuntimeException('Visible duration split by markup was lost.');
 }
+$publisherWithoutColon = $detail($event, 'Duración 60 min.');
+if (count($adapter->fromPages($index, [$url => $publisherWithoutColon], $now)) !== 1) {
+    throw new RuntimeException('Visible GAM duration without a colon was lost.');
+}
 $wrongDate = str_replace('23 Ene 2027', '23 Ene 2026', $index);
 try {
     $adapter->fromPages($wrongDate, [$url => $detail($event)], $now);
