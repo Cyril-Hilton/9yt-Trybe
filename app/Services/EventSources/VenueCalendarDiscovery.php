@@ -730,7 +730,9 @@ class VenueCalendarDiscovery
     {
         $claims = fn ($property) => array_values(array_filter($entity['claims'][$property] ?? [], fn ($claim) => ($claim['rank'] ?? '') !== 'deprecated'));
         $types = array_map(fn ($claim) => $claim['mainsnak']['datavalue']['value']['id'] ?? null, $claims('P31'));
-        $venueTypeItems = ['Q8719053', 'Q18674739', 'Q24354', 'Q1060829', 'Q622425', 'Q132241', 'Q1329623', 'Q483110', 'Q641226', 'Q153562', 'Q16875712'];
+        // These P31 IDs identify physical entertainment venues. Q132241 is
+        // "festival" and Q16875712 is "animal art"; neither is a venue.
+        $venueTypeItems = ['Q8719053', 'Q18674739', 'Q24354', 'Q1060829', 'Q622425', 'Q1329623', 'Q483110', 'Q641226', 'Q153562'];
         $description = ($entity['descriptions']['en']['value'] ?? '').' '.($entity['labels']['en']['value'] ?? '');
         // A festival is an event series, not evidence that its website is a
         // physical venue calendar. It may still enter through a verified

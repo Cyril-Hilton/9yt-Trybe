@@ -1985,7 +1985,7 @@ $assert(in_array('Teatr Wielki im. Stanisława Moniuszki w Poznaniu', $localized
 $festivalSeries = $wikidataVenue;
 $festivalSeries['labels']['en']['value'] = 'Grand Summer Festival';
 $festivalSeries['descriptions']['en']['value'] = 'annual music festival';
-$festivalSeries['claims']['P31'] = [];
+$festivalSeries['claims']['P31'] = [['mainsnak' => ['datavalue' => ['value' => ['id' => 'Q132241']]]]];
 $assert($venueMethod->invoke(app(App\Services\EventSources\VenueCalendarDiscovery::class),
     'Q53210', $festivalSeries, ['item' => 'Q36', 'code' => 'PL', 'name' => 'Poland']) === null,
     'A festival series without a physical venue type must not consume venue-verification capacity.');
