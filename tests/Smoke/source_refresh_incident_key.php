@@ -33,7 +33,7 @@ Schema::create('event_sources', function (Blueprint $table) {
 (require database_path('migrations/2026_12_06_130000_create_operations_agent_tables.php'))->up();
 Http::preventStrayRequests();
 
-$scheduled = 'events:refresh-sources --max-sources=5 --max-seconds=45';
+$scheduled = 'events:refresh-sources --max-sources=4 --max-seconds=55';
 try {
     InProcessSchedule::command($scheduled)->run($app);
     throw new RuntimeException('The deliberately invalid source did not fail its scheduled pass.');

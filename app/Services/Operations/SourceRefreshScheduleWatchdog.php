@@ -12,12 +12,12 @@ use Throwable;
 /** Detect a skipped source-refresh callback even while the general scheduler runs. */
 final class SourceRefreshScheduleWatchdog
 {
-    public const SCHEDULED_JOB = 'events:refresh-sources --max-sources=5 --max-seconds=45';
+    public const SCHEDULED_JOB = 'events:refresh-sources --max-sources=4 --max-seconds=55';
 
     private const FIRST_OBSERVED_KEY = 'operations:source-refresh-watchdog:first-observed';
 
     // Three five-minute opportunities plus two minutes for jitter and the
-    // bounded 45-second command. The default overlap mutex used to last a day.
+    // bounded 55-second command. The default overlap mutex used to last a day.
     private const STALE_AFTER_SECONDS = 17 * 60;
 
     public function inspect(OperationsAgent $operations): void
