@@ -718,6 +718,7 @@ class VenueCalendarVerifier
             [$venue['name'] ?? '', ...($venue['aliases'] ?? [])]), static fn ($name) => mb_strlen($name) >= 8));
         $namedVenuePage = null;
         $contact = null;
+        $help = null;
         $about = null;
         foreach ($matches[1] as $href) {
             try {
@@ -731,11 +732,19 @@ class VenueCalendarVerifier
                 }
                 $slug = strtolower(end($segments));
                 if (in_array($slug, ['contact', 'contact-us', 'kontakt', 'kontakt-und-team',
-                    'faq', 'faqs', 'faq-contact', 'faq-kontakt', 'kontakta-oss', 'contacto', 'contato',
-                    'contatti', 'nous-contacter', 'contactez-nous', 'impressum',
+                    'kontakta-oss', 'contacto', 'contato', 'contatti', 'contactos',
+                    'nous-contacter', 'contactez-nous', 'impressum', 'informations',
                     'location', 'directions', 'your-visit', 'find-us', 'finding-us',
-                    'getting-here', 'how-to-find-us', 'visit-us'], true)) {
+                    'getting-here', 'how-to-find-us', 'visit-us', 'localizacao',
+                    'como-chegar', 'endereco', 'ubicacion', 'como-llegar',
+                    'acces', 'acesso', 'aanfahrt'], true)) {
                     $contact ??= $url;
+                }
+                // A generic FAQ often precedes the actual address page in a
+                // site's navigation. Keep it as a fallback instead of spending
+                // the one identity-page probe before the stronger contact link.
+                if (in_array($slug, ['faq', 'faqs', 'faq-contact', 'faq-kontakt'], true)) {
+                    $help ??= $url;
                 }
                 // Some official sites label their address page with the exact
                 // venue name. This only adds a same-host page to inspect; its
@@ -756,6 +765,9 @@ class VenueCalendarVerifier
         }
         if ($contact !== null) {
             return [$contact];
+        }
+        if ($help !== null) {
+            return [$help];
         }
 
         return $about === null ? [] : [$about];

@@ -2025,6 +2025,52 @@ $assert($contactProof['definition']['format'] === 'venue-index-rows-jsonld'
     && ($contactProof['evidence']['identity']['address_provider'] ?? null) === 'geoapify-reverse-v1'
     && count($contactProof['rows']) === 2,
     'A same-host contact address and calendar with complete venue claims failed strict verified discovery.');
+// FAQ links commonly appear before the real venue address link. The bounded
+// verifier has room for only one identity page before the calendar; choose
+// the explicit address page while retaining the independent address gate.
+$prioritizedHome = '<html><title>Porgy & Bess - Jazz & Music Club</title><body>'
+    .'<a href="/faq/">FAQ</a><a href="/informations/">Information and address</a>'
+    .'<link href="/events.ics" type="text/calendar"></body></html>';
+$prioritizedFeed = str_replace(
+    ['Calendar Club\\, Cambridge', 'calendar.example.com', '42.37;-71.12'],
+    ['Jazz- & Music-Club Porgy & Bess\\, Vienna', 'jazz.example.com', '48.206829;16.376698'], $icsFeed);
+$requestedIdentityPages = [];
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(function ($request) use ($prioritizedHome, $prioritizedFeed, $viennaBody, $viennaAddress, &$requestedIdentityPages) {
+    $path = (string) parse_url($request->url(), PHP_URL_PATH);
+    if (parse_url($request->url(), PHP_URL_HOST) === 'jazz.example.com') {
+        $requestedIdentityPages[] = $path;
+    }
+    return Http::response(str_contains($request->url(), 'api.geoapify.com') ? $viennaAddress : match ($path) {
+        '/informations/' => $viennaBody,
+        '/events.ics' => $prioritizedFeed,
+        default => $prioritizedHome,
+    });
+});
+$prioritizedProof = app(App\Services\EventSources\VenueCalendarVerifier::class)
+    ->verify($contactVenue, microtime(true) + 15, true);
+$assert($prioritizedProof['definition']['format'] === 'ics'
+    && ($prioritizedProof['evidence']['identity']['document_url'] ?? null) === 'https://jazz.example.com/informations/'
+    && in_array('/informations/', $requestedIdentityPages, true)
+    && ! in_array('/faq/', $requestedIdentityPages, true),
+    'A generic FAQ displaced the linked venue address page and held a valid official calendar.');
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn ($request) => Http::response(str_contains($request->url(), 'api.geoapify.com')
+    ? $viennaAddress : match (parse_url($request->url(), PHP_URL_PATH)) {
+        '/informations/' => str_replace('Riemergasse 11', 'Riemergasse 12', $viennaBody),
+        '/events.ics' => $prioritizedFeed,
+        default => $prioritizedHome,
+    }));
+try {
+    app(App\Services\EventSources\VenueCalendarVerifier::class)->verify($contactVenue, microtime(true) + 15, true);
+    $assert(false, 'A contact page with a conflicting house number verified the venue.');
+} catch (RuntimeException $expected) {
+    $assert(str_contains($expected->getMessage(), 'did not corroborate')
+        && str_contains($expected->getMessage(), 'address_field_mismatch_housenumber'),
+        'A conflicting address was held for an unexpected reason.');
+}
 $localizedHome = str_replace('/events/', '/spielplan/', $contactHome);
 $localizedIndex = str_replace(['/events/', '\\/events\\/'], ['/spielplan/', '\\/spielplan\\/'], $contactIndex);
 Http::swap(new Factory);
@@ -2070,6 +2116,14 @@ foreach (['/faq/', '/faqs/', '/faq-kontakt/', '/en/infor-besoket/kontakta-oss'] 
         'https://jazz.example.com/', 'jazz.example.com');
     $assert($links === ['https://jazz.example.com'.$contactPath],
         'A linked, nested official contact page was missed or an unrelated host was followed.');
+}
+foreach (['/localizacao/', '/como-chegar/', '/ubicacion/', '/como-llegar/', '/acces/', '/aanfahrt/'] as $contactPath) {
+    $links = $contactLinks->invoke(app(App\Services\EventSources\VenueCalendarVerifier::class),
+        '<a href="/faq/">FAQ</a><a href="'.$contactPath.'">Venue address</a>'
+        .'<a href="https://other.example.com/contact/">Other venue</a>',
+        'https://jazz.example.com/', 'jazz.example.com');
+    $assert($links === ['https://jazz.example.com'.$contactPath],
+        'A same-host localized address page lost its identity probe to a generic FAQ.');
 }
 $ambiguousDetail = str_replace('2027-01-10T20:00:00', '2027-03-14T02:30:00', $agendaDetail);
 $agendaParser = app(App\Services\EventSources\EventFeedParser::class);
@@ -2267,8 +2321,10 @@ $concordiaFake();
 $assert(Artisan::call('events:refresh-sources', ['--source' => $concordiaKey,
     '--max-seconds' => '30', '--dry-run' => true]) === 0,
     'A signed two-page Concordia index failed the bounded refresh.');
-Http::assertSent(fn ($request) => $request->url() === $concordiaIndex.'?page=2');
-Http::assertNotSent(fn ($request) => $request->url() === $concordiaIndex.'?page=3');
+$assert(Http::recorded(fn ($request) => $request->url() === $concordiaIndex.'?page=2')->isNotEmpty(),
+    'Concordia refresh did not request its attested second page.');
+$assert(Http::recorded(fn ($request) => $request->url() === $concordiaIndex.'?page=3')->isEmpty(),
+    'Concordia refresh followed an unattested third page.');
 $assert(count(app(ConfiguredEventSources::class)->definition($concordiaKey)['pages']) === 2,
     'Concordia pagination exceeded the two attested index pages.');
 $concordiaNewSignature = DB::table('event_sources')->where('key', $concordiaKey)->value('discovery_signature');

@@ -92,7 +92,7 @@ class VerifiedVenueAddress
             return $this->reject('independent_location');
         }
         $contactPath = (string) parse_url($page, PHP_URL_PATH);
-        $contactPage = preg_match('~/(?:contact|contact-us|kontakt|kontakt-und-team|faq|faqs|faq-contact|faq-kontakt|kontakta-oss|contacto|contato|contatti|nous-contacter|contactez-nous|impressum|location|directions|your-visit|find-us|finding-us|getting-here|how-to-find-us|visit-us)/?$~iD', $contactPath) === 1;
+        $contactPage = preg_match('~/(?:contact|contact-us|kontakt|kontakt-und-team|faq|faqs|faq-contact|faq-kontakt|kontakta-oss|contacto|contato|contatti|contactos|nous-contacter|contactez-nous|impressum|informations|location|directions|your-visit|find-us|finding-us|getting-here|how-to-find-us|visit-us|localizacao|como-chegar|endereco|ubicacion|como-llegar|acces|acesso|aanfahrt)/?$~iD', $contactPath) === 1;
         $forwardMatched = false;
         $reverseName = VerifiedVenueIdentity::name((string) ($address['name'] ?? ''));
         // Reverse geocoding can select a neighbouring business. Only on an
