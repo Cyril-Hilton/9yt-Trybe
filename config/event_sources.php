@@ -1204,4 +1204,18 @@ $config['sources']['gam-santiago-fitam-2027-official'] = [
         .'performance duration. Off-site, untimed and incomplete shows are held. No ticket URL is inferred.',
 ];
 
+$config['sources']['melkweg-amsterdam-official'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'verified_at' => '2026-12-25',
+    'name' => 'Melkweg Amsterdam official agenda',
+    'url' => \App\Services\EventSources\MelkwegAmsterdamCalendar::URL,
+    'format' => 'melkweg-amsterdam-public',
+    'default_timezone' => 'Europe/Amsterdam', 'default_country_code' => 'NL',
+    'default_city' => 'Amsterdam', 'default_venue_name' => 'Melkweg',
+    'allowed_hosts' => ['www.melkweg.nl'], 'ticket_hosts' => [],
+    'artwork_hosts' => ['assets.melkweg.nl'],
+    'artwork_host_path_prefixes' => ['assets.melkweg.nl' => '/eventpages/'],
+    'adapter_note' => 'The official Melkweg agenda embeds dated events with exact UTC starts, ends, and first-party event artwork. The same-host detail page must match the index title, start and image and name a corroborated Melkweg room. The official visitor and venue pages place MAX, OZ, UP and Cinema at Lijnbaansgracht 234a; ANN/Annie at 238; Expo at Marnixstraat 409. At most eight detail pages are read per rotating pass. Untimed, moved, cancelled, private, off-site, long-running and mismatched items remain held. Disabled pending production no-write review and repeat publication evidence.',
+];
+
 return $config;

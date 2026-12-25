@@ -123,6 +123,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'melkweg-amsterdam-public') {
+                $adapter = app(MelkwegAmsterdamCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'movistar-arena-public') {
                 $adapter = app(MovistarArenaMadridCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
