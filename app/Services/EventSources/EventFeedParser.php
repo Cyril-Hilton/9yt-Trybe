@@ -113,6 +113,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'esplanade-huayi-public') {
+                $adapter = app(EsplanadeHuayiCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'movistar-arena-public') {
                 $adapter = app(MovistarArenaMadridCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

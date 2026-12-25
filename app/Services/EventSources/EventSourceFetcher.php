@@ -29,6 +29,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'afas-live-public') {
             return app(AfasLiveCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'esplanade-huayi-public') {
+            return app(EsplanadeHuayiCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'movistar-arena-public') {
             return app(MovistarArenaMadridCalendar::class)->fetch($definition, $this);
         }
