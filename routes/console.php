@@ -139,8 +139,10 @@ Schedule::call(function () { \Illuminate\Support\Facades\Cache::put('scheduler:l
 \App\Support\InProcessSchedule::command('operations:run')->everyMinute()->withoutOverlapping();
 \App\Support\InProcessSchedule::command('operations:hosting-case')->everyThirtyMinutes()->withoutOverlapping();
 // A crashed callback must not hold source refreshes for Laravel's default
-// 24-hour overlap expiry. The command itself is bounded to 45 seconds.
-\App\Support\InProcessSchedule::command('events:refresh-sources --max-sources=5 --max-seconds=45')->cron('3,8,13,18,23,28,33,38,43,48,53,58 * * * *')->withoutOverlapping(3);
+// 24-hour overlap expiry. Four sources share up to 55 seconds so a large
+// official calendar can receive a useful fetch window without a duplicate job.
+// Twelve rotations per hour preserve 48 bounded source turns per hour.
+\App\Support\InProcessSchedule::command('events:refresh-sources --max-sources=4 --max-seconds=55')->cron('3,8,13,18,23,28,33,38,43,48,53,58 * * * *')->withoutOverlapping(3);
 // Short original previews follow verified announcements; updates keep their original publication date.
 \App\Support\InProcessSchedule::command('news:publish-event-previews --limit=3 --max-seconds=20')->cron('9,39 * * * *')->withoutOverlapping();
 // A small original guide compares newly verified announcements in one city; thin previews stay readable but unindexed.
