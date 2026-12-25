@@ -29,7 +29,7 @@ $artwork = 'https://gam.cl/media/images/Calenda.2e16d0ba.fill-1200x630.png';
 $index = '<html><head><title>Festival Internacional Teatro a Mil 2027 | GAM</title></head><body>'
     .'<article class="g-card g-card--box"><a class="g-card__media" href="'.$url.'">'
     .'<img src="'.$cardImage.'"></a><div><h3 class="g-card__title"><a href="'.$url.'">Calenda Maia</a>'
-    .'</h3></div></article></body></html>';
+    .'</h3><div class="g-card__meta">23 Ene 2027 — Sá 20 h</div></div></article></body></html>';
 $event = ['@context' => 'https://schema.org', '@type' => 'Event',
     'name' => 'Calenda Maia: FITAM 2027', 'image' => [$artwork],
     'startDate' => '2027-01-23T20:00:00', 'endDate' => '2027-01-23T20:00:00',
@@ -80,6 +80,17 @@ if ($adapter->fromPages($index, [$url => $detail($bad)], $now) !== []) {
 if ($adapter->fromPages($index, [$url => $detail($event, 'No duration shown')], $now) !== []) {
     throw new RuntimeException('Unannounced performance duration was inferred.');
 }
+$wrongDate = str_replace('23 Ene 2027', '23 Ene 2026', $index);
+try {
+    $adapter->fromPages($wrongDate, [$url => $detail($event)], $now);
+    throw new RuntimeException('A festival card with a conflicting year was accepted.');
+} catch (RuntimeException $error) {
+    if (! str_contains($error->getMessage(), 'No first-party GAM festival cards')) throw $error;
+}
+$wrongDay = str_replace('23 Ene 2027', '22 Ene 2027', $index);
+if ($adapter->fromPages($wrongDay, [$url => $detail($event)], $now) !== []) {
+    throw new RuntimeException('A festival card with a conflicting first day was accepted.');
+}
 $fetcher = new class($index, $detail($event), $url) extends EventSourceFetcher {
     public array $calls = [];
     public function __construct(private string $index, private string $detail, private string $detailUrl) {}
@@ -95,7 +106,10 @@ $projection = $adapter->fetch([...$definition, '_dry_run' => true], $fetcher);
 if ($fetcher->calls !== [GamSantiagoCalendar::URL, $url]) {
     throw new RuntimeException('GAM fetch exceeded its index and first-party detail.');
 }
-$parsed = app(EventFeedParser::class)->parse($projection, 'gam-santiago-public', GamSantiagoCalendar::URL, $definition);
+$parserDefaults = ['timezone' => 'America/Santiago', 'country_code' => 'CL',
+    'city' => 'Santiago', 'venue_name' => 'Centro Gabriela Mistral - GAM',
+    'allowed_hosts' => ['gam.cl'], 'artwork_hosts' => ['gam.cl'], 'ticket_hosts' => []];
+$parsed = app(EventFeedParser::class)->parse($projection, 'gam-santiago-public', GamSantiagoCalendar::URL, $parserDefaults);
 if (count($parsed) !== 1 || $parsed[0]['id'] !== $rows[0]['id']) {
     throw new RuntimeException('GAM projection failed shared parsing.');
 }
@@ -103,7 +117,7 @@ $tampered = json_decode($projection, true, 32, JSON_THROW_ON_ERROR);
 $tampered['events'][0]['artwork_url'] = 'https://outside.example/poster.jpg';
 try {
     app(EventFeedParser::class)->parse(json_encode($tampered, JSON_THROW_ON_ERROR),
-        'gam-santiago-public', GamSantiagoCalendar::URL, $definition);
+        'gam-santiago-public', GamSantiagoCalendar::URL, $parserDefaults);
     throw new RuntimeException('Tampered GAM projection was accepted.');
 } catch (RuntimeException $error) {
     if (! str_contains($error->getMessage(), 'corroborated timed session')) throw $error;

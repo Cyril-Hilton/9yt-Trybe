@@ -76,7 +76,7 @@ final class GamSantiagoCalendar
 
     public function parse(string $body, string $sourceUrl, array $defaults): array
     {
-        $this->guard(['url' => $sourceUrl, ...$defaults]);
+        $this->guard([...$defaults, 'url' => $sourceUrl, 'format' => 'gam-santiago-public']);
         $data = json_decode($body, true, 32, JSON_THROW_ON_ERROR);
         if (! is_array($data) || ! is_array($data['events'] ?? null) || ! array_is_list($data['events'])
             || count($data['events']) > self::MAX_DETAILS || ! is_array($data['review_issues'] ?? null)) {
@@ -118,13 +118,21 @@ final class GamSantiagoCalendar
         $cards = [];
         foreach ($matches[1] as $card) {
             if (! preg_match('~<h3 class="g-card__title"><a href="([^"]+)">(.*?)</a></h3>~s', $card, $title)
-                || ! preg_match('~<img src="([^"]+)"~', $card, $image)) continue;
+                || ! preg_match('~<img src="([^"]+)"~', $card, $image)
+                || ! preg_match('~<div class="g-card__meta">(.*?)</div>~s', $card, $meta)) continue;
             $url = html_entity_decode($title[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $name = trim(html_entity_decode(strip_tags($title[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
             $imagePath = html_entity_decode($image[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $dateText = trim(html_entity_decode(strip_tags($meta[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
             if (! $this->detailUrl($url) || ! $this->image('https://gam.cl'.$imagePath)
-                || $name === '' || mb_strlen($name) > 191) continue;
-            $cards[$url] = ['url' => $url, 'title' => $name, 'image_path' => $imagePath];
+                || $name === '' || mb_strlen($name) > 191
+                || ! preg_match('/^\s*(\d{1,2})\b.*\bEne\s+2027\b/iu', $dateText, $date)
+                || (int) $date[1] < 1 || (int) $date[1] > 31) {
+                $this->issues[] = 'GAM index card lacks a corroborated January 2027 date: '.$url;
+                continue;
+            }
+            $cards[$url] = ['url' => $url, 'title' => $name,
+                'image_path' => $imagePath, 'first_day' => (int) $date[1]];
         }
         if ($cards === []) throw new RuntimeException('No first-party GAM festival cards were corroborated.');
         return array_values($cards);
@@ -168,6 +176,9 @@ final class GamSantiagoCalendar
         $last = $this->local($data['endDate'] ?? '');
         if ($start === null || $last === null || $last < $start || $last > $start->modify('+366 days')) {
             throw new RuntimeException('GAM show has no bounded published start and run end.');
+        }
+        if ($start->format('Y-m') !== '2027-01' || (int) $start->format('j') !== $card['first_day']) {
+            throw new RuntimeException('GAM card and show disagree on the first performance date.');
         }
         if ($start <= $now || $start > $now->modify('+730 days')) return null;
         $plain = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
