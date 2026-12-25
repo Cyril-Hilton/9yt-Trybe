@@ -1358,6 +1358,62 @@ DB::table('event_sources')->insert(['key' => $rowsKey, 'name' => 'Agenda Club in
     'created_at' => now(), 'updated_at' => now()]);
 $assert(app(ConfiguredEventSources::class)->definition($rowsKey)['format'] === 'venue-index-rows-jsonld',
     'A signed index-row source was not loaded by source trust.');
+// A once-attested venue may retain a stale show-specific index even though
+// its already-attested homepage now links a complete official calendar.
+$reattestKey = 'venue-q994-12345678';
+$reattestOld = [...$rowsProof['definition'], 'url' => 'https://index-rows.example.com/shows/stale',
+    'format' => 'venue-index-jsonld'];
+$reattestEvidence = $rowsProof['evidence'];
+$reattestOldSignature = app(DiscoveredSourceTrust::class)->signature($reattestOld, $reattestEvidence);
+DB::table('event_sources')->insert(['key' => $reattestKey, 'name' => 'Agenda Club stale index',
+    'url' => $reattestOld['url'], 'format' => $reattestOld['format'],
+    'enabled' => true, 'is_official' => true, 'auto_publish' => true,
+    'verified_at' => now()->subDays(3), 'last_succeeded_at' => now()->subDays(2),
+    'last_error' => 'No verified current event survived stale links.',
+    'discovery_status' => 'verified',
+    'discovery_definition' => json_encode($reattestOld, JSON_THROW_ON_ERROR),
+    'verification_evidence' => json_encode($reattestEvidence, JSON_THROW_ON_ERROR),
+    'discovery_signature' => $reattestOldSignature, 'created_at' => now(), 'updated_at' => now()]);
+$reattestFake = static function (bool $past = false) use ($rowsIndex, $rowsHome): void {
+    Http::swap(new Factory);
+    Http::preventStrayRequests();
+    Http::fake(fn ($request) => parse_url($request->url(), PHP_URL_HOST) === 'api.geoapify.com'
+        ? Http::response(['lat' => 42.37, 'lon' => -71.12,
+            'timezones' => [['name' => 'America/New_York']], 'tzdb_version' => '2026e'])
+        : Http::response(parse_url($request->url(), PHP_URL_PATH) === '/events/'
+            ? ($past ? str_replace('2027-01-', '2026-01-', $rowsIndex) : $rowsIndex) : $rowsHome));
+};
+$reattestFake();
+$assert(Artisan::call('events:reattest-discovered-venue', ['--source' => $reattestKey]) === 0
+    && DB::table('event_sources')->where('key', $reattestKey)->value('discovery_signature') === $reattestOldSignature,
+    'A no-write re-attestation preview changed the signed source.');
+$reattestFake();
+$assert(Artisan::call('events:reattest-discovered-venue', ['--source' => $reattestKey, '--apply' => true]) === 0
+    && DB::table('event_sources')->where('key', $reattestKey)->value('url') === 'https://index-rows.example.com/events/'
+    && DB::table('event_sources')->where('key', $reattestKey)->value('last_error') !== null
+    && DB::table('event_sources')->where('key', $reattestKey)->value('last_succeeded_at') < now()->subDay()->toDateTimeString()
+    && app(ConfiguredEventSources::class)->definition($reattestKey)['format'] === 'venue-index-rows-jsonld',
+    'A verified same-host calendar did not replace a stale index while preserving failure state.');
+$reattestNewSignature = DB::table('event_sources')->where('key', $reattestKey)->value('discovery_signature');
+$assert($reattestNewSignature !== $reattestOldSignature,
+    'A new official index was accepted without replacing the signed attestation.');
+$reattestFake(true);
+$assert(Artisan::call('events:reattest-discovered-venue', ['--source' => $reattestKey, '--apply' => true]) !== 0
+    && DB::table('event_sources')->where('key', $reattestKey)->value('discovery_signature') === $reattestNewSignature,
+    'Past-only calendar data changed a signed source.');
+DB::table('event_sources')->where('key', $reattestKey)->update(['discovery_signature' => str_repeat('0', 64)]);
+$reattestFake();
+$assert(Artisan::call('events:reattest-discovered-venue', ['--source' => $reattestKey, '--apply' => true]) !== 0
+    && DB::table('event_sources')->where('key', $reattestKey)->value('url') === 'https://index-rows.example.com/events/',
+    'A tampered old attestation changed the source.');
+DB::table('event_sources')->where('key', $reattestKey)->update(['discovery_signature' => $reattestNewSignature]);
+Cache::put('events:source-refresh:retry:'.hash('sha256', $reattestKey),
+    ['streak' => 1, 'until' => now()->addMinutes(15)->timestamp], now()->addDay());
+$reattestFake();
+$assert(Artisan::call('events:reattest-discovered-venue', ['--source' => $reattestKey, '--apply' => true]) !== 0
+    && DB::table('event_sources')->where('key', $reattestKey)->value('discovery_signature') === $reattestNewSignature,
+    'The general re-attestation path bypassed the source cooldown.');
+Cache::forget('events:source-refresh:retry:'.hash('sha256', $reattestKey));
 $detailRequests = 0;
 Http::swap(new Factory);
 Http::preventStrayRequests();
