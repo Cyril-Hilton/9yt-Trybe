@@ -131,7 +131,9 @@ class DiscoverOutreachProspects extends Command
         } catch (Throwable $exception) {
             $report['partial'] = true;
             $budgetExhausted = $exception->getMessage() === 'budget_exhausted';
-            $report['status'] = $dryRun ? 'dry_run' : ($budgetExhausted || $report['completed_pages'] > 0 ? 'partial' : 'provider_unavailable');
+            $providerPause = isset($report['next_attempt_after']);
+            $report['status'] = $dryRun ? 'dry_run' : ($providerPause ? 'provider_backoff'
+                : ($budgetExhausted || $report['completed_pages'] > 0 ? 'partial' : 'provider_unavailable'));
             $report['last_error'] = $budgetExhausted ? null : (preg_match('/^(search|details):[a-zA-Z0-9_:-]+$/D', $exception->getMessage()) ? $exception->getMessage() : 'storage:'.class_basename($exception));
             if ($budgetExhausted) {
                 $report['stop_reason'] = 'time_budget';
@@ -144,7 +146,7 @@ class DiscoverOutreachProspects extends Command
         }
         $this->line(json_encode($report, JSON_UNESCAPED_SLASHES));
 
-        return $report['last_error'] === null || $report['last_error'] === 'budget_exhausted' ? self::SUCCESS : self::FAILURE;
+        return $report['last_error'] === null || $report['status'] === 'provider_backoff' ? self::SUCCESS : self::FAILURE;
     }
 
     private function request(array $parameters, float $deadline, array &$report, string $stage): array
@@ -170,12 +172,14 @@ class DiscoverOutreachProspects extends Command
             throw new RuntimeException($stage.':transport_'.class_basename($exception), 0, $exception);
         }
         if (! $response->successful() || $response->json('error')) {
-            if (in_array($response->status(), [429, 503], true)) {
+            $code = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $response->json('error.code', ''));
+            if (in_array($response->status(), [429, 503], true)
+                || in_array($code, ['cirrussearch-too-busy-error', 'maxlag', 'ratelimited'], true)) {
                 $retry = $response->header('Retry-After');
-                $delay = is_string($retry) && ctype_digit($retry) ? (int) $retry : (strtotime((string) $retry) ?: now()->getTimestamp() + 300) - now()->getTimestamp();
+                $delay = is_string($retry) && ctype_digit($retry) ? (int) $retry
+                    : (is_string($retry) && strtotime($retry) ? strtotime($retry) - now()->getTimestamp() : 900);
                 $report['next_attempt_after'] = now()->addSeconds(max(60, min(86400, $delay)))->toIso8601String();
             }
-            $code = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $response->json('error.code', ''));
             throw new RuntimeException($stage.':http_'.$response->status().($code ? ':'.$code : ''));
         }
         $json = $response->json();

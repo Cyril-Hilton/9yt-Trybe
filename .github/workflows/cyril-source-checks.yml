@@ -76,6 +76,7 @@ jobs:
           php tests/Smoke/afas_live_calendar.php
           php tests/Smoke/sitemap_invalidation.php
           php tests/Smoke/growth_metrics_visits.php
+          php tests/Smoke/outreach_provider_retry.php
           php tests/Smoke/seo_landing_geography.php
           php tests/Smoke/seo_time_landing_dates.php
       - name: Run application tests
