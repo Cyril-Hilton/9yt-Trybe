@@ -32,6 +32,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'esplanade-huayi-public') {
             return app(EsplanadeHuayiCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'gam-santiago-public') {
+            return app(GamSantiagoCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'movistar-arena-public') {
             return app(MovistarArenaMadridCalendar::class)->fetch($definition, $this);
         }

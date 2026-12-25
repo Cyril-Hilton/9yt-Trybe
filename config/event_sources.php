@@ -1187,4 +1187,21 @@ $config['sources']['esplanade-huayi-2027-official'] = [
         .'The official publisher address is 1 Esplanade Drive, Singapore 038981. No ticket URL is inferred.',
 ];
 
+$config['sources']['gam-santiago-fitam-2027-official'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'name' => 'GAM Santiago official Teatro a Mil 2027 programme',
+    'url' => \App\Services\EventSources\GamSantiagoCalendar::URL,
+    'format' => 'gam-santiago-public',
+    'default_timezone' => 'America/Santiago', 'default_country_code' => 'CL',
+    'default_city' => 'Santiago', 'default_venue_name' => 'Centro Gabriela Mistral - GAM',
+    'allowed_hosts' => ['gam.cl'], 'ticket_hosts' => [], 'artwork_hosts' => ['gam.cl'],
+    'artwork_host_path_prefixes' => ['gam.cl' => '/media/images/'],
+    'adapter_note' => 'Candidate held disabled. The official Teatro a Mil 2027 festival index links first-party GAM show pages. '
+        .'At most four show details are fetched per rotating pass. A first announced performance needs a matching '
+        .'index title and image, the show canonical page, Event data for its start, on-site GAM room and street address, '
+        .'a first-party image and a visible duration. Multi-day endDate is treated as the run end, never as a single '
+        .'performance duration. Off-site, untimed and incomplete shows are held. No ticket URL is inferred. '
+        .'A production no-write preview and repeat have not yet verified this source.',
+];
+
 return $config;
