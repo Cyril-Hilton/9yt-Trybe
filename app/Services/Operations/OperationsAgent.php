@@ -122,6 +122,10 @@ final class OperationsAgent
    'Outreach accepted by transport today: '.$g['contacted_today'].'; ready prospects: '.$g['ready'].'; recorded replies: '.$g['replied'].'; recorded conversions: '.$g['converted'].'.',
    'Distribution reality: '.($socialConfigured ? 'Buffer has an enabled owned-channel configuration; '.$socialQueued.' post queue records completed today. Queue acceptance is not proof of publication, reach or site visits.' : 'AI social snippets are drafts stored inside the app; no enabled Buffer publishing channel is configured.').' Drafts and completed SEO jobs do not bring visitors by themselves. Prospect outreach can only use verified eligible contacts; its ready queue currently has '.$g['ready'].'.',
    ''];
+  if(is_array($c['discovery_funnel_7d']??null)){
+   $f=$c['discovery_funnel_7d'];
+   $lines[]='Seven-day venue discovery conversion: '.($f['verified_candidates']??0).' verified candidates from '.($f['checked_hosts']??0).' checked hosts; '.($f['held_hosts']??0).' held, including '.($f['identity_holds']??0).' venue-identity holds and '.($f['no_current_event_holds']??0).' without a complete upcoming event. These are source leads, not additional active calendars.';
+  }
   if(is_array($t['measurement_gap']??null))$lines[]='Measurement gap: temporary traffic counters reset at '.($t['measurement_gap']['at']??'unknown time').'. At least '.(int)($t['measurement_gap']['last_observed_today_visits']??0).' estimated visits were observed before the reset; current cache counts are partial.';
   $jobs=[
    'News feed'=>'news:refresh-cache',

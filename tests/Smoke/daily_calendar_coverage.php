@@ -168,6 +168,14 @@ $dailyProgress = app(\App\Services\Operations\OperationsAgent::class)->dailyProg
 $check(str_contains($dailyProgress, 'Latest official iCalendar discovery: 2 sites checked; 0 verified; 2 held.')
     && ! str_contains($dailyProgress, 'private-host.example.com'),
     'agent daily progress includes organizer feed outcomes without leaking held site names');
+$conversionMetrics = $metrics;
+$conversionMetrics['coverage']['discovery_funnel_7d'] = ['checked_hosts' => 50,
+    'verified_candidates' => 3, 'held_hosts' => 47, 'identity_holds' => 20,
+    'no_current_event_holds' => 12];
+$conversionProgress = app(\App\Services\Operations\OperationsAgent::class)->dailyProgress($conversionMetrics);
+$check(str_contains($conversionProgress, 'Seven-day venue discovery conversion: 3 verified candidates from 50 checked hosts; 47 held')
+    && str_contains($conversionProgress, 'These are source leads, not additional active calendars.'),
+    'daily agent reports source conversion and holds without counting unverified leads');
 $check($metrics['coverage']['calendar_upgrade']['held'] === 1 && !str_contains(json_encode($metrics), 'private-key')
     && (bool) array_filter($lines, fn ($line) => str_contains($line, 'left unchanged')),
     'operations report includes aggregate upgrade outcomes without source identifiers');
