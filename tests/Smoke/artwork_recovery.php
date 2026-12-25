@@ -133,6 +133,11 @@ $hdkRow = ['id' => 'hdk-andel-20261225', 'source_url' => $hdkUrl, 'title' => 'An
     'timezone' => 'Europe/Prague', 'venue_name' => 'Hudební divadlo Karlín', 'city' => 'Prague', 'country_code' => 'CZ'];
 $assert($importer->import($hdkKey, [$hdkRow])['created'] === 1, 'HDK production fixture failed to import.');
 $hdkEvent = Event::where('title', 'Anděl Páně')->firstOrFail();
+$hdkLater = [...$hdkRow, 'id' => 'hdk-andel-20261226',
+    'start_date' => '2026-12-26T18:00:00+01:00', 'end_date' => '2026-12-26T21:00:00+01:00'];
+$assert($importer->import($hdkKey, [$hdkLater])['created'] === 1,
+    'A second performance on the same official production page failed to import.');
+$hdkLaterEvent = Event::where('title', 'Anděl Páně')->orderByDesc('id')->firstOrFail();
 $hdkPage = static fn (string $title = 'Anděl Páně', string $imageAlt = 'Anděl Páně', string $extra = ''): string =>
     '<html><head><meta property="og:image" content="https://www.hdk.cz/assets/images/hdk-logo-white.svg"></head>'
     .'<body><main id="main-content" class="page-performance"><h1>'.$title.'</h1>'
@@ -152,11 +157,21 @@ foreach ([
         'HDK mismatched page, title or image escaped exact artwork proof.');
 }
 Http::swap(new Factory); Http::preventStrayRequests();
-Http::fake(fn ($request) => Http::response($request->url() === $hdkImage ? $png : $hdkPage(), 200,
-    ['Content-Type' => $request->url() === $hdkImage ? 'image/png' : 'text/html']));
-$hdkReport = $recovery->run(1, 25, $hdkKey);
-$assert($hdkReport['recovered'] === 1 && $hdkEvent->fresh()->banner_image === $hdkImage,
-    'HDK production image was not recovered into the approved listing.');
+$hdkPageFetches = 0; $hdkImageFetches = 0;
+Http::fake(function ($request) use ($hdkImage, $png, $hdkPage, &$hdkPageFetches, &$hdkImageFetches) {
+    if ($request->url() === $hdkImage) {
+        $hdkImageFetches++;
+        return Http::response($png, 200, ['Content-Type' => 'image/png']);
+    }
+    $hdkPageFetches++;
+    return Http::response($hdkPage(), 200, ['Content-Type' => 'text/html']);
+});
+$hdkReport = $recovery->run(2, 25, $hdkKey);
+$assert($hdkReport['recovered'] === 2 && $hdkEvent->fresh()->banner_image === $hdkImage
+    && $hdkLaterEvent?->fresh()->banner_image === $hdkImage,
+    'Both HDK performances did not recover their own source-owned production image.');
+$assert($hdkPageFetches === 1 && $hdkImageFetches === 1,
+    'A bounded HDK recovery batch fetched the same production page or optimized image more than once.');
 $assert($hdkEvent->fresh()->sourceRecord->payload['artwork_url'] === $hdkImage
     && Storage::disk('public')->exists(SourceArtworkCache::relativePath($hdkImage)),
     'HDK recovery lost source ownership or optimized local artwork cache.');

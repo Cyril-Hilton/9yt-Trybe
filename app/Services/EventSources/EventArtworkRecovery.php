@@ -19,6 +19,9 @@ class EventArtworkRecovery
 
     private const OPEN = ['pending', 'needs_review'];
 
+    /** A bounded run checks at most eight cases; recurring performances share one official page. */
+    private array $hdkPages = [];
+
     public function __construct(
         private ConfiguredEventSources $sources,
         private SourceUrlPolicy $urls,
@@ -30,6 +33,7 @@ class EventArtworkRecovery
 
     public function run(int $limit = 3, int $seconds = 25, ?string $sourceKey = null): array
     {
+        $this->hdkPages = [];
         if (! Schema::hasTable('event_artwork_cases')) {
             throw new RuntimeException('The artwork follow-up migration must be installed.');
         }
@@ -143,7 +147,15 @@ class EventArtworkRecovery
                 throw new RuntimeException('The source is paused or unverified.');
             }
             $sourceUrl = $this->urls->validate((string) $record->source_url, $definition['allowed_hosts'] ?? []);
-            $body = $this->fetcher->fetch([...$definition, 'url' => $sourceUrl, 'format' => 'jsonld', '_timeout' => min(5, max(0.2, ($deadline - microtime(true)) / 2))]);
+            $isHdk = $record->source->key === 'venue-q1734009-21561734';
+            $body = $isHdk && isset($this->hdkPages[$sourceUrl])
+                ? $this->hdkPages[$sourceUrl]
+                : $this->fetcher->fetch([...$definition, 'url' => $sourceUrl, 'format' => 'jsonld', '_timeout' => min(5, max(0.2, ($deadline - microtime(true)) / 2))]);
+            if ($isHdk) {
+                // Cache only a successful response, and only within this bounded
+                // batch. Later runs recheck the publisher for changed artwork.
+                $this->hdkPages[$sourceUrl] = $body;
+            }
             $reason = 'no_exact_structured_event_artwork';
             if ($record->source->key === 'venue-q113045495-13d0a5ff') {
                 $reason = 'no_exact_official_production_artwork';
