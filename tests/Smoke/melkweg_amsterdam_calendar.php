@@ -23,12 +23,14 @@ config(['cache.default' => 'array', 'database.default' => 'sqlite',
     'database.connections.sqlite.database' => ':memory:']);
 \Illuminate\Support\Facades\DB::purge('sqlite');
 
-$url = 'https://www.melkweg.nl/en/agenda/cheeky-monday-jessee-28-12-2026/';
-$artwork = 'https://assets.melkweg.nl/eventpages/871fa526-c2d1-47b6-a37a-68126c619172/DECEMBER-2026-BANNER.jpg';
-$start = '2026-12-28T22:00:00.000000Z';
-$end = '2026-12-29T03:00:00.000000Z';
+$fixtureNow = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+$fixtureStart = $fixtureNow->modify('+14 days')->setTime(22, 0);
+$url = 'https://www.melkweg.nl/en/agenda/cheeky-monday-jessee-'.$fixtureStart->format('d-m-Y').'/';
+$artwork = 'https://assets.melkweg.nl/eventpages/871fa526-c2d1-47b6-a37a-68126c619172/CLUB-BANNER.jpg';
+$start = $fixtureStart->format('Y-m-d\TH:i:s.000000\Z');
+$end = $fixtureStart->modify('+5 hours')->format('Y-m-d\TH:i:s.000000\Z');
 $entry = ['type' => 'events', 'id' => '28838', 'attributes' => [
-    'name' => 'Cheeky Monday: JESSEE!', 'url' => '/en/agenda/cheeky-monday-jessee-28-12-2026',
+    'name' => 'Cheeky Monday: JESSEE!', 'url' => rtrim((string) parse_url($url, PHP_URL_PATH), '/'),
     'startDate' => $start, 'startTime' => $start, 'endDate' => $end,
     'profile' => 'Clubnacht', 'isPublished' => true, 'isCancelled' => false,
     'isMovedToNewDate' => false, 'isPrivateEvent' => false,
@@ -46,7 +48,7 @@ $index = static fn (array $events): string => $html(['type' => 'pages', 'attribu
 ]]);
 $detail = static fn (array $metadata, ?string $image = null): string => $html([
     'type' => 'pages', 'attributes' => [
-        'template' => 'event', 'url' => '/en/agenda/cheeky-monday-jessee-28-12-2026',
+        'template' => 'event', 'url' => rtrim((string) parse_url($url, PHP_URL_PATH), '/'),
         'title' => 'Cheeky Monday: JESSEE!',
         'content' => [['layout' => 'event_info', 'attributes' => ['metadata' => $metadata]]],
     ],
@@ -62,11 +64,11 @@ if (app(\App\Services\EventSources\ConfiguredEventSources::class)->definition('m
     throw new RuntimeException('Unreviewed Melkweg source was enabled.');
 }
 $adapter = app(MelkwegAmsterdamCalendar::class);
-$now = new DateTimeImmutable('2026-12-25T00:00:00Z');
+$now = $fixtureNow;
 $rows = $adapter->fromPages($index([$entry]), [$url => $detail($meta)], $now);
 if (count($rows) !== 1 || $rows[0]['source_url'] !== $url
-    || $rows[0]['start_date'] !== '2026-12-28T22:00:00Z'
-    || $rows[0]['end_date'] !== '2026-12-29T03:00:00Z'
+    || $rows[0]['start_date'] !== str_replace('.000000Z', 'Z', $start)
+    || $rows[0]['end_date'] !== str_replace('.000000Z', 'Z', $end)
     || $rows[0]['venue_name'] !== 'Melkweg - OZ'
     || $rows[0]['venue_address'] !== 'Lijnbaansgracht 234a, 1017 PH Amsterdam'
     || $rows[0]['artwork_url'] !== $artwork) {
@@ -99,7 +101,7 @@ if ($adapter->fromPages($index([$entry]), [$url => $detail($badMeta)], $now) !==
     throw new RuntimeException('Off-site Melkweg event was assigned to Melkweg.');
 }
 $badMeta = $meta;
-$badMeta['starttime'] = '2026-12-28T21:00:00.000000Z';
+$badMeta['starttime'] = $fixtureStart->modify('-1 hour')->format('Y-m-d\TH:i:s.000000\Z');
 if ($adapter->fromPages($index([$entry]), [$url => $detail($badMeta)], $now) !== []) {
     throw new RuntimeException('Mismatched index and detail times were accepted.');
 }
