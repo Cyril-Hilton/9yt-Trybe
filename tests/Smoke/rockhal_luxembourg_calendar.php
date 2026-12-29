@@ -41,12 +41,12 @@ $detail = static fn (array $data, string $room = 'Rockhal Club'): string =>
     .'<div><span>Venue:</span> '.$room.'<br></div></body></html>';
 
 $definition = config('event_sources.sources.rockhal-luxembourg-official');
-if (($definition['enabled'] ?? null) !== false || ($definition['fetch_enabled'] ?? null) !== false
-    || ($definition['auto_publish'] ?? null) !== false || isset($definition['verified_at'])) {
-    throw new RuntimeException('Rockhal candidate must stay disabled and unverified.');
+if (($definition['enabled'] ?? null) !== true || ($definition['fetch_enabled'] ?? null) !== true
+    || ($definition['auto_publish'] ?? null) !== true || ($definition['verified_at'] ?? null) !== '2026-12-29') {
+    throw new RuntimeException('Rockhal verified source is not enabled.');
 }
-if (in_array('rockhal-luxembourg-official', app(\App\Services\EventSources\ConfiguredEventSources::class)->enabledKeys(), true)) {
-    throw new RuntimeException('Unreviewed Rockhal candidate entered the refresh rotation.');
+if (! in_array('rockhal-luxembourg-official', app(\App\Services\EventSources\ConfiguredEventSources::class)->enabledKeys(), true)) {
+    throw new RuntimeException('Verified Rockhal source is absent from the refresh rotation.');
 }
 $adapter = app(RockhalLuxembourgCalendar::class);
 $now = new DateTimeImmutable('2026-12-25T00:00:00Z');

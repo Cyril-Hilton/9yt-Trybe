@@ -1237,7 +1237,8 @@ $config['sources']['venue-q37927481-7bfaad27'] = [
 ];
 
 $config['sources']['rockhal-luxembourg-official'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-29',
     'name' => 'Rockhal official Luxembourg agenda',
     'url' => \App\Services\EventSources\RockhalLuxembourgCalendar::URL,
     'format' => 'rockhal-luxembourg-public',
@@ -1246,12 +1247,12 @@ $config['sources']['rockhal-luxembourg-official'] = [
     'allowed_hosts' => ['rockhal.lu'], 'ticket_hosts' => [],
     'artwork_hosts' => ['apps.ticketmatic.com'],
     'artwork_host_path_prefixes' => ['apps.ticketmatic.com' => '/obj/filestore/prod/10491/events/'],
-    'adapter_note' => 'Candidate held disabled. The official Rockhal agenda links up to 150 first-party show pages. '
+    'adapter_note' => 'Production no-write checks twice matched official Rockhal show dates, venue and event-specific artwork. The official Rockhal agenda links up to 150 first-party show pages. '
         .'At most four same-host details are fetched per rotating pass. Event structured data must have exact local '
         .'start and end, official Rockhal promoter, street and postcode, visible on-site room, and event-specific '
         .'Ticketmatic artwork whose event ID matches its official booking URL. Off-site, untimed, cancelled and '
         .'incomplete shows are held; no external ticket URL is inferred. The venue address is corroborated by the '
-        .'official Rockhal visitor page. Production no-write preview and repeat have not yet verified this source.',
+        .'official Rockhal visitor page. Repeat publication and refresh remain subject to live verification.',
 ];
 
 return $config;
