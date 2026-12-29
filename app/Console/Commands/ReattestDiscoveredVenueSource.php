@@ -20,27 +20,74 @@ final class ReattestDiscoveredVenueSource extends Command
 {
     protected $signature = 'events:reattest-discovered-venue
         {--source= : Exact existing dynamic venue source key}
+        {--auto : Choose at most one eligible stale dynamic venue today}
         {--max-seconds=45 : Official-site verification budget, 1-60 seconds}
         {--apply : Replace the signed index after successful verification}';
 
     protected $description = 'Reverify a failing discovered venue from its already attested official identity page.';
 
     public function handle(DiscoveredSourceTrust $trust, VenueCalendarVerifier $verifier,
-        SourceUrlPolicy $urls, WorldLocationCatalog $locations): int
+        SourceUrlPolicy $urls, WorldLocationCatalog $locations, SourceRefreshCheckpoint $checkpoints): int
     {
         $key = trim((string) $this->option('source'));
+        $auto = (bool) $this->option('auto');
         $seconds = (string) $this->option('max-seconds');
-        if (! preg_match('/^venue-q\d+-[a-f0-9]{8}$/D', $key)
+        if (($auto && ($key !== '' || ! $this->option('apply')))
+            || (! $auto && ! preg_match('/^venue-q\d+-[a-f0-9]{8}$/D', $key))
             || ! ctype_digit($seconds) || (int) $seconds < 1 || (int) $seconds > 60) {
-            $this->error('Provide one dynamic venue source key and a 1-60 second budget.');
+            $this->error('Provide one dynamic venue key or --auto --apply, and a 1-60 second budget.');
             return self::FAILURE;
         }
-        $lock = Cache::lock('events:reattest-discovered-venue:'.$key, (int) $seconds + 30);
+        // A single lock covers manual and automatic commands, including their
+        // attempt reservation, so two scheduler invocations cannot race.
+        $lock = Cache::lock('events:reattest-discovered-venue', (int) $seconds + 30);
         if (! $lock->get()) {
-            $this->error('This venue re-attestation is already running.');
+            $this->error('A venue re-attestation is already running.');
             return self::FAILURE;
         }
         try {
+            if ($auto) {
+                $day = now('UTC')->toDateString();
+                if ($checkpoints->get('events:venue-reattest:auto-day') === $day) {
+                    $this->line('no_due_automatic_attempt');
+                    return self::SUCCESS;
+                }
+                // Only confirmed stale, enabled, signed venue sources are
+                // candidates. The full signature is checked before fetching.
+                $candidates = DB::table('event_sources')
+                    ->where('discovery_status', 'verified')->where('enabled', true)
+                    ->where('is_official', true)->where('auto_publish', true)
+                    ->whereNotNull('last_error')->where('last_error', '!=', '')
+                    ->where(function ($query) {
+                        $query->whereNull('last_succeeded_at')
+                            ->orWhere('last_succeeded_at', '<', now()->subDay()->toDateTimeString());
+                    })->orderBy('last_succeeded_at')->orderBy('last_fetched_at')->limit(100)
+                    ->pluck('key');
+                $trusted = $trust->definitions();
+                $key = '';
+                foreach ($candidates as $candidate) {
+                    if (! is_string($candidate) || ! preg_match('/^venue-q\d+-[a-f0-9]{8}$/D', $candidate)
+                        || ! isset($trusted[$candidate])) {
+                        continue;
+                    }
+                    $lastAttempt = (int) $checkpoints->get('events:venue-reattest:attempt:'.hash('sha256', $candidate), 0);
+                    $retry = $checkpoints->get('events:source-refresh:retry:'.hash('sha256', $candidate), []);
+                    if ($lastAttempt > now()->subDay()->timestamp || (int) ($retry['until'] ?? 0) > now()->timestamp) {
+                        continue;
+                    }
+                    $key = $candidate;
+                    break;
+                }
+                if ($key === '') {
+                    $this->line('no_eligible_stale_venue');
+                    return self::SUCCESS;
+                }
+                // Reserve before external requests. A failed attempt must not
+                // be retried repeatedly or consume unbounded provider calls.
+                $checkpoints->put('events:venue-reattest:auto-day', $day, now()->addDays(3)->timestamp);
+                $checkpoints->put('events:venue-reattest:attempt:'.hash('sha256', $key),
+                    now()->timestamp, now()->addDays(3)->timestamp);
+            }
             $source = DB::table('event_sources')->where('key', $key)->first();
             if (! $source || $source->discovery_status !== 'verified' || ! $source->enabled
                 || ! $source->is_official || ! $source->auto_publish
@@ -51,7 +98,7 @@ final class ReattestDiscoveredVenueSource extends Command
                 || ($source->last_succeeded_at !== null && $source->last_succeeded_at >= now()->subDay()->toDateTimeString())) {
                 throw new RuntimeException('This source has no confirmed stale-calendar failure.');
             }
-            $retry = app(SourceRefreshCheckpoint::class)->get('events:source-refresh:retry:'.hash('sha256', $key), []);
+            $retry = $checkpoints->get('events:source-refresh:retry:'.hash('sha256', $key), []);
             if ((int) ($retry['until'] ?? 0) > now()->timestamp) {
                 throw new RuntimeException('The ordinary source cooldown is still active.');
             }

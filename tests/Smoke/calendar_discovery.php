@@ -2405,6 +2405,55 @@ $assert(Artisan::call('events:reattest-concordia', ['--apply' => true]) !== 0
     && DB::table('event_sources')->where('key', $concordiaKey)->value('discovery_signature') === $concordiaNewSignature,
     'The re-attestation command bypassed the ordinary source cooldown.');
 Cache::forget('events:source-refresh:retry:'.hash('sha256', $concordiaKey));
+// The unattended lane may fetch one eligible stale venue per UTC day. It
+// reserves that attempt before network work, while a cooled-down venue waits.
+DB::table('event_sources')->where('discovery_status', 'verified')->where('key', '!=', $reattestKey)
+    ->update(['last_error' => null]);
+DB::table('event_sources')->where('key', $reattestKey)->update([
+    'url' => $reattestOld['url'], 'format' => $reattestOld['format'],
+    'discovery_definition' => json_encode($reattestOld, JSON_THROW_ON_ERROR),
+    'verification_evidence' => json_encode($reattestEvidence, JSON_THROW_ON_ERROR),
+    'discovery_signature' => $reattestOldSignature,
+    'last_succeeded_at' => now()->subDays(2),
+    'last_error' => 'No verified current event survived stale links.',
+]);
+$autoState = app(App\Services\EventSources\SourceRefreshCheckpoint::class);
+Cache::put('events:source-refresh:retry:'.hash('sha256', $reattestKey),
+    ['streak' => 1, 'until' => now()->addMinutes(15)->timestamp], now()->addDay());
+$reattestFake();
+$assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--apply' => true]) === 0
+    && DB::table('event_sources')->where('key', $reattestKey)->value('discovery_signature') === $reattestOldSignature
+    && $autoState->get('events:venue-reattest:auto-day') === null,
+    'An automatic re-attestation ignored source cooldown.');
+Cache::forget('events:source-refresh:retry:'.hash('sha256', $reattestKey));
+$reattestFake();
+$assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true]) !== 0,
+    'Automatic re-attestation ran without the explicit apply mode.');
+$assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--apply' => true]) === 0
+    && DB::table('event_sources')->where('key', $reattestKey)->value('url') === 'https://index-rows.example.com/events/'
+    && $autoState->get('events:venue-reattest:auto-day') === now('UTC')->toDateString(),
+    'The unattended lane did not reverify exactly one stale venue.');
+$autoRequests = count(Http::recorded());
+$assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--apply' => true]) === 0
+    && count(Http::recorded()) === $autoRequests,
+    'The unattended lane made another provider request on the same day.');
+$autoState->forget('events:venue-reattest:auto-day');
+$autoState->forget('events:venue-reattest:attempt:'.hash('sha256', $reattestKey));
+DB::table('event_sources')->where('key', $reattestKey)->update([
+    'url' => $reattestOld['url'], 'format' => $reattestOld['format'],
+    'discovery_definition' => json_encode($reattestOld, JSON_THROW_ON_ERROR),
+    'verification_evidence' => json_encode($reattestEvidence, JSON_THROW_ON_ERROR),
+    'discovery_signature' => $reattestOldSignature,
+]);
+$reattestFake(true);
+$assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--apply' => true]) !== 0
+    && DB::table('event_sources')->where('key', $reattestKey)->value('discovery_signature') === $reattestOldSignature
+    && $autoState->get('events:venue-reattest:auto-day') === now('UTC')->toDateString(),
+    'A failed unattended verification changed the signed source or lost its daily attempt marker.');
+$failedAutoRequests = count(Http::recorded());
+$assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--apply' => true]) === 0
+    && count(Http::recorded()) === $failedAutoRequests,
+    'A failed unattended verification retried the provider on the same day.');
 (require database_path('migrations/2026_12_06_180000_add_verified_calendar_discovery.php'))->down();
 $assert(! Schema::hasTable('venue_calendar_candidates') && ! Schema::hasColumn('event_sources', 'discovery_definition'), 'Discovery migration rollback failed.');
 echo "PASS {$checks} checks: automatic verified publication, source identity and venue binding, explicit clock offsets, signed dynamic definitions, static precedence, public raster/booking links, private DNS, durable quotas/cursors, no repeated hosts, quiet review, locks and rollback. In-memory/fake HTTP only; no live messages or paid requests.\n";
