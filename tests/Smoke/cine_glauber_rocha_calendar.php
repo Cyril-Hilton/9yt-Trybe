@@ -24,11 +24,12 @@ config(['cache.default' => 'array', 'database.default' => 'sqlite',
     'database.connections.sqlite.database' => ':memory:']);
 \Illuminate\Support\Facades\DB::purge('sqlite');
 
-$definition = app(ConfiguredEventSources::class)->definition('cine-glauber-rocha-official-candidate');
-if (($definition['enabled'] ?? null) !== false || ($definition['fetch_enabled'] ?? null) !== false
-    || ($definition['auto_publish'] ?? null) !== false || isset($definition['verified_at'])
-    || in_array('cine-glauber-rocha-official-candidate', app(ConfiguredEventSources::class)->enabledKeys(), true)) {
-    throw new RuntimeException('Unverified cinema candidate became enabled or counted.');
+$definition = app(ConfiguredEventSources::class)->definition(CineGlauberRochaCalendar::EXISTING_SOURCE_KEY);
+if (($definition['enabled'] ?? null) !== true || ($definition['fetch_enabled'] ?? null) !== true
+    || ($definition['auto_publish'] ?? null) !== true || ! isset($definition['verified_at'])
+    || ($definition['url'] ?? null) !== CineGlauberRochaCalendar::URL
+    || ! in_array(CineGlauberRochaCalendar::EXISTING_SOURCE_KEY, app(ConfiguredEventSources::class)->enabledKeys(), true)) {
+    throw new RuntimeException('Existing verified cinema source was not switched to the official feed.');
 }
 $zone = new DateTimeZone('America/Bahia');
 $now = new DateTimeImmutable('now', $zone);
