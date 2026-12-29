@@ -123,6 +123,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'rockhal-luxembourg-public') {
+                $adapter = app(RockhalLuxembourgCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'gam-santiago-public') {
                 $adapter = app(GamSantiagoCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

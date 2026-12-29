@@ -1236,4 +1236,22 @@ $config['sources']['venue-q37927481-7bfaad27'] = [
         .'The homepage example mode is explicitly rejected. Booking/time/room conflicts are held instead of copied.',
 ];
 
+$config['sources']['rockhal-luxembourg-official'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'name' => 'Rockhal official Luxembourg agenda',
+    'url' => \App\Services\EventSources\RockhalLuxembourgCalendar::URL,
+    'format' => 'rockhal-luxembourg-public',
+    'default_timezone' => 'Europe/Luxembourg', 'default_country_code' => 'LU',
+    'default_city' => 'Esch-sur-Alzette', 'default_venue_name' => 'Rockhal',
+    'allowed_hosts' => ['rockhal.lu'], 'ticket_hosts' => [],
+    'artwork_hosts' => ['apps.ticketmatic.com'],
+    'artwork_host_path_prefixes' => ['apps.ticketmatic.com' => '/obj/filestore/prod/10491/events/'],
+    'adapter_note' => 'Candidate held disabled. The official Rockhal agenda links up to 150 first-party show pages. '
+        .'At most four same-host details are fetched per rotating pass. Event structured data must have exact local '
+        .'start and end, official Rockhal promoter, street and postcode, visible on-site room, and event-specific '
+        .'Ticketmatic artwork whose event ID matches its official booking URL. Off-site, untimed, cancelled and '
+        .'incomplete shows are held; no external ticket URL is inferred. The venue address is corroborated by the '
+        .'official Rockhal visitor page. Production no-write preview and repeat have not yet verified this source.',
+];
+
 return $config;
