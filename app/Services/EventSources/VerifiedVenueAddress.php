@@ -41,6 +41,17 @@ class VerifiedVenueAddress
             }
             $names = array_values(array_unique(array_filter(array_map([VerifiedVenueIdentity::class, 'name'],
                 [$venue['name'], ...($venue['aliases'] ?? [])]))));
+            // A venue can have a dedicated page on its operator's website,
+            // whose site title names the operator rather than the room. Use
+            // only an exact venue-name H1 here; the independently matching
+            // street, number, postcode, city and coordinates below still
+            // decide whether that heading attests the claimed place.
+            foreach ($xpath->query('//h1') as $node) {
+                $heading = trim((string) $node->textContent);
+                if (in_array(VerifiedVenueIdentity::name($heading), $names, true)) {
+                    $headings[] = $heading;
+                }
+            }
             $matchedName = null;
             $publisherName = null;
             foreach ($headings as $heading) {

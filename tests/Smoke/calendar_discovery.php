@@ -1794,6 +1794,19 @@ $assert(($addressProof['city'] ?? null) === 'Groningen'
     && ($addressProof['verified_address']['postcode'] ?? null) === '9711 LV'
     && ($addressProof['document_url'] ?? null) === 'https://grand.example.com/',
     'A publisher name and rendered address were not independently corroborated.');
+$operatorPage = '<html><head><title>Operator visitor information</title></head><body>'
+    .'<h1>Grand Theatre</h1><address>Grote Markt 35, 9711 LV Groningen</address></body></html>';
+$operatorProof = $addressVerifier->resolve($operatorPage, $addressVenue,
+    'https://grand.example.com/grand-theatre/', microtime(true) + 12);
+$assert(($operatorProof['verified_address']['housenumber'] ?? null) === '35'
+    && ($operatorProof['document_url'] ?? null) === 'https://grand.example.com/grand-theatre/',
+    'An exact venue heading on an operator page did not retain independent full-address proof.');
+$assert($addressVerifier->resolve(str_replace('<h1>Grand Theatre</h1>', '<h1>Another Hall</h1>', $operatorPage),
+    $addressVenue, 'https://grand.example.com/grand-theatre/', microtime(true) + 12) === null,
+    'A different venue heading on an operator page was accepted as identity proof.');
+$assert($addressVerifier->resolve(str_replace('Grote Markt 35', 'Grote Markt 36', $operatorPage),
+    $addressVenue, 'https://grand.example.com/grand-theatre/', microtime(true) + 12) === null,
+    'An exact venue heading bypassed a conflicting street number.');
 $shortStreetVenue = ['name' => 'Akron Civic Theatre', 'aliases' => [], 'country_code' => 'US',
     'country_name' => 'United States', 'latitude' => 41.08081, 'longitude' => -81.51801];
 $shortStreetMap = ['results' => [['name' => 'Akron Civic Theatre', 'country_code' => 'us',
