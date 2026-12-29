@@ -33,6 +33,9 @@ final class MelkwegAmsterdamCalendar
         $deadline = microtime(true) + min(20.0, max(1.0, (float) ($definition['_timeout'] ?? 20)));
         $index = $fetcher->fetch(['url' => self::URL, 'allowed_hosts' => ['www.melkweg.nl'],
             'format' => 'jsonld', '_timeout' => min(7.0, max(.2, $deadline - microtime(true) - 1))]);
+        if (trim($index) === '') {
+            throw new RuntimeException('Melkweg official agenda returned an empty response; no events were verified.');
+        }
         $cards = $this->cards($index);
         $offset = ($definition['_dry_run'] ?? false) ? 0 : (int) app(SourceRefreshCheckpoint::class)->get(self::CURSOR, 0);
         $offset %= count($cards);

@@ -134,6 +134,16 @@ $parsed = app(EventFeedParser::class)->parse($projection, 'melkweg-amsterdam-pub
 if (count($parsed) !== 1 || $parsed[0]['id'] !== $rows[0]['id']) {
     throw new RuntimeException('Melkweg projection failed shared parsing.');
 }
+$emptyFetcher = new class extends EventSourceFetcher {
+    public function __construct() {}
+    public function fetch(array $definition): string { return ''; }
+};
+try {
+    $adapter->fetch([...$definition, '_dry_run' => true], $emptyFetcher);
+    throw new RuntimeException('An empty publisher response was accepted as a verified agenda.');
+} catch (RuntimeException $error) {
+    if (! str_contains($error->getMessage(), 'empty response')) throw $error;
+}
 $tampered = json_decode($projection, true, 32, JSON_THROW_ON_ERROR);
 $tampered['events'][0]['venue_address'] = 'Outside Amsterdam';
 try {
