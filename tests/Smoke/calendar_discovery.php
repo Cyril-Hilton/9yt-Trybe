@@ -1108,6 +1108,25 @@ $assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $streetPageV
 $assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $publisherHeadingVenue,
     (object) ['review_reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: publisher_name.']) === 31,
     'An old publisher-name hold did not receive one exact-heading retry.');
+$oldMoveVenue = [...$addressRetryVenue, 'id' => 'Q291', 'website' => 'https://old-redirect.example.com/'];
+$oldMoveReason = 'Canonical redirect leaves the claimed official host.';
+DB::table('venue_calendar_candidates')->insert(['host' => 'old-redirect.example.com',
+    'provider_item' => $oldMoveVenue['id'], 'official_url' => $oldMoveVenue['website'],
+    'country_code' => 'US', 'status' => 'needs_review', 'attempted_at' => now()->subDays(2),
+    'provider_evidence' => json_encode([...$oldMoveVenue, 'verifier_revision' => 23], JSON_THROW_ON_ERROR),
+    'review_reason' => $oldMoveReason, 'created_at' => now()->subDays(2), 'updated_at' => now()->subDays(2)]);
+$assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $oldMoveVenue,
+    (object) ['review_reason' => $oldMoveReason]) === 32
+    && collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50))
+        ->contains(fn ($venue) => $venue['id'] === 'Q291'),
+    'An older official-host move was not selected for one bounded retry.');
+DB::table('venue_calendar_candidates')->where('host', 'old-redirect.example.com')->update([
+    'provider_evidence' => json_encode([...$oldMoveVenue, 'verifier_revision' => 32], JSON_THROW_ON_ERROR),
+]);
+$assert(! collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50))
+    ->contains(fn ($venue) => $venue['id'] === 'Q291'),
+    'An already reviewed official-host move was scheduled repeatedly.');
+DB::table('venue_calendar_candidates')->where('host', 'old-redirect.example.com')->delete();
 DB::table('venue_calendar_candidates')->whereIn('host', ['street-page.example.com', 'other-identity.example.com', 'publisher-heading.example.com'])->delete();
 $portugueseStreetVenue = [...$streetPageVenue, 'id' => 'Q289', 'country_code' => 'PT',
     'country_name' => 'Portugal', 'website' => 'https://portuguese-street.example.com/'];
@@ -1803,6 +1822,95 @@ $assert(($addressProof['city'] ?? null) === 'Groningen'
     && ($addressProof['verified_address']['postcode'] ?? null) === '9711 LV'
     && ($addressProof['document_url'] ?? null) === 'https://grand.example.com/',
     'A publisher name and rendered address were not independently corroborated.');
+$movedVenue = [...$addressVenue, 'id' => 'Q997', 'website' => 'https://old-grand.example.com/'];
+$movedPlace = ['@type' => 'MusicVenue', 'name' => 'Grand Theatre',
+    'address' => ['@type' => 'PostalAddress', 'addressCountry' => 'NL',
+        'addressLocality' => 'Groningen', 'streetAddress' => 'Grote Markt 35'],
+    'geo' => ['@type' => 'GeoCoordinates', 'latitude' => 53.21818, 'longitude' => 6.56868]];
+$movedShows = [];
+foreach (['first', 'second'] as $day => $slug) {
+    $movedShows[] = [...$announcement, '@id' => 'https://new-grand.example.com/events/'.$slug,
+        'url' => 'https://new-grand.example.com/events/'.$slug,
+        'name' => 'Grand Theatre '.ucfirst($slug).' Show',
+        'startDate' => '2027-02-'.(12 + $day).'T20:00:00+01:00',
+        'endDate' => '2027-02-'.(12 + $day).'T22:00:00+01:00',
+        'location' => $movedPlace, 'image' => null, 'offers' => null];
+}
+$movedHome = str_replace('</body>', '<script type="application/ld+json">'
+    .json_encode($movedPlace, JSON_THROW_ON_ERROR).'</script><script type="application/ld+json">'
+    .json_encode($movedShows, JSON_THROW_ON_ERROR).'</script></body>', $addressHome);
+$moveFetcher = new class($movedHome) extends App\Services\EventSources\EventSourceFetcher {
+    public array $requests = [];
+    public int $status = 301;
+    public string $target = 'https://new-grand.example.com/';
+    public ?string $secondTarget = null;
+    public function __construct(public string $body) {}
+    public function fetch(array $definition): string {
+        $this->requests[] = $definition['url'];
+        if ($definition['url'] === 'https://old-grand.example.com/') {
+            throw new App\Services\EventSources\SourceRedirect($this->status, $this->target);
+        }
+        if ($this->secondTarget !== null) {
+            throw new App\Services\EventSources\SourceRedirect(301, $this->secondTarget);
+        }
+
+        return $this->body;
+    }
+};
+$makeMoveVerifier = static fn () => new App\Services\EventSources\VenueCalendarVerifier(
+    $moveFetcher, app(App\Services\EventSources\EventFeedParser::class),
+    app(App\Services\EventSources\SourceUrlPolicy::class), $dns,
+    app(App\Services\EventSources\AnnouncedEventNormalizer::class),
+    app(App\Services\EventSources\VenueCalendarIndex::class),
+    app(App\Services\EventSources\VerifiedTribeRestUpgrade::class));
+$moveResult = $makeMoveVerifier()->verify($movedVenue, microtime(true) + 15, true);
+$assert($moveResult['definition']['format'] === 'venue-jsonld-calendar'
+    && $moveResult['definition']['allowed_hosts'] === ['new-grand.example.com']
+    && count($moveResult['rows']) === 2
+    && ($moveResult['evidence']['official_host_move']['status'] ?? null) === 301
+    && isset($moveResult['evidence']['identity']['verified_address']),
+    'A permanent official host move with independent address and future events was not verified.');
+$moveFetcher->requests = [];
+$moveFetcher->body = str_replace('Grote Markt 35', 'Grote Markt 36', $movedHome);
+try {
+    $makeMoveVerifier()->verify($movedVenue, microtime(true) + 15, true);
+    $assert(false, 'A moved host with a conflicting venue address was admitted.');
+} catch (RuntimeException $exception) {
+    $assert(str_contains($exception->getMessage(), 'independent venue address verification'),
+        'A moved host without independent address proof failed for the wrong reason.');
+}
+$moveFetcher->body = $movedHome;
+$moveFetcher->requests = [];
+$moveFetcher->status = 302;
+try {
+    $makeMoveVerifier()->verify($movedVenue, microtime(true) + 8, true);
+    $assert(false, 'A temporary off-host redirect became a trusted venue source.');
+} catch (RuntimeException $exception) {
+    $assert(str_contains($exception->getMessage(), 'leaves the claimed official host')
+        && $moveFetcher->requests === ['https://old-grand.example.com/'],
+        'A temporary off-host redirect was followed.');
+}
+$moveFetcher->status = 301;
+$moveFetcher->target = 'https://private.example.com/';
+$moveFetcher->requests = [];
+try {
+    $makeMoveVerifier()->verify($movedVenue, microtime(true) + 8, true);
+    $assert(false, 'An internal redirected host was fetched.');
+} catch (RuntimeException $exception) {
+    $assert($moveFetcher->requests === ['https://old-grand.example.com/'],
+        'A redirected private host passed public DNS verification.');
+}
+$moveFetcher->target = 'https://new-grand.example.com/';
+$moveFetcher->secondTarget = 'https://third.example.com/';
+$moveFetcher->requests = [];
+try {
+    $makeMoveVerifier()->verify($movedVenue, microtime(true) + 8, true);
+    $assert(false, 'A second off-host redirect was followed.');
+} catch (RuntimeException $exception) {
+    $assert(str_contains($exception->getMessage(), 'leaves the claimed official host')
+        && $moveFetcher->requests === ['https://old-grand.example.com/', 'https://new-grand.example.com/'],
+        'A second off-host redirect escaped the one-move policy.');
+}
 $operatorPage = '<html><head><title>Operator visitor information</title></head><body>'
     .'<h1>Grand Theatre</h1><address>Grote Markt 35, 9711 LV Groningen</address></body></html>';
 $operatorProof = $addressVerifier->resolve($operatorPage, $addressVenue,

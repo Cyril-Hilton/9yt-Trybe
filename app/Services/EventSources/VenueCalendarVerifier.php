@@ -19,6 +19,10 @@ class VenueCalendarVerifier
 
     private int $canonicalHops = 0;
 
+    private ?string $claimedWebsite = null;
+
+    private ?array $officialHostMove = null;
+
     public function __construct(private EventSourceFetcher $fetcher, private EventFeedParser $parser,
         private SourceUrlPolicy $urls, private PublicHostResolver $resolver, private AnnouncedEventNormalizer $normalizer,
         private VenueCalendarIndex $index, private VerifiedTribeRestUpgrade $restUpgrade) {}
@@ -31,6 +35,8 @@ class VenueCalendarVerifier
         $this->urls->validate($website, [$host]);
         $this->canonicalHosts = array_values(array_unique([$host, str_starts_with($host, 'www.') ? substr($host, 4) : 'www.'.$host]));
         $this->canonicalHops = 0;
+        $this->claimedWebsite = $website;
+        $this->officialHostMove = null;
         $queue = [$website];
         $seen = [];
         $identity = null;
@@ -87,7 +93,8 @@ class VenueCalendarVerifier
                     ...$identity['names'], VerifiedVenueIdentity::name($pageIdentity['name']),
                 ]));
             }
-            if ($identity === null || ($aegLink !== null && ! isset($identity['verified_address']))) {
+            if ($identity === null || (($aegLink !== null || $this->officialHostMove !== null)
+                && ! isset($identity['verified_address']))) {
                 try {
                     $addressVerifier = app(VerifiedVenueAddress::class);
                     $addressIdentity = $addressVerifier->resolve($body, $venue, $page, $deadline);
@@ -103,8 +110,13 @@ class VenueCalendarVerifier
             if ($aegLink !== null && ! $aegAttempted && isset($identity['verified_address'])) {
                 $aegAttempted = true;
                 try {
-                    return app(AegVenueDiscovery::class)->verify($venue, $identity,
+                    $verified = app(AegVenueDiscovery::class)->verify($venue, $identity,
                         $aegLink['page'], $aegLink['body'], $aegLink['feed'], $deadline);
+                    if ($this->officialHostMove !== null) {
+                        $verified['evidence']['official_host_move'] = $this->officialHostMove;
+                    }
+
+                    return $verified;
                 } catch (Throwable $exception) {
                     $reasons[] = 'The official AEG calendar did not pass independent venue and event checks: '.$exception->getMessage();
                 }
@@ -189,17 +201,24 @@ class VenueCalendarVerifier
             // through its public REST endpoint while its HTML omits Event
             // JSON-LD. Probe only when the fetched page identifies that
             // plugin and this venue's physical identity is already verified.
-            if (! $restTried && $identity && $format === 'jsonld' && $restHinted
+            if (! $restTried && $identity && $this->hostMoveAddressVerified($identity)
+                && $format === 'jsonld' && $restHinted
                 && $deadline - microtime(true) >= 3.0) {
                 $restTried = true;
                 try {
-                    return $this->restCalendar($venue, $identity, $host, $deadline);
+                    $verified = $this->restCalendar($venue, $identity, $host, $deadline);
+                    if ($this->officialHostMove !== null) {
+                        $verified['evidence']['official_host_move'] = $this->officialHostMove;
+                    }
+
+                    return $verified;
                 } catch (Throwable $exception) {
                     $reasons[] = 'The official REST calendar did not pass venue and event checks: '.$exception->getMessage();
                 }
             }
             $links = $this->calendarLinks($body, $page, $host);
-            if ($identity === null || ($aegLink !== null && ! isset($identity['verified_address']))) {
+            if ($identity === null || (($aegLink !== null || $this->officialHostMove !== null)
+                && ! isset($identity['verified_address']))) {
                 $links = [...$this->identityLinks($body, $page, $host, $venue), ...$links];
             }
             foreach ($links as $link) {
@@ -247,7 +266,7 @@ class VenueCalendarVerifier
                     }
                 }
             }
-            if ($identity && $rows !== []) {
+            if ($identity && $this->hostMoveAddressVerified($identity) && $rows !== []) {
                 $definition = ['enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
                     'name' => $venue['name'], 'url' => $page, 'format' => $format, 'verified_at' => now()->toIso8601String(),
                     'allowed_hosts' => [$host], 'ticket_hosts' => [$host], 'artwork_hosts' => [$host],
@@ -432,6 +451,7 @@ class VenueCalendarVerifier
                     'verified_at' => now()->toIso8601String(), 'explicit_ticket_hosts' => $definition['ticket_hosts'], 'raster_hosts' => $definition['artwork_hosts'],
                     'optional_link_reviews' => array_values(array_unique($optionalLinkReviews)),
                     'verified_timezone' => $verifiedTimezone,
+                    'official_host_move' => $this->officialHostMove,
                 ]];
             }
         }
@@ -443,7 +463,14 @@ class VenueCalendarVerifier
             $identityHold .= ' Address proof: '.implode(',', array_slice(array_values(array_unique($addressRejections)), 0, 5)).'.';
         }
 
-        throw new RuntimeException($identity ? 'No complete, upcoming venue-bound Event announcements were verified.' : $identityHold);
+        throw new RuntimeException($this->officialHostMove !== null && ! $this->hostMoveAddressVerified($identity)
+            ? 'A moved official host needs independent venue address verification.'
+            : ($identity ? 'No complete, upcoming venue-bound Event announcements were verified.' : $identityHold));
+    }
+
+    private function hostMoveAddressVerified(?array $identity): bool
+    {
+        return $this->officialHostMove === null || isset($identity['verified_address']);
     }
 
     /** Publishers write the same UTC instant as Z or an explicit zero offset. */
@@ -635,8 +662,22 @@ class VenueCalendarVerifier
                 if (parse_url($target, PHP_URL_SCHEME) !== 'https') {
                     throw new RuntimeException('Canonical redirect would leave HTTPS.');
                 }
-                if (! in_array(strtolower((string) parse_url($target, PHP_URL_HOST)), $this->canonicalHosts, true)) {
-                    throw new RuntimeException('Canonical redirect leaves the claimed official host.');
+                $targetHost = strtolower((string) parse_url($target, PHP_URL_HOST));
+                if (! in_array($targetHost, $this->canonicalHosts, true)) {
+                    // An old official domain can permanently move to a new
+                    // operator domain. Permit only its first claimed URL to
+                    // make that move; a later event, image, temporary or
+                    // second off-host redirect never inherits this authority.
+                    if ($this->canonicalHops !== 0 || $this->officialHostMove !== null
+                        || $url !== $this->claimedWebsite || ! in_array($redirect->status, [301, 308], true)) {
+                        throw new RuntimeException('Canonical redirect leaves the claimed official host.');
+                    }
+                    $this->urls->validate($target, [$targetHost]);
+                    $this->resolver->resolve($targetHost);
+                    $this->officialHostMove = ['from' => $url, 'to' => $target,
+                        'status' => $redirect->status];
+                    $this->canonicalHosts = array_values(array_unique([$targetHost,
+                        str_starts_with($targetHost, 'www.') ? substr($targetHost, 4) : 'www.'.$targetHost]));
                 }
                 $this->urls->validate($target, $this->canonicalHosts);
                 if (parse_url($target, PHP_URL_PORT) !== null) {

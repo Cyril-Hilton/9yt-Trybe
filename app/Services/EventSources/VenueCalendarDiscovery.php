@@ -40,6 +40,10 @@ class VenueCalendarDiscovery
     // independent full-address proof. Retry old publisher-name holds once.
     private const PUBLISHER_HEADING_REVISION = 31;
 
+    // Old, permanently moved official websites get one review under the
+    // strict moved-host address gate and the ordinary daily host budget.
+    private const OFFICIAL_HOST_MOVE_REVISION = 32;
+
     // An exact, independently named map result can replace an unnamed reverse
     // street on an official contact page. Recheck only old street holds once.
     private const VENUE_ADDRESS_PAGE_REVISION = 29;
@@ -318,6 +322,9 @@ class VenueCalendarDiscovery
 
     private function verifierRevision(array $venue, ?object $previous = null): int
     {
+        if ($previous && (string) $previous->review_reason === 'Canonical redirect leaves the claimed official host.') {
+            return self::OFFICIAL_HOST_MOVE_REVISION;
+        }
         if ($previous && str_starts_with((string) $previous->review_reason, 'Structured venue name, country and coordinates')
             && str_contains((string) $previous->review_reason, 'address_field_mismatch_street')) {
             return in_array($venue['country_code'] ?? null, ['PT', 'BR'], true)
@@ -381,6 +388,10 @@ class VenueCalendarDiscovery
                             ->where('provider_evidence', 'not like', '%"verifier_revision":13%')
                             ->where('provider_evidence', 'not like', '%"verifier_revision":15%')
                             ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::VERIFIER_REVISION.'%');
+                    })->orWhere(function ($hostMove) {
+                        $hostMove->where('review_reason', 'Canonical redirect leaves the claimed official host.')
+                            ->where('attempted_at', '<', now()->subDay()->toDateTimeString())
+                            ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::OFFICIAL_HOST_MOVE_REVISION.'%');
                     });
                 }
             })
@@ -391,7 +402,7 @@ class VenueCalendarDiscovery
             ->when(! $identityOnly, fn ($query) => $query
                 // Check recently observed French calendar holds first, while
                 // the ordinary quota and alternate fresh-market turn still apply.
-                ->orderByRaw("CASE WHEN country_code = 'FR' AND review_reason = 'No complete, upcoming venue-bound Event announcements were verified.' THEN 0 WHEN review_reason = 'No complete, upcoming venue-bound Event announcements were verified.' THEN 1 WHEN review_reason LIKE 'Source returned HTTP 404%' OR review_reason LIKE 'Source returned HTTP 410%' THEN 2 WHEN review_reason LIKE '%address_field_mismatch_postcode%' OR review_reason LIKE '%address_field_mismatch_street%' OR review_reason LIKE '%street_or_number%' THEN 3 WHEN country_code = 'DE' AND review_reason LIKE 'Structured venue name%' THEN 4 ELSE 5 END")
+                ->orderByRaw("CASE WHEN country_code = 'FR' AND review_reason = 'No complete, upcoming venue-bound Event announcements were verified.' THEN 0 WHEN review_reason = 'No complete, upcoming venue-bound Event announcements were verified.' THEN 1 WHEN review_reason LIKE 'Source returned HTTP 404%' OR review_reason LIKE 'Source returned HTTP 410%' OR review_reason = 'Canonical redirect leaves the claimed official host.' THEN 2 WHEN review_reason LIKE '%address_field_mismatch_postcode%' OR review_reason LIKE '%address_field_mismatch_street%' OR review_reason LIKE '%street_or_number%' THEN 3 WHEN country_code = 'DE' AND review_reason LIKE 'Structured venue name%' THEN 4 ELSE 5 END")
                 ->orderByRaw("CASE WHEN country_code = 'FR' AND review_reason = 'No complete, upcoming venue-bound Event announcements were verified.' THEN attempted_at END DESC"))
             ->when($identityOnly, fn ($query) => $query->orderByRaw("CASE WHEN review_reason LIKE '%address_field_mismatch_postcode%' OR review_reason LIKE '%address_field_mismatch_street%' OR review_reason LIKE '%street_or_number%' THEN 0 ELSE 1 END"))
             ->orderByDesc('id')->limit(50)->get();
@@ -492,7 +503,8 @@ class VenueCalendarDiscovery
         return str_starts_with($reason, 'Structured venue name, country and coordinates')
             || $reason === 'No complete, upcoming venue-bound Event announcements were verified.'
             || str_starts_with($reason, 'Source returned HTTP 404')
-            || str_starts_with($reason, 'Source returned HTTP 410');
+            || str_starts_with($reason, 'Source returned HTTP 410')
+            || $reason === 'Canonical redirect leaves the claimed official host.';
     }
 
     private function providerBatch(float $deadline): array
