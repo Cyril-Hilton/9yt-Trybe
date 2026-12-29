@@ -1218,4 +1218,21 @@ $config['sources']['melkweg-amsterdam-official'] = [
     'adapter_note' => 'The official Melkweg agenda embeds dated events with exact UTC starts, ends, and first-party event artwork. The same-host detail page must match the index title, start and image and name a corroborated Melkweg room. The official visitor and venue pages place MAX, OZ, UP and Cinema at Lijnbaansgracht 234a; ANN/Annie at 238; Expo at Marnixstraat 409. At most eight detail pages are read per rotating pass. Untimed, moved, cancelled, private, off-site, long-running and mismatched items remain held. Disabled pending production no-write review and repeat publication evidence.',
 ];
 
+$config['sources']['cine-glauber-rocha-official-candidate'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => false,
+    'name' => 'Cine Glauber Rocha official session feed candidate',
+    'url' => \App\Services\EventSources\CineGlauberRochaCalendar::URL,
+    'format' => 'cine-glauber-public',
+    'default_timezone' => 'America/Bahia', 'default_country_code' => 'BR',
+    'default_city' => 'Salvador', 'default_venue_name' => 'Cine Glauber Rocha',
+    'allowed_hosts' => ['www.cineglauberrocha.com.br'],
+    'ticket_hosts' => ['cineglauberrocha.tikt.com.br'],
+    'artwork_hosts' => ['www.cineglauberrocha.com.br'],
+    'artwork_host_path_prefixes' => ['www.cineglauberrocha.com.br' => '/img/cartaz/'],
+    'adapter_note' => 'Disabled pending two no-write production previews, duplicate-source review and a successful bounded refresh. '
+        .'The first-party homepage embeds programacao.json; only fresh vendabem sessions with a matching film, '
+        .'specific first-party poster, future local showtime, duration, room and exact ticket query are eligible. '
+        .'The homepage example mode is explicitly rejected. Never count this candidate before activation and success.',
+];
+
 return $config;

@@ -1,0 +1,97 @@
+<?php
+
+use App\Services\EventSources\AnnouncedEventNormalizer;
+use App\Services\EventSources\CineGlauberRochaCalendar;
+use App\Services\EventSources\ConfiguredEventSources;
+use App\Services\EventSources\EventFeedParser;
+use App\Services\EventSources\EventSourceFetcher;
+
+$root = getenv('TRYBE_APP_ROOT') ?: dirname(__DIR__, 2);
+require $root.'/vendor/autoload.php';
+spl_autoload_register(static function (string $class) use ($root): void {
+    if (str_starts_with($class, 'App\\')) {
+        $file = $root.'/app/'.str_replace('\\', '/', substr($class, 4)).'.php';
+        if (is_file($file)) require $file;
+    }
+}, true, true);
+$app = require $root.'/bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+set_exception_handler(static function (Throwable $error): void {
+    fwrite(STDERR, 'FAIL '.get_class($error).': '.$error->getMessage()."\n");
+    exit(1);
+});
+config(['cache.default' => 'array', 'database.default' => 'sqlite',
+    'database.connections.sqlite.database' => ':memory:']);
+\Illuminate\Support\Facades\DB::purge('sqlite');
+
+$definition = app(ConfiguredEventSources::class)->definition('cine-glauber-rocha-official-candidate');
+if (($definition['enabled'] ?? null) !== false || ($definition['fetch_enabled'] ?? null) !== false
+    || ($definition['auto_publish'] ?? null) !== false || isset($definition['verified_at'])
+    || in_array('cine-glauber-rocha-official-candidate', app(ConfiguredEventSources::class)->enabledKeys(), true)) {
+    throw new RuntimeException('Unverified cinema candidate became enabled or counted.');
+}
+$zone = new DateTimeZone('America/Bahia');
+$now = new DateTimeImmutable('now', $zone);
+$start = $now->modify('+1 day')->setTime(19, 30);
+$filmId = 'B2600293300000-1109';
+$poster = 'https://www.cineglauberrocha.com.br/img/cartaz/'.$filmId.'.jpg';
+$ticket = 'https://cineglauberrocha.tikt.com.br/compra_ingresso_online_new/?filial=001&filme=1109&sessao='.$start->format('dmY_Hi').'&sala=1';
+$data = ['fonte' => 'vendabem', 'atualizado' => $now->format('Y-m-d\TH:i:sP'),
+    'filmes' => [['id' => $filmId, 't' => 'A Test Film', 'd' => 120, 'cap' => 'img/cartaz/'.$filmId.'.jpg']],
+    'sessoes' => [['filme' => $filmId, 'data' => $start->format('Y-m-d'), 'hora' => '19:30',
+        'sala' => 1, 'tipo' => 'NAC', 'situacao' => 'venda', 'url' => $ticket]]];
+$encode = static fn (array $payload): string => json_encode($payload, JSON_THROW_ON_ERROR);
+$fake = new class($encode($data)) extends EventSourceFetcher {
+    public array $calls = [];
+    public function __construct(private string $body) {}
+    public function fetch(array $definition): string
+    {
+        $this->calls[] = $definition['url'];
+        if ($definition['url'] !== CineGlauberRochaCalendar::URL) throw new RuntimeException('Unexpected cinema fetch.');
+        return $this->body;
+    }
+};
+$body = $fake->fetch($definition);
+$defaults = ['timezone' => 'America/Bahia', 'country_code' => 'BR',
+    'city' => 'Salvador', 'venue_name' => 'Cine Glauber Rocha'];
+$parser = app(EventFeedParser::class);
+$rows = $parser->parse($body, 'cine-glauber-public', CineGlauberRochaCalendar::URL, $defaults);
+if ($fake->calls !== [CineGlauberRochaCalendar::URL] || count($rows) !== 1
+    || $rows[0]['artwork_url'] !== $poster || $rows[0]['external_ticket_url'] !== $ticket
+    || $rows[0]['end_date'] !== $start->modify('+120 minutes')->format('Y-m-d\TH:i:sP')) {
+    throw new RuntimeException('Official cinema film and session did not join through fake HTTP.');
+}
+$normalized = app(AnnouncedEventNormalizer::class)->normalize($rows[0], $definition);
+if ($normalized['country_code'] !== 'BR' || $normalized['city'] !== 'Salvador'
+    || $normalized['artwork_url'] !== $poster || $normalized['time_to_be_confirmed']) {
+    throw new RuntimeException('Cinema session failed shared source normalization.');
+}
+$adapter = app(CineGlauberRochaCalendar::class);
+$reject = static function (array $payload) use ($adapter, $encode, $defaults, $now): void {
+    try {
+        $adapter->parse($encode($payload), CineGlauberRochaCalendar::URL, $defaults, $now);
+        throw new RuntimeException('Invalid cinema feed was accepted.');
+    } catch (RuntimeException $error) {
+        if ($error->getMessage() === 'Invalid cinema feed was accepted.') throw $error;
+    }
+};
+$bad = $data; $bad['fonte'] = 'exemplo'; $reject($bad);
+$bad = $data; $bad['atualizado'] = $now->modify('-3 days')->format('Y-m-d\TH:i:sP'); $reject($bad);
+$bad = $data; $bad['filmes'][0]['cap'] = 'https://outside.example/poster.jpg'; $reject($bad);
+$bad = $data; $bad['sessoes'][0]['url'] = str_replace('filme=1109', 'filme=9999', $ticket); $reject($bad);
+$bad = $data; $bad['sessoes'][0]['url'] = str_replace('sala=1', 'sala=2', $ticket); $reject($bad);
+$bad = $data; $bad['sessoes'][0]['url'] = str_replace('cineglauberrocha.tikt.com.br', 'outside.example', $ticket); $reject($bad);
+$bad = $data; $bad['sessoes'][0]['filme'] = 'B2600293300000-9999'; $reject($bad);
+$bad = $data; $bad['sessoes'][0]['data'] = $now->modify('-1 day')->format('Y-m-d'); $reject($bad);
+$bad = $data; $bad['sessoes'][0]['situacao'] = 'cancelada'; $reject($bad);
+$bad = $data; $bad['sessoes'][] = $bad['sessoes'][0];
+if (count($adapter->parse($encode($bad), CineGlauberRochaCalendar::URL, $defaults, $now)) !== 1) {
+    throw new RuntimeException('Duplicate session was not deduplicated.');
+}
+try {
+    $adapter->parse($encode($data), 'https://outside.example/programacao.json', $defaults, $now);
+    throw new RuntimeException('Unreviewed cinema origin accepted.');
+} catch (RuntimeException $error) {
+    if ($error->getMessage() === 'Unreviewed cinema origin accepted.') throw $error;
+}
+echo "PASS disabled Cine Glauber Rocha official live-session adapter and fake HTTP\n";

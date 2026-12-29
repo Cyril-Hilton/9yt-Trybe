@@ -58,6 +58,7 @@ jobs:
           php tests/Smoke/pumpwerk_calendar.php
           php tests/Smoke/anklam_calendar.php
           php tests/Smoke/silverbird_weekly.php
+          php tests/Smoke/cine_glauber_rocha_calendar.php
           php tests/Smoke/ordway_calendar.php
           php tests/Smoke/shanklin_calendar.php
           php tests/Smoke/zenith_caen_calendar.php
