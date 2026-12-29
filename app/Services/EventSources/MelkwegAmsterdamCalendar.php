@@ -92,8 +92,8 @@ final class MelkwegAmsterdamCalendar
         $seen = [];
         foreach ($data['events'] as $row) {
             if (! is_array($row)) throw new RuntimeException('Melkweg projection has a malformed row.');
-            $start = $this->utc($row['start_date'] ?? '');
-            $end = $this->utc($row['end_date'] ?? '');
+            $start = $this->projectedUtc($row['start_date'] ?? '');
+            $end = $this->projectedUtc($row['end_date'] ?? '');
             $url = $row['source_url'] ?? null;
             $room = $row['venue_name'] ?? '';
             $id = 'melkweg-'.substr(hash('sha256', $url.'|'.$start?->format('Y-m-d\TH:i:s\Z')), 0, 40);
@@ -211,6 +211,14 @@ final class MelkwegAmsterdamCalendar
         if (! is_string($value) || ! preg_match('/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.000000Z$/D', $value)) return null;
         try { $date = new DateTimeImmutable($value); } catch (Throwable) { return null; }
         return $date->format('Y-m-d\TH:i:s.000000\Z') === $value ? $date : null;
+    }
+
+    /** The bounded projection omits the publisher's all-zero microseconds. */
+    private function projectedUtc(mixed $value): ?DateTimeImmutable
+    {
+        if (! is_string($value) || ! preg_match('/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/D', $value)) return null;
+        try { $date = new DateTimeImmutable($value); } catch (Throwable) { return null; }
+        return $date->format('Y-m-d\TH:i:s\Z') === $value ? $date : null;
     }
 
     private function detailUrl(mixed $url): bool
