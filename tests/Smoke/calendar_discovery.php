@@ -1097,7 +1097,7 @@ $assert($streetRetry->contains(fn ($venue) => $venue['id'] === 'Q287')
     'The new venue-address probe retried unrelated identity holds or missed a held street mismatch.');
 $revisionMethod = new ReflectionMethod(VenueCalendarDiscovery::class, 'verifierRevision');
 $assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $streetPageVenue,
-    (object) ['review_reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: address_field_mismatch_street.']) === 24,
+    (object) ['review_reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: address_field_mismatch_street.']) === 29,
     'A held street mismatch did not receive the selective venue-address retry revision.');
 DB::table('venue_calendar_candidates')->whereIn('host', ['street-page.example.com', 'other-identity.example.com'])->delete();
 $portugueseStreetVenue = [...$streetPageVenue, 'id' => 'Q289', 'country_code' => 'PT',
@@ -1109,7 +1109,7 @@ DB::table('venue_calendar_candidates')->insert(['host' => 'portuguese-street.exa
     'provider_evidence' => json_encode([...$portugueseStreetVenue, 'verifier_revision' => 24], JSON_THROW_ON_ERROR),
     'review_reason' => $streetHoldReason, 'created_at' => now()->subDays(2), 'updated_at' => now()->subDays(2)]);
 $assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $portugueseStreetVenue,
-    (object) ['review_reason' => $streetHoldReason]) === 28
+    (object) ['review_reason' => $streetHoldReason]) === 30
     && collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50, true))
         ->contains(fn ($venue) => $venue['id'] === 'Q289'),
     'A previously checked Portuguese street mismatch did not receive one bounded retry.');
