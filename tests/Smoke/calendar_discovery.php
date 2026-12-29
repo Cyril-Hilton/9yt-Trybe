@@ -719,23 +719,26 @@ $assert(DB::table('event_source_records')->where('event_source_id', $nestedSourc
 $laterRecord = DB::table('event_source_records')->where('event_source_id', $nestedSource->id)->where('external_id', 'verified-night-later')->first();
 $assert($laterRecord !== null && empty(json_decode($laterRecord->payload, true)['artwork_url']),
     'An unverified HTTP artwork host blocked a dated event or was allowed into its published payload.');
-$malformedIndex = $nestedLaterIndex.'<a href="/events/broken">Broken structured data</a>';
+$malformedIndex = $nestedLaterIndex.'<a href="/events/broken">Broken structured data</a>'
+    .'<a href="/events/oversized">Oversized optional detail</a>';
 Http::swap(new Factory);
 Http::preventStrayRequests();
 Http::fake(fn ($request) => Http::response(match (parse_url($request->url(), PHP_URL_PATH)) {
     '/events' => $malformedIndex, '/events/old' => $nestedPast, '/events/new' => $nestedFuture,
     '/events/later' => $nestedLater,
     '/events/broken' => '<html><script type="application/ld+json">{"@type":"Event","name":</script></html>',
+    '/events/oversized' => str_repeat('X', App\Services\EventSources\EventSourceFetcher::MAX_BYTES + 1),
     default => $nestedHome,
 }));
 $malformedCycle = '';
-for ($pass = 0; $pass < 4; $pass++) {
+for ($pass = 0; $pass < 6; $pass++) {
     $assert(Artisan::call('events:refresh-sources', ['--source' => $nestedSource->key, '--max-sources' => '1', '--max-seconds' => '30']) === 0,
         'A malformed optional detail failed the entire verified venue refresh.');
     $malformedCycle = Artisan::output();
     if (str_contains($malformedCycle, '"cycle_complete":true')) break;
 }
 $assert(str_contains($malformedCycle, '"status":"completed_with_review"')
+    && str_contains($malformedCycle, 'The source response is too large.')
     && DB::table('event_sources')->where('id', $nestedSource->id)->value('last_error') === null
     && DB::table('event_source_records')->where('event_source_id', $nestedSource->id)->count() === 2,
     'A malformed detail was not held for review while verified upcoming events kept refreshing.');

@@ -645,6 +645,9 @@ class RefreshEventSources extends Command
 
         return $message === 'No structured Event announcements were found.'
             || $message === 'The source contains invalid JSON.'
+            // An oversized optional event page cannot be read safely. Hold
+            // that page for review while other verified shows can refresh.
+            || $message === 'The source response is too large.'
             || str_starts_with($message, 'Source returned HTTP 404;')
             || str_starts_with($message, 'Source returned HTTP 410;');
     }
