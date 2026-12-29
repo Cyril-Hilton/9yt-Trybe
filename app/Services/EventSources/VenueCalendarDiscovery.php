@@ -36,13 +36,13 @@ class VenueCalendarDiscovery
     // Recheck prior identity holds once within the normal daily host cap.
     private const IDENTITY_VERIFIER_REVISION = 23;
 
-    // Exact same-host, venue-named address pages can resolve held street
-    // mismatches. Recheck only that subset, not every older identity hold.
-    private const VENUE_ADDRESS_PAGE_REVISION = 24;
+    // An exact, independently named map result can replace an unnamed reverse
+    // street on an official contact page. Recheck only old street holds once.
+    private const VENUE_ADDRESS_PAGE_REVISION = 29;
 
-    // Recheck only PT/BR street holds after adding exact Av./Avenida and
-    // Dr./Doutor address variants; other markets stay at revision 24.
-    private const PORTUGUESE_STREET_REVISION = 28;
+    // Preserve the PT/BR street variants while also allowing one bounded
+    // retry for their previously held unnamed reverse street results.
+    private const PORTUGUESE_STREET_REVISION = 30;
 
     // Wikidata's English full-text search misses venues whose labels and
     // descriptions are written only in local languages. Exact P31 searches

@@ -95,11 +95,11 @@ class VerifiedVenueAddress
         $contactPage = preg_match('~/(?:contact|contact-us|kontakt|kontakt-und-team|faq|faqs|faq-contact|faq-kontakt|kontakta-oss|contacto|contato|contatti|contactos|nous-contacter|contactez-nous|impressum|informations|location|directions|your-visit|find-us|finding-us|getting-here|how-to-find-us|visit-us|localizacao|como-chegar|endereco|ubicacion|como-llegar|acces|acesso|aanfahrt)/?$~iD', $contactPath) === 1;
         $forwardMatched = false;
         $reverseName = VerifiedVenueIdentity::name((string) ($address['name'] ?? ''));
-        // Reverse geocoding can select a neighbouring business. Only on an
-        // official contact page, seek an independently named venue at the
-        // candidate coordinates; the same visible address proof below still
-        // applies. An empty or merely similar forward result never qualifies.
-        if ($contactPage && $reverseName !== '' && ! in_array($reverseName, $names, true)) {
+        // Reverse geocoding can select a neighbouring business or an unnamed
+        // street. Only on an official contact page, seek an independently
+        // named venue at the candidate coordinates; the same visible address
+        // proof below still applies. An empty or similar result never qualifies.
+        if ($contactPage && ! in_array($reverseName, $names, true)) {
             $exact = $this->forwardExactVenue($venue, $names, $deadline);
             if ($exact !== null) {
                 $address = $exact;

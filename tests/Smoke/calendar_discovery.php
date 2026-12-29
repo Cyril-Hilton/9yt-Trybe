@@ -1903,6 +1903,16 @@ $forwardProof = $addressVerifier->resolve($forwardBody, $forwardVenue,
 $assert(($forwardProof['address_provider'] ?? null) === 'geoapify-forward-exact-v1'
     && ($forwardProof['city'] ?? null) === 'Hastings',
     'An exact nearby venue map result did not displace a neighbouring reverse-geocoded business.');
+$unnamedReverseKey = 'events:verified-venue-address:v1:'.hash('sha256', sprintf('%.5f,%.5f',
+    $forwardVenue['latitude'], $forwardVenue['longitude']));
+Cache::put($unnamedReverseKey, [...$nearbyAddress['results'][0], 'name' => ''], now()->addMinute());
+$assert(($addressVerifier->resolve($forwardBody, $forwardVenue,
+    'https://whiterocktheatre.example.com/contact-us/', microtime(true) + 12)['address_provider'] ?? null)
+    === 'geoapify-forward-exact-v1',
+    'An unnamed reverse-geocoded street blocked an exact independently named venue on its official contact page.');
+$assert($addressVerifier->resolve($forwardBody, $forwardVenue,
+    'https://whiterocktheatre.example.com/events/', microtime(true) + 12) === null,
+    'An unnamed reverse street allowed forward corroboration without an official contact page.');
 $assert($addressVerifier->resolve(str_replace('TN34 1JX', 'TN34 1JU', $forwardBody), $forwardVenue,
     'https://whiterocktheatre.example.com/contact-us/', microtime(true) + 12) === null,
     'A publisher postcode conflicting with the exact venue map result passed corroboration.');
