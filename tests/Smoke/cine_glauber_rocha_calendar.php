@@ -82,6 +82,17 @@ if (count($joined) !== 1 || $joined[0]['id'] !== $old->external_id
     || $joined[0]['external_ticket_url'] !== $ticket || $joined[0]['artwork_url'] !== $poster) {
     throw new RuntimeException('Exact official booking and start did not retain the existing cinema listing identity.');
 }
+$new = clone $old;
+$new->external_id = $rows[0]['id'];
+$repeated = $adapter->reconcileRows($rows, [$new]);
+if (count($repeated) !== 1 || $repeated[0]['id'] !== $rows[0]['id']) {
+    throw new RuntimeException('A newly published cinema session failed its second refresh.');
+}
+$wrongNew = clone $new;
+$wrongNew->external_id = 'cine-glauber-'.str_repeat('f', 32);
+if ($adapter->reconcileRows($rows, [$wrongNew]) !== []) {
+    throw new RuntimeException('An unrelated new cinema record was adopted by booking URL alone.');
+}
 $changed = clone $old; $changed->start_date = $start->modify('+1 minute')->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
 if ($adapter->reconcileRows($rows, [$changed]) !== []) {
     throw new RuntimeException('A changed cinema showtime reused the old listing or created a duplicate.');

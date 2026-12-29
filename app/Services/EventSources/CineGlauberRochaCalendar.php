@@ -146,8 +146,12 @@ final class CineGlauberRochaCalendar
             }
             $event = $matches[0];
             $startUtc = CarbonImmutable::parse($row['start_date'])->utc()->format('Y-m-d H:i:s');
-            if (count($matches) !== 1 || $room === null || ! is_string($event->external_id ?? null)
-                || ! preg_match('/^page-[a-f0-9]{64}$/D', $event->external_id)
+            $oldId = is_string($event->external_id ?? null)
+                && preg_match('/^page-[a-f0-9]{64}$/D', $event->external_id) === 1;
+            $newId = is_string($event->external_id ?? null)
+                && preg_match('/^cine-glauber-[a-f0-9]{32}$/D', $event->external_id) === 1
+                && $event->external_id === $row['id'];
+            if (count($matches) !== 1 || $room === null || ! ($oldId || $newId)
                 || isset($reused[$event->external_id]) || (string) ($event->start_date ?? '') !== $startUtc
                 || ($event->venue_name ?? null) !== 'Cine Glauber Rocha'
                 || ($event->city ?? null) !== 'Salvador' || ($event->country_code ?? null) !== 'BR'
