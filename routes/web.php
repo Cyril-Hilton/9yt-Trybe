@@ -57,8 +57,7 @@ Route::post('/api/operations/repair-notice', \App\Http\Controllers\OperationsRep
 Route::get('/api/event-areas', [App\Http\Controllers\Public\EventController::class, 'areas'])->name('api.event-areas');
 
 Route::get('/sitemap.xml', [App\Http\Controllers\SitemapController::class, 'index'])
-    ->name('sitemap')
-    ->middleware('cache.response:21600');
+    ->name('sitemap');
 
 // Global Search
 Route::get('/search', [App\Http\Controllers\SearchController::class, 'index'])->name('search');

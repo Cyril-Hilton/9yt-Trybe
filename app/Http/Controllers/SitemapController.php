@@ -25,7 +25,7 @@ class SitemapController extends Controller
         $cacheKey = 'seo:sitemap:xml:v3';
         $cached = Cache::get($cacheKey);
         if (is_string($cached)) {
-            return response($cached, 200)->header('Content-Type', 'application/xml; charset=UTF-8');
+            return $this->xmlResponse($cached);
         }
 
         // Use array to build sitemap for better performance
@@ -222,8 +222,22 @@ class SitemapController extends Controller
 
         Cache::put($cacheKey, $xml, now()->addMinutes(10));
 
-        return response($xml, 200)
-            ->header('Content-Type', 'application/xml; charset=UTF-8');
+        return $this->xmlResponse($xml);
+    }
+
+    /** Public XML can be compressed independently of the cache's raw copy. */
+    private function xmlResponse(string $xml)
+    {
+        $headers = ['Content-Type' => 'application/xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=300', 'Vary' => 'Accept-Encoding'];
+        if (preg_match('/(?:^|,)\s*gzip(?:\s*;\s*q=(?!0(?:\.0*)?(?:,|$))[0-9.]+)?\s*(?:,|$)/i',
+            (string) request()->header('Accept-Encoding', '')) === 1) {
+            $compressed = gzencode($xml, 6);
+            if ($compressed !== false) {
+                return response($compressed, 200, [...$headers, 'Content-Encoding' => 'gzip']);
+            }
+        }
+        return response($xml, 200, $headers);
     }
 
     /**
