@@ -36,6 +36,10 @@ class VenueCalendarDiscovery
     // Recheck prior identity holds once within the normal daily host cap.
     private const IDENTITY_VERIFIER_REVISION = 23;
 
+    // Exact venue-name headings on an operator page now allow the existing
+    // independent full-address proof. Retry old publisher-name holds once.
+    private const PUBLISHER_HEADING_REVISION = 31;
+
     // An exact, independently named map result can replace an unnamed reverse
     // street on an official contact page. Recheck only old street holds once.
     private const VENUE_ADDRESS_PAGE_REVISION = 29;
@@ -319,6 +323,9 @@ class VenueCalendarDiscovery
             return in_array($venue['country_code'] ?? null, ['PT', 'BR'], true)
                 ? self::PORTUGUESE_STREET_REVISION : self::VENUE_ADDRESS_PAGE_REVISION;
         }
+        if ($previous && str_contains((string) $previous->review_reason, 'publisher_name')) {
+            return self::PUBLISHER_HEADING_REVISION;
+        }
         if ($previous && $previous->review_reason !== 'No complete, upcoming venue-bound Event announcements were verified.') {
             return self::IDENTITY_VERIFIER_REVISION;
         }
@@ -347,7 +354,15 @@ class VenueCalendarDiscovery
                                     });
                             })->orWhere(function ($other) {
                                 $other->where('review_reason', 'not like', '%address_field_mismatch_street%')
-                                    ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::IDENTITY_VERIFIER_REVISION.'%');
+                                    ->where(function ($held) {
+                                        $held->where(function ($publisher) {
+                                            $publisher->where('review_reason', 'like', '%publisher_name%')
+                                                ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::PUBLISHER_HEADING_REVISION.'%');
+                                        })->orWhere(function ($otherIdentity) {
+                                            $otherIdentity->where('review_reason', 'not like', '%publisher_name%')
+                                                ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::IDENTITY_VERIFIER_REVISION.'%');
+                                        });
+                                    });
                             });
                         })
                         // Give new candidates a full day before one recheck;

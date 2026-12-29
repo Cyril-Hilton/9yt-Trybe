@@ -1084,9 +1084,11 @@ $assert(! $retried->contains(fn ($venue) => $venue['id'] === $unrelatedGerman['i
     'The new calendar parser revision retried an already checked calendar or a completed identity hold.');
 $streetPageVenue = [...$addressRetryVenue, 'id' => 'Q287', 'website' => 'https://street-page.example.com/'];
 $otherIdentityVenue = [...$addressRetryVenue, 'id' => 'Q288', 'website' => 'https://other-identity.example.com/'];
+$publisherHeadingVenue = [...$addressRetryVenue, 'id' => 'Q290', 'website' => 'https://publisher-heading.example.com/'];
 foreach ([
     ['venue' => $streetPageVenue, 'reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: address_field_mismatch_street.'],
     ['venue' => $otherIdentityVenue, 'reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim.'],
+    ['venue' => $publisherHeadingVenue, 'reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: publisher_name.'],
 ] as $held) {
     DB::table('venue_calendar_candidates')->insert(['host' => parse_url($held['venue']['website'], PHP_URL_HOST),
         'provider_item' => $held['venue']['id'], 'official_url' => $held['venue']['website'],
@@ -1096,13 +1098,17 @@ foreach ([
 }
 $streetRetry = collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50, true));
 $assert($streetRetry->contains(fn ($venue) => $venue['id'] === 'Q287')
+    && $streetRetry->contains(fn ($venue) => $venue['id'] === 'Q290')
     && ! $streetRetry->contains(fn ($venue) => $venue['id'] === 'Q288'),
-    'The new venue-address probe retried unrelated identity holds or missed a held street mismatch.');
+    'The new address and exact-heading probes missed their held candidates or retried unrelated identities.');
 $revisionMethod = new ReflectionMethod(VenueCalendarDiscovery::class, 'verifierRevision');
 $assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $streetPageVenue,
     (object) ['review_reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: address_field_mismatch_street.']) === 29,
     'A held street mismatch did not receive the selective venue-address retry revision.');
-DB::table('venue_calendar_candidates')->whereIn('host', ['street-page.example.com', 'other-identity.example.com'])->delete();
+$assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $publisherHeadingVenue,
+    (object) ['review_reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: publisher_name.']) === 31,
+    'An old publisher-name hold did not receive one exact-heading retry.');
+DB::table('venue_calendar_candidates')->whereIn('host', ['street-page.example.com', 'other-identity.example.com', 'publisher-heading.example.com'])->delete();
 $portugueseStreetVenue = [...$streetPageVenue, 'id' => 'Q289', 'country_code' => 'PT',
     'country_name' => 'Portugal', 'website' => 'https://portuguese-street.example.com/'];
 $streetHoldReason = 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: address_field_mismatch_street.';
