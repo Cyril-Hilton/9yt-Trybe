@@ -147,6 +147,17 @@ $hdkPage = static fn (string $title = 'Anděl Páně', string $imageAlt = 'Andě
 $hdkArtwork = app(App\Services\EventSources\HdkProductionArtwork::class);
 $assert($hdkArtwork->recover($hdkUrl, $hdkPage(), $hdkRow, $hdkDefinition) === $hdkImage,
     'HDK production artwork did not match the exact official show image.');
+$zlatovlaskaUrl = 'https://www.hdk.cz/repertoar/zlatovlaska';
+$zlatovlaskaImage = 'https://www.hdk.cz/assets/components/phpthumbof/cache/3000x1542-zlatovlaska.1ba6febe85844b6840129404c24db2fa.jpg';
+$zlatovlaskaPage = static fn (string $headline): string => '<html><body><main class="page-performance">'
+    .'<h1>'.$headline.'</h1><img src="/assets/components/phpthumbof/cache/3000x1542-zlatovlaska.1ba6febe85844b6840129404c24db2fa.jpg" alt="Zlatovláska">'
+    .'</main></body></html>';
+$assert($hdkArtwork->recover($zlatovlaskaUrl, $zlatovlaskaPage('Zlatovláska – pohádka, kterou znáte.'),
+    ['title' => 'Zlatovláska'], $hdkDefinition) === $zlatovlaskaImage,
+    'HDK UTF-8 show title with a clearly delimited tagline lost its exact hero image.');
+$assert($hdkArtwork->recover($zlatovlaskaUrl, $zlatovlaskaPage('Zlatovláska 2'),
+    ['title' => 'Zlatovláska'], $hdkDefinition) === null,
+    'An undelimited or sequel title was confused with the existing HDK production.');
 foreach ([
     [$hdkUrl, $hdkPage('Different show')],
     [$hdkUrl, $hdkPage('Anděl Páně', 'Different show')],
