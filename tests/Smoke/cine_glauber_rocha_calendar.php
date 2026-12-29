@@ -67,6 +67,31 @@ if ($normalized['country_code'] !== 'BR' || $normalized['city'] !== 'Salvador'
     throw new RuntimeException('Cinema session failed shared source normalization.');
 }
 $adapter = app(CineGlauberRochaCalendar::class);
+if ($rows[0]['title'] !== 'A Test Film — Sala 1'
+    || $rows[0]['source_url'] !== 'https://www.cineglauberrocha.com.br/') {
+    throw new RuntimeException('A cinema session lost its room or public publisher page.');
+}
+$old = (object) ['external_id' => 'page-'.str_repeat('a', 64),
+    'title' => 'A Test Film — Sala 1',
+    'start_date' => $start->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+    'external_ticket_url' => $ticket, 'venue_name' => 'Cine Glauber Rocha',
+    'city' => 'Salvador', 'country_code' => 'BR', 'status' => 'approved', 'is_external' => true];
+$joined = $adapter->reconcileRows($rows, [$old]);
+if (count($joined) !== 1 || $joined[0]['id'] !== $old->external_id
+    || $joined[0]['external_ticket_url'] !== $ticket || $joined[0]['artwork_url'] !== $poster) {
+    throw new RuntimeException('Exact official booking and start did not retain the existing cinema listing identity.');
+}
+$changed = clone $old; $changed->start_date = $start->modify('+1 minute')->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+if ($adapter->reconcileRows($rows, [$changed]) !== []) {
+    throw new RuntimeException('A changed cinema showtime reused the old listing or created a duplicate.');
+}
+if ($adapter->reconcileRows($rows, [$old, clone $old]) !== []) {
+    throw new RuntimeException('Ambiguous old cinema bookings were not held.');
+}
+$unmatched = $adapter->reconcileRows($rows, []);
+if (count($unmatched) !== 1 || $unmatched[0]['id'] !== $rows[0]['id']) {
+    throw new RuntimeException('A genuinely new cinema screening lost its independent identity.');
+}
 $reject = static function (array $payload) use ($adapter, $encode, $defaults, $now): void {
     try {
         $adapter->parse($encode($payload), CineGlauberRochaCalendar::URL, $defaults, $now);

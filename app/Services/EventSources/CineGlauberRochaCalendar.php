@@ -2,14 +2,18 @@
 
 namespace App\Services\EventSources;
 
+use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use DateTimeZone;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /** Official, dated first-party cinema sessions. Never roll demo dates forward. */
 final class CineGlauberRochaCalendar
 {
     public const URL = 'https://www.cineglauberrocha.com.br/programacao.json';
+    public const EXISTING_SOURCE_KEY = 'venue-q37927481-7bfaad27';
+    private const HOME = 'https://www.cineglauberrocha.com.br/';
     private const POSTER = 'https://www.cineglauberrocha.com.br/img/cartaz/';
     private const TICKET = 'https://cineglauberrocha.tikt.com.br/compra_ingresso_online_new/';
     private array $issues = [];
@@ -90,8 +94,8 @@ final class CineGlauberRochaCalendar
             $id = 'cine-glauber-'.substr(hash('sha256', $film['id'].'|'.$date.'|'.$hour.'|'.$room), 0, 32);
             if (isset($rows[$id])) continue;
             $rows[$id] = [
-                'id' => $id, 'source_url' => self::URL,
-                'title' => $film['t'], 'summary' => 'Film screening at Cine Glauber Rocha, Salvador.',
+                'id' => $id, 'source_url' => self::HOME,
+                'title' => $film['t'].' — Sala '.$room, 'summary' => 'Film screening at Cine Glauber Rocha, Salvador.',
                 'start_date' => $start->format('Y-m-d\TH:i:sP'),
                 'end_date' => $start->modify('+'.$film['d'].' minutes')->format('Y-m-d\TH:i:sP'),
                 'timezone' => 'America/Bahia', 'location_type' => 'venue',
@@ -103,7 +107,61 @@ final class CineGlauberRochaCalendar
             ];
         }
         if ($rows === []) throw new RuntimeException('No complete future official cinema sessions.');
-        return array_values($rows);
+        $rows = array_values($rows);
+        if (($defaults['source_key'] ?? null) !== self::EXISTING_SOURCE_KEY) return $rows;
+
+        // Only this existing signed venue may inherit its own old listing IDs.
+        // An exact booking URL and UTC start identify one screening; titles and
+        // artwork then refresh on the original event rather than making a copy.
+        $existing = DB::table('event_source_records as r')
+            ->join('event_sources as s', 's.id', '=', 'r.event_source_id')
+            ->join('events as e', 'e.id', '=', 'r.event_id')
+            ->where('s.key', self::EXISTING_SOURCE_KEY)->where('e.end_date', '>=', now())
+            ->get(['r.external_id', 'e.title', 'e.start_date', 'e.external_ticket_url',
+                'e.venue_name', 'e.city', 'e.country_code', 'e.status', 'e.is_external'])->all();
+        return $this->reconcileRows($rows, $existing);
+    }
+
+    /** Pure identity join; conflicts are held instead of becoming duplicate shows. */
+    public function reconcileRows(array $rows, array $existing): array
+    {
+        $byTicket = [];
+        foreach ($existing as $event) {
+            if (is_object($event) && is_string($event->external_ticket_url ?? null)) {
+                $byTicket[$event->external_ticket_url][] = $event;
+            }
+        }
+        $result = [];
+        $reused = [];
+        foreach ($rows as $row) {
+            $matches = $byTicket[$row['external_ticket_url']] ?? [];
+            if ($matches === []) {
+                $result[] = $row;
+                continue;
+            }
+            $room = null;
+            parse_str((string) parse_url($row['external_ticket_url'], PHP_URL_QUERY), $query);
+            if (isset($query['sala']) && preg_match('/^(?:[1-9]|1\d|20)$/D', (string) $query['sala'])) {
+                $room = (int) $query['sala'];
+            }
+            $event = $matches[0];
+            $startUtc = CarbonImmutable::parse($row['start_date'])->utc()->format('Y-m-d H:i:s');
+            if (count($matches) !== 1 || $room === null || ! is_string($event->external_id ?? null)
+                || ! preg_match('/^page-[a-f0-9]{64}$/D', $event->external_id)
+                || isset($reused[$event->external_id]) || (string) ($event->start_date ?? '') !== $startUtc
+                || ($event->venue_name ?? null) !== 'Cine Glauber Rocha'
+                || ($event->city ?? null) !== 'Salvador' || ($event->country_code ?? null) !== 'BR'
+                || ($event->status ?? null) !== 'approved' || ! ($event->is_external ?? false)
+                || ! is_string($event->title ?? null)
+                || preg_match('/\s+[—–-]\s+Sala\s+'.preg_quote((string) $room, '/').'$/ui', $event->title) !== 1) {
+                $this->issues[] = 'Official cinema session conflicts with an existing booking identity.';
+                continue;
+            }
+            $reused[$event->external_id] = true;
+            $row['id'] = $event->external_id;
+            $result[] = $row;
+        }
+        return $result;
     }
 
     private function updated(mixed $value, DateTimeZone $zone): ?DateTimeImmutable
