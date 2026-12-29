@@ -40,15 +40,18 @@ $check = static function (bool $condition, string $label): void {
         throw new RuntimeException($label);
     }
 };
-$visit = static function (string $path, ?string $sessionId, string $referrer = '', string $agent = 'Mozilla/5.0') {
+$sessions = [];
+$visit = static function (string $path, ?string $sessionId, string $referrer = '', string $agent = 'Mozilla/5.0') use (&$sessions) {
     $request = Request::create('https://9yttrybe.com'.$path, 'GET', [], [], [], [
         'HTTP_USER_AGENT' => $agent,
         'HTTP_REFERER' => $referrer,
     ]);
     if ($sessionId !== null) {
-        $session = new Store('growth-test', new ArraySessionHandler(120));
-        $session->setId($sessionId);
-        $request->setLaravelSession($session);
+        if (! isset($sessions[$sessionId])) {
+            $sessions[$sessionId] = new Store('growth-test', new ArraySessionHandler(120));
+            $sessions[$sessionId]->setId($sessionId);
+        }
+        $request->setLaravelSession($sessions[$sessionId]);
     }
     return (new GrowthMetrics)->handle($request, static fn () => new Response('ok', 200));
 };
@@ -194,5 +197,42 @@ $check($afterSeoLandings['views'] === $beforeSeoLandings['views'] + 3
     && ($afterSeoLandings['visit_sources']['search'] ?? 0) === ($beforeSeoLandings['visit_sources']['search'] ?? 0) + 3
     && ($afterSeoLandings['search_first_visits']['events'] ?? 0) === ($beforeSeoLandings['search_first_visits']['events'] ?? 0) + 3,
     'Indexable event landing pages must count organic entry visits in event and search metrics.');
+
+$prior = $store->forDay($day);
+$unmeasuredSession = str_repeat('z', 40);
+$visit('/user/login', $unmeasuredSession, 'https://www.google.com/search?q=9yttrybe');
+$check($store->forDay($day)['visits'] === $prior['visits'],
+    'An unmeasured sign-in page must not inflate public-page visits.');
+$visit('/events/night', $unmeasuredSession, 'https://9yttrybe.com/user/login');
+$afterFirstTouch = $store->forDay($day);
+$check($afterFirstTouch['visits'] === $prior['visits'] + 1
+    && ($afterFirstTouch['visit_sources']['search'] ?? 0) === ($prior['visit_sources']['search'] ?? 0) + 1
+    && ($afterFirstTouch['sources']['internal'] ?? 0) === ($prior['sources']['internal'] ?? 0) + 1
+    && ($afterFirstTouch['search_first_visits']['events'] ?? 0) === ($prior['search_first_visits']['events'] ?? 0) + 1
+    && ($afterFirstTouch['first_touch_recovered'] ?? 0) === ($prior['first_touch_recovered'] ?? 0) + 1,
+    'An external first touch through an unmeasured page was lost when the visitor opened an event.');
+$check(! str_contains(json_encode($afterFirstTouch), '9yttrybe.com/user/login')
+    && ! str_contains(json_encode($afterFirstTouch), 'search?q=9yttrybe')
+    && ! str_contains(json_encode($sessions[$unmeasuredSession]->all()), 'google.com'),
+    'First-touch tracking retained a raw referrer or URL.');
+
+$jsonRequest = Request::create('https://9yttrybe.com/user/login', 'GET', [], [], [], [
+    'HTTP_USER_AGENT' => 'Mozilla/5.0',
+    'HTTP_REFERER' => 'https://www.google.com/search?q=private',
+]);
+$jsonSession = new Store('growth-test', new ArraySessionHandler(120));
+$jsonSession->setId(str_repeat('w', 40));
+$jsonRequest->setLaravelSession($jsonSession);
+(new GrowthMetrics)->handle($jsonRequest, static fn () => new Response('{}', 200, ['Content-Type' => 'application/json']));
+$check(! $jsonSession->has('growth:first-touch'),
+    'A JSON response without an Accept header must not become a first-touch page.');
+
+$oldSession = str_repeat('y', 40);
+$visit('/user/login', $oldSession, 'https://www.google.com/search?q=old');
+$sessions[$oldSession]->put('growth:first-touch', ['day' => '2000-01-01', 'source' => 'search', 'platform' => null]);
+$visit('/events', $oldSession, 'https://9yttrybe.com/user/login');
+$afterOld = $store->forDay($day);
+$check(($afterOld['visit_sources']['internal'] ?? 0) === ($afterFirstTouch['visit_sources']['internal'] ?? 0) + 1,
+    'A previous-day first-touch hint must not change a new day of attribution.');
 
 echo "Growth visit measurement passed.\n";

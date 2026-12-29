@@ -37,10 +37,12 @@ final class GrowthMetricStore
         }, 3);
     }
 
-    public function record(string $day, string $group, string $source, int $responseMs, ?string $visitDigest, ?array $searchOutcome = null, ?string $socialPlatform = null): void
+    public function record(string $day, string $group, string $source, int $responseMs, ?string $visitDigest, ?array $searchOutcome = null, ?string $socialPlatform = null, ?string $firstVisitSource = null, ?string $firstVisitPlatform = null): void
     {
         if (! in_array($socialPlatform, ['instagram', 'tiktok', 'facebook', 'x'], true)) $socialPlatform = null;
-        DB::transaction(function () use ($day, $group, $source, $responseMs, $visitDigest, $searchOutcome, $socialPlatform): void {
+        if (! in_array($firstVisitSource, ['internal', 'direct_or_unknown', 'search', 'social', 'messaging', 'tagged_email', 'tagged_social', 'tagged_messaging', 'tagged_paid', 'other_referral'], true)) $firstVisitSource = $source;
+        if (! in_array($firstVisitPlatform, ['instagram', 'tiktok', 'facebook', 'x'], true)) $firstVisitPlatform = null;
+        DB::transaction(function () use ($day, $group, $source, $responseMs, $visitDigest, $searchOutcome, $socialPlatform, $firstVisitSource, $firstVisitPlatform): void {
             $now = now();
             DB::table('growth_daily_metrics')->insertOrIgnore([
                 'day' => $day,
@@ -78,13 +80,18 @@ final class GrowthMetricStore
                 'day' => $day, 'digest' => $visitDigest, 'created_at' => $now,
             ])) {
                 $metrics['visits'] = ($metrics['visits'] ?? 0) + 1;
-                $metrics['visit_sources'][$source] = ($metrics['visit_sources'][$source] ?? 0) + 1;
-                if ($socialPlatform !== null) {
-                    $metrics['social_platform_visits'][$socialPlatform] = ($metrics['social_platform_visits'][$socialPlatform] ?? 0) + 1;
-                    $metrics['social_platform_entry_sections'][$socialPlatform][$group] = ($metrics['social_platform_entry_sections'][$socialPlatform][$group] ?? 0) + 1;
+                $metrics['visit_sources'][$firstVisitSource] = ($metrics['visit_sources'][$firstVisitSource] ?? 0) + 1;
+                if ($firstVisitSource !== $source && $source === 'internal') {
+                    $metrics['first_touch_recovered'] = ($metrics['first_touch_recovered'] ?? 0) + 1;
+                }
+                $entryPlatform = in_array($firstVisitSource, ['social', 'tagged_social'], true)
+                    ? ($firstVisitPlatform ?? ($firstVisitSource === $source ? $socialPlatform : null)) : null;
+                if ($entryPlatform !== null) {
+                    $metrics['social_platform_visits'][$entryPlatform] = ($metrics['social_platform_visits'][$entryPlatform] ?? 0) + 1;
+                    $metrics['social_platform_entry_sections'][$entryPlatform][$group] = ($metrics['social_platform_entry_sections'][$entryPlatform][$group] ?? 0) + 1;
                 }
                 $metrics['first_visit_sections'][$group] = ($metrics['first_visit_sections'][$group] ?? 0) + 1;
-                if ($source === 'search') {
+                if ($firstVisitSource === 'search') {
                     $metrics['search_first_visits'][$group] = ($metrics['search_first_visits'][$group] ?? 0) + 1;
                 }
             }

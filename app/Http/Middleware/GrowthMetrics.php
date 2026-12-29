@@ -12,7 +12,12 @@ final class GrowthMetrics
     {
         $started = microtime(true);
         $response = $next($request);
-        if (! $request->isMethod('GET') || $response->getStatusCode() !== 200 || $request->expectsJson()) {
+        if (! $request->isMethod('GET') || $response->getStatusCode() < 200
+            || $response->getStatusCode() >= 400 || $request->expectsJson()) {
+            return $response;
+        }
+        $contentType = strtolower((string) $response->headers->get('Content-Type', ''));
+        if ($response->getStatusCode() < 300 && $contentType !== '' && ! str_contains($contentType, 'text/html')) {
             return $response;
         }
 
@@ -33,7 +38,7 @@ final class GrowthMetrics
         // visitors. Keep them out of the visitor estimate, even when their
         // user agent does not contain the word "bot".
         $userAgent = trim((string) $request->userAgent());
-        if (! $group || $userAgent === '' || preg_match(
+        if ($userAgent === '' || preg_match(
             '/bot|crawler|spider|headless|lighthouse|9yt-trybe\/health|guzzlehttp|curl\/|wget\/|python-requests|go-http-client|apache-httpclient|node-fetch|axios\/|snap url preview service/i',
             $userAgent
         )) {
@@ -79,6 +84,22 @@ final class GrowthMetrics
 
         try {
             $day = gmdate('Y-m-d');
+            // Keep only the first allowlisted channel for the day, including
+            // an unmeasured HTML entry such as sign-in before an event page.
+            // Never retain the raw referrer, URL, IP or query string.
+            $firstVisitSource = $source;
+            $firstVisitPlatform = $socialPlatform;
+            if ($request->hasSession()) {
+                $session = $request->session();
+                $first = $session->get('growth:first-touch');
+                if (! is_array($first) || ($first['day'] ?? null) !== $day) {
+                    $first = ['day' => $day, 'source' => $source, 'platform' => $socialPlatform];
+                    $session->put('growth:first-touch', $first);
+                }
+                $firstVisitSource = $first['source'] ?? $source;
+                $firstVisitPlatform = $first['platform'] ?? null;
+            }
+            if ($group === null || $response->getStatusCode() !== 200) return $response;
             // One estimated visit per browser session per UTC day; persist only a keyed digest for three days.
             $sessionId = $request->hasSession() ? $request->session()->getId() : '';
             $appKey = (string) config('app.key');
@@ -88,7 +109,7 @@ final class GrowthMetrics
             app(GrowthMetricStore::class)->record($day, $group, $source,
                 (int) round((microtime(true) - $started) * 1000), $visitDigest,
                 $group === 'search' ? $request->attributes->get('growth_search_outcome') : null,
-                $socialPlatform);
+                $socialPlatform, $firstVisitSource, $firstVisitPlatform);
         } catch (\Throwable $e) {
             // Measurement failures must not prevent page delivery.
         }

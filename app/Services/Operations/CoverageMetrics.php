@@ -136,6 +136,7 @@ final class CoverageMetrics
 
         $traffic = ['today_views' => 0, 'yesterday_views' => 0, 'seven_day_views' => 0,
             'today_visits' => 0, 'yesterday_visits' => 0, 'seven_day_visits' => 0,
+            'today_first_touch_recovered' => 0,
             'today_page_views_by_section' => [], 'today_first_visits_by_section' => [],
             'today_section_visits' => [], 'seven_day_section_visits' => [],
             'today_visit_sources' => [], 'seven_day_visit_sources' => [],
@@ -157,6 +158,7 @@ final class CoverageMetrics
             if ($daysAgo === 0) $traffic['today_views'] = $views;
             if ($daysAgo === 1) $traffic['yesterday_views'] = $views;
             if ($daysAgo === 0) $traffic['today_visits'] = $visits;
+            if ($daysAgo === 0) $traffic['today_first_touch_recovered'] = max(0, (int) ($sample['first_touch_recovered'] ?? 0));
             if ($daysAgo === 0) {
                 foreach (['direct_or_internal', 'direct_or_unknown', 'internal', 'search', 'social', 'messaging', 'tagged_email', 'tagged_social', 'tagged_messaging', 'tagged_paid', 'other_referral'] as $source) {
                     $traffic['today_visit_sources'][$source] = max(0, (int) ($sample['visit_sources'][$source] ?? 0));
@@ -333,7 +335,8 @@ final class CoverageMetrics
             $internalFirst = min((int) ($t['today_visits'] ?? 0), max(0, (int) ($t['today_visit_sources']['internal'] ?? 0)));
             $internalShare = ($t['today_visits'] ?? 0) > 0 ? round(100 * $internalFirst / $t['today_visits'], 1) : 0;
             $lines[] = 'Acquisition attribution quality: '.$internalFirst.' of '.($t['today_visits'] ?? 0)
-                .' estimated visits first appeared with an internal site referrer ('.$internalShare.'%). Their original arrival channel is unknown; do not count these as proven search, social, or new-customer acquisition.';
+                .' estimated visits first appeared with an internal site referrer ('.$internalShare.'%). First touches recovered from earlier unmeasured app pages: '.($t['today_first_touch_recovered'] ?? 0)
+                .'. The original channel remains unknown for internally attributed visits; do not count them as proven search, social, or new-customer acquisition.';
             $lines[] = 'Social entry visits by platform: '.implode('; ', array_map(
                 fn ($platform) => ucfirst($platform).' '.($t['today_social_platform_visits'][$platform] ?? 0).' today / '.($t['seven_day_social_platform_visits'][$platform] ?? 0).' in seven days',
                 ['instagram', 'tiktok', 'facebook', 'x']
