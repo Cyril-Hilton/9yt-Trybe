@@ -1574,6 +1574,43 @@ $assert($freeProof['definition']['format'] === 'venue-index-rows-jsonld'
         'format' => $freeProof['definition']['format'], 'url' => $freeProof['definition']['url'],
         'rows' => count($freeProof['rows']),
     ], JSON_THROW_ON_ERROR));
+$projectionVenue = [...$agendaVenue, 'id' => 'Q9933', 'website' => 'https://projection-cinema.example.com/'];
+$projectionEvents = [];
+foreach ($homeEvents as $number => $event) {
+    $projectionUrl = 'https://projection-cinema.example.com/?projection='.(10001 + $number);
+    $projectionEvents[] = [...$event, '@id' => $projectionUrl, 'url' => $projectionUrl];
+}
+$projectionHome = '<html><script type="application/ld+json">'
+    .json_encode($agendaPlace, JSON_THROW_ON_ERROR).'</script><script type="application/ld+json">'
+    .json_encode($projectionEvents, JSON_THROW_ON_ERROR).'</script></html>';
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn () => Http::response($projectionHome));
+$projectionProof = app(App\Services\EventSources\VenueCalendarVerifier::class)
+    ->verify($projectionVenue, microtime(true) + 15, true);
+$assert($projectionProof['definition']['format'] === 'venue-jsonld-calendar'
+    && $projectionProof['definition']['url'] === 'https://projection-cinema.example.com/'
+    && count($projectionProof['rows']) === 2,
+    'Distinct numeric projection IDs with future venue-bound screenings were not verified as a repeatable cinema calendar.');
+$trackingEvents = [];
+foreach ($homeEvents as $number => $event) {
+    $trackingUrl = 'https://projection-cinema.example.com/?utm_source='.(10001 + $number);
+    $trackingEvents[] = [...$event, '@id' => $trackingUrl, 'url' => $trackingUrl];
+}
+$trackingHome = '<html><script type="application/ld+json">'
+    .json_encode($agendaPlace, JSON_THROW_ON_ERROR).'</script><script type="application/ld+json">'
+    .json_encode($trackingEvents, JSON_THROW_ON_ERROR).'</script></html>';
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn () => Http::response($trackingHome));
+$trackingRejected = false;
+try {
+    app(App\Services\EventSources\VenueCalendarVerifier::class)
+        ->verify($projectionVenue, microtime(true) + 15, true);
+} catch (RuntimeException) {
+    $trackingRejected = true;
+}
+$assert($trackingRejected, 'Tracking query variants were mistaken for distinct cinema screening details.');
 $cinemaVenue = [...$agendaVenue, 'id' => 'Q994', 'website' => 'https://cinema-programm.example.com/'];
 $cinemaRows = [];
 foreach (['film-one', 'film-two'] as $day => $slug) {

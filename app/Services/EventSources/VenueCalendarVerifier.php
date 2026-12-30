@@ -385,8 +385,12 @@ class VenueCalendarVerifier
                         } catch (Throwable) {
                             continue;
                         }
-                        if (! preg_match('~^(?:/(?:events?|evenements?|eventi|tw_event|special_events|shows?|programme|program|agenda)/[^/]+|/(?:evento|detail)/[0-9]{1,10}/[^/]+)/?$~iD',
-                            (string) parse_url($eventUrl, PHP_URL_PATH))) {
+                        $eventPath = (string) (parse_url($eventUrl, PHP_URL_PATH) ?: '/');
+                        $projectionDetail = $eventPath === '/'
+                            && preg_match('~^projection=[1-9][0-9]{3,9}$~D',
+                                (string) parse_url($eventUrl, PHP_URL_QUERY)) === 1;
+                        if (! $projectionDetail && ! preg_match('~^(?:/(?:events?|evenements?|eventi|tw_event|special_events|shows?|programme|program|agenda)/[^/]+|/(?:evento|detail)/[0-9]{1,10}/[^/]+)/?$~iD',
+                            $eventPath)) {
                             continue;
                         }
                         $calendarRows[$eventUrl] = $row;
