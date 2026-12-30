@@ -1530,6 +1530,26 @@ $assert($homeProof['definition']['format'] === 'venue-jsonld-calendar'
     && $homeProof['definition']['url'] === 'https://calendar-home.example.com/'
     && count($homeProof['rows']) === 2,
     'A venue-bound homepage with two distinct future Event URLs was not verified as a repeatable source.');
+$filmVenue = [...$agendaVenue, 'id' => 'Q9931', 'website' => 'https://film-calendar.example.com/coming-soon/'];
+$filmEvents = array_map(static function (array $event): array {
+    return [...$event,
+        '@id' => str_replace(['calendar-home.example.com/tw_event', 'calendar-home.example.com/events'],
+            'film-calendar.example.com/special_events', (string) $event['@id']),
+        'url' => str_replace(['calendar-home.example.com/tw_event', 'calendar-home.example.com/events'],
+            'film-calendar.example.com/special_events', (string) $event['url'])];
+}, $homeEvents);
+$filmCalendar = '<html><script type="application/ld+json">'
+    .json_encode($agendaPlace, JSON_THROW_ON_ERROR).'</script><script type="application/ld+json">'
+    .json_encode($filmEvents, JSON_THROW_ON_ERROR).'</script></html>';
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn ($request) => Http::response(parse_url($request->url(), PHP_URL_PATH) === '/coming-soon/'
+    ? $filmCalendar : '<html></html>'));
+$filmProof = app(App\Services\EventSources\VenueCalendarVerifier::class)->verify($filmVenue, microtime(true) + 15, true);
+$assert($filmProof['definition']['format'] === 'venue-jsonld-calendar'
+    && $filmProof['definition']['url'] === 'https://film-calendar.example.com/coming-soon/'
+    && count($filmProof['rows']) === 2,
+    'Two venue-bound future special_events URLs were not verified as a repeatable film calendar.');
 $cinemaVenue = [...$agendaVenue, 'id' => 'Q994', 'website' => 'https://cinema-programm.example.com/'];
 $cinemaRows = [];
 foreach (['film-one', 'film-two'] as $day => $slug) {

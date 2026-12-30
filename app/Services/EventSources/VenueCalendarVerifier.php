@@ -385,7 +385,7 @@ class VenueCalendarVerifier
                         } catch (Throwable) {
                             continue;
                         }
-                        if (! preg_match('~^(?:/(?:events?|evenements?|eventi|tw_event|shows?|programme|program|agenda)/[^/]+|/(?:evento|detail)/[0-9]{1,10}/[^/]+)/?$~iD',
+                        if (! preg_match('~^(?:/(?:events?|evenements?|eventi|tw_event|special_events|shows?|programme|program|agenda)/[^/]+|/(?:evento|detail)/[0-9]{1,10}/[^/]+)/?$~iD',
                             (string) parse_url($eventUrl, PHP_URL_PATH))) {
                             continue;
                         }
