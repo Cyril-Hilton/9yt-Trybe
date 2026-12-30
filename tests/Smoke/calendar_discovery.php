@@ -1567,10 +1567,13 @@ Http::preventStrayRequests();
 Http::fake(fn ($request) => Http::response(parse_url($request->url(), PHP_URL_PATH) === '/free-events/'
     ? $freeIndex : $freeHome));
 $freeProof = app(App\Services\EventSources\VenueCalendarVerifier::class)->verify($freeVenue, microtime(true) + 15, true);
-$assert($freeProof['definition']['format'] === 'venue-jsonld-calendar'
+$assert($freeProof['definition']['format'] === 'venue-index-rows-jsonld'
     && $freeProof['definition']['url'] === 'https://free-calendar.example.com/free-events/'
     && count($freeProof['rows']) === 2,
-    'A linked free-events index with two distinct future venue-bound shows was not verified as repeatable.');
+    'A linked free-events index with two distinct future venue-bound shows was not verified as repeatable: '.json_encode([
+        'format' => $freeProof['definition']['format'], 'url' => $freeProof['definition']['url'],
+        'rows' => count($freeProof['rows']),
+    ], JSON_THROW_ON_ERROR));
 $cinemaVenue = [...$agendaVenue, 'id' => 'Q994', 'website' => 'https://cinema-programm.example.com/'];
 $cinemaRows = [];
 foreach (['film-one', 'film-two'] as $day => $slug) {
