@@ -100,7 +100,11 @@ class VenueCalendarDiscovery
         $limit = min(650, max(1, (int) config('event_discovery.daily_host_limit', 650)));
         $queue = (array) $this->stateGet(self::QUEUE_KEY, []);
         if ($retryHost !== null) {
-            $row = DB::table('venue_calendar_candidates')->where('host', $retryHost)->first();
+            $matches = DB::table('venue_calendar_candidates')->where('host', $retryHost)->limit(2)->get();
+            if ($matches->count() > 1) {
+                return [...$report, 'status' => 'host_ambiguous'];
+            }
+            $row = $matches->first();
             $venue = $row ? $this->storedVenue($row) : null;
             $priorEvidence = json_decode((string) ($row->provider_evidence ?? ''), true);
             $priorRevision = is_array($priorEvidence) ? (int) ($priorEvidence['verifier_revision'] ?? 0) : 0;
@@ -234,8 +238,17 @@ class VenueCalendarDiscovery
             $this->statePut(self::QUEUE_KEY, $queue);
             $host = strtolower((string) parse_url($venue['website'], PHP_URL_HOST));
             $hostKey = preg_replace('/^www\./', '', $host);
-            $known = isset($this->hostCoverage->reservedHosts()[$hostKey]);
-            $previous = DB::table('venue_calendar_candidates')->where('host', $hostKey)->first();
+            $claims = $this->hostCoverage->reservedVenueClaims();
+            $claim = SourceHostCoverage::websiteClaim($venue['website']);
+            $claimPath = rtrim((string) parse_url($venue['website'], PHP_URL_PATH), '/');
+            // A shared operator host can contain separate official venue
+            // pages. Require a venue-specific path and still demand the full
+            // independent identity, address and future-event proof. A root
+            // claim on an already registered host remains ambiguous.
+            $known = isset($claims['provider_items'][$venue['id']])
+                || ($claim !== null && isset($claims['websites'][$claim]))
+                || ($claimPath === '' && isset($this->hostCoverage->reservedHosts()[$hostKey]));
+            $previous = DB::table('venue_calendar_candidates')->where('provider_item', $venue['id'])->first();
             $transient = $previous && $previous->status === 'needs_review'
                 && $this->isTransientReason((string) $previous->review_reason)
                 && $previous->attempted_at < now()->subDay()->toDateTimeString();

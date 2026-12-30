@@ -36,7 +36,7 @@ Http::preventStrayRequests();
 Mail::fake();
 Schema::create('companies', fn (Blueprint $table) => $table->id());
 Schema::create('admins', fn (Blueprint $table) => $table->id());
-foreach (['2025_10_29_000001_create_events_table.php', '2025_11_27_112953_make_company_id_nullable_in_events_table.php', '2025_11_12_150000_add_external_event_fields_to_events_table.php', '2025_10_31_112216_add_region_to_events_table.php', '2026_12_06_120000_add_event_source_imports.php', '2026_12_06_180000_add_verified_calendar_discovery.php'] as $migration) {
+foreach (['2025_10_29_000001_create_events_table.php', '2025_11_27_112953_make_company_id_nullable_in_events_table.php', '2025_11_12_150000_add_external_event_fields_to_events_table.php', '2025_10_31_112216_add_region_to_events_table.php', '2026_12_06_120000_add_event_source_imports.php', '2026_12_06_180000_add_verified_calendar_discovery.php', '2026_12_30_230000_allow_shared_venue_calendar_hosts.php'] as $migration) {
     (require database_path('migrations/'.$migration))->up();
 }
 foreach (['event_tickets', 'event_orders'] as $table) {
@@ -1229,6 +1229,40 @@ DB::table('event_sources')->insert(['key' => 'paused-calendar-test', 'name' => '
 $assert(isset($coverage->reservedHosts()['oneoff.example.com']),
     'A paused calendar did not protect its host from duplicate rediscovery.');
 config(['event_sources.sources' => $originalDefinitions]);
+$sharedHost = 'shared-operator.example.com';
+DB::table('event_sources')->insert(['key' => 'shared-operator-hall-a', 'name' => 'Hall A',
+    'url' => 'https://'.$sharedHost.'/venues/hall-a/calendar', 'format' => 'ics',
+    'enabled' => true, 'is_official' => true, 'auto_publish' => true,
+    'verification_evidence' => json_encode(['provider_item' => 'Q9090',
+        'claim_website' => 'https://'.$sharedHost.'/venues/hall-a/'], JSON_THROW_ON_ERROR),
+    'created_at' => now(), 'updated_at' => now()]);
+DB::table('venue_calendar_candidates')->insert(['host' => $sharedHost, 'provider_item' => 'Q9090',
+    'official_url' => 'https://'.$sharedHost.'/venues/hall-a/', 'country_code' => 'US',
+    'status' => 'verified', 'attempted_at' => now()->subDay(),
+    'provider_evidence' => '{}', 'created_at' => now(), 'updated_at' => now()]);
+$sharedClaims = $coverage->reservedVenueClaims();
+$assert(isset($sharedClaims['provider_items']['Q9090'])
+    && isset($sharedClaims['websites'][$sharedHost.'/venues/hall-a'])
+    && ! isset($sharedClaims['websites'][$sharedHost.'/venues/hall-b']),
+    'A shared operator did not reserve the exact registered venue claim.');
+$sharedVenue = ['id' => 'Q9091', 'name' => 'Hall B', 'aliases' => [],
+    'website' => 'https://'.$sharedHost.'/venues/hall-b/', 'country_code' => 'US',
+    'country_name' => 'United States', 'latitude' => 42.37, 'longitude' => -71.12];
+Cache::forever('events:calendar-discovery:pending:v1', [$sharedVenue]);
+Cache::forever('events:calendar-discovery:fresh-turn:v1', 0);
+config(['event_discovery.daily_host_limit' => 650]);
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn ($request) => Http::response(str_contains($request->url(), 'wikidata.org')
+    ? ['query' => ['search' => []]] : (str_contains($request->url(), 'geoapify.com')
+        ? ['results' => []] : '<html><title>Shared Operator</title></html>')));
+$assert(Artisan::call('events:discover-calendars', ['--max-candidates' => '1']) === 0
+    && DB::table('venue_calendar_candidates')->where('host', $sharedHost)->count() === 2
+    && DB::table('venue_calendar_candidates')->where('provider_item', 'Q9091')->value('status') === 'needs_review'
+    && DB::table('event_sources')->where('name', 'Hall B')->count() === 0,
+    'A second venue on an operator host was skipped, published without evidence, or overwrote another candidate.');
+Cache::forever('events:calendar-discovery:pending:v1', []);
+config(['event_discovery.daily_host_limit' => 10]);
 // A signed organizer feed must originate in an explicit same-host page link,
 // preserve per-event physical venues, and reject a distant GEO row.
 $organizerVenue = ['id' => 'Q999', 'name' => 'Example Dance Organizer', 'website' => 'https://organizer.example.com/events/',
