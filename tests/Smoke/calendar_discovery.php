@@ -1919,6 +1919,19 @@ $homeCount = DB::table('event_source_records')->where('event_source_id',
     DB::table('event_sources')->where('key', $homeKey)->value('id'))->count();
 $assert($homeExit === 0 && $homeCount === 2 && app(ConfiguredEventSources::class)->definition($homeKey)['format'] === 'venue-jsonld-calendar',
     'The signed JSON-LD homepage calendar did not refresh its two distinct shows.');
+$homeSuccess = DB::table('event_sources')->where('key', $homeKey)->value('last_succeeded_at');
+$emptyHomeCalendar = '<html><script type="application/ld+json">'
+    .json_encode($agendaPlace, JSON_THROW_ON_ERROR).'</script></html>';
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn ($request) => Http::response(parse_url($request->url(), PHP_URL_PATH) === '/'
+    ? $emptyHomeCalendar : '<html></html>'));
+Artisan::call('events:refresh-sources', ['--source' => $homeKey]);
+$emptyHomeSource = DB::table('event_sources')->where('key', $homeKey)->first();
+$assert($emptyHomeSource->last_succeeded_at === $homeSuccess
+    && str_contains((string) $emptyHomeSource->last_error, 'No verified current event survived')
+    && DB::table('event_source_records')->where('event_source_id', $emptyHomeSource->id)->count() === 2,
+    'An empty repeatable calendar was marked healthy or removed previously verified events.');
 Http::swap(new Factory);
 Http::preventStrayRequests();
 $oneShowCalendar = str_replace(json_encode($homeEvents, JSON_THROW_ON_ERROR),

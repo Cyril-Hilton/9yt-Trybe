@@ -520,7 +520,7 @@ class RefreshEventSources extends Command
                     }
                     $chunk = array_slice($pending['rows'], $pending['offset'], self::IMPORT_CHUNK);
                     $result = $importer->import($key, $chunk, $dryRun);
-                    if (in_array($definition['format'] ?? '', ['venue-index-jsonld', 'venue-index-rows-jsonld', 'porgy-public', 'phoenix-public', 'hubber-venue-public'], true)) {
+                    if (in_array($definition['format'] ?? '', ['venue-jsonld-calendar', 'venue-index-jsonld', 'venue-index-rows-jsonld', 'porgy-public', 'phoenix-public', 'hubber-venue-public'], true)) {
                         $state['cycle_imported'] = ($state['cycle_imported'] ?? 0) + $result['created'] + $result['updated'];
                     }
                     foreach (['created', 'updated', 'review', 'duplicates', 'protected', 'occurrences'] as $counter) {
@@ -591,15 +591,10 @@ class RefreshEventSources extends Command
             $state['next_page']++;
             $report['pages_processed']++;
             if ($state['next_page'] >= count($pages)) {
-                if (in_array($definition['format'] ?? '', ['venue-index-rows-jsonld', 'porgy-public', 'phoenix-public', 'hubber-venue-public'], true)
+                if (in_array($definition['format'] ?? '', ['venue-jsonld-calendar', 'venue-index-jsonld', 'venue-index-rows-jsonld', 'porgy-public', 'phoenix-public', 'hubber-venue-public'], true)
                     && ($state['cycle_imported'] ?? 0) === 0) {
                     $state['cycle_failed'] = true;
                     $this->note($state, $report, $index, 'No verified current event survived the official calendar.');
-                }
-                if (($definition['format'] ?? '') === 'venue-index-jsonld'
-                    && ($state['cycle_stale_links'] ?? 0) > 0 && ($state['cycle_imported'] ?? 0) === 0) {
-                    $state['cycle_failed'] = true;
-                    $this->note($state, $report, $index, 'No verified current event survived the stale official calendar links.');
                 }
                 $cycleComplete = true;
                 $report['status'] = $state['cycle_failed'] || $state['cycle_error_notes'] !== [] ? 'completed_with_errors'
