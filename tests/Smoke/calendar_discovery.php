@@ -1550,6 +1550,27 @@ $assert($filmProof['definition']['format'] === 'venue-jsonld-calendar'
     && $filmProof['definition']['url'] === 'https://film-calendar.example.com/coming-soon/'
     && count($filmProof['rows']) === 2,
     'Two venue-bound future special_events URLs were not verified as a repeatable film calendar.');
+$freeVenue = [...$agendaVenue, 'id' => 'Q9932', 'website' => 'https://free-calendar.example.com/'];
+$freeEvents = array_map(static function (array $event): array {
+    return [...$event,
+        '@id' => str_replace('calendar-home.example.com/tw_event', 'free-calendar.example.com/event', (string) $event['@id']),
+        'url' => str_replace('calendar-home.example.com/tw_event', 'free-calendar.example.com/event', (string) $event['url'])];
+}, $homeEvents);
+$freeHome = '<html><script type="application/ld+json">'
+    .json_encode($agendaPlace, JSON_THROW_ON_ERROR).'</script><a href="/free-events/">Free events</a></html>';
+$freeIndex = '<html><script type="application/ld+json">'
+    .json_encode($agendaPlace, JSON_THROW_ON_ERROR).'</script><script type="application/ld+json">'
+    .json_encode($freeEvents, JSON_THROW_ON_ERROR).'</script>'
+    .'<a href="/event/first-show/">First show</a><a href="/event/second-show/">Second show</a></html>';
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn ($request) => Http::response(parse_url($request->url(), PHP_URL_PATH) === '/free-events/'
+    ? $freeIndex : $freeHome));
+$freeProof = app(App\Services\EventSources\VenueCalendarVerifier::class)->verify($freeVenue, microtime(true) + 15, true);
+$assert($freeProof['definition']['format'] === 'venue-jsonld-calendar'
+    && $freeProof['definition']['url'] === 'https://free-calendar.example.com/free-events/'
+    && count($freeProof['rows']) === 2,
+    'A linked free-events index with two distinct future venue-bound shows was not verified as repeatable.');
 $cinemaVenue = [...$agendaVenue, 'id' => 'Q994', 'website' => 'https://cinema-programm.example.com/'];
 $cinemaRows = [];
 foreach (['film-one', 'film-two'] as $day => $slug) {

@@ -11,7 +11,7 @@ use Throwable;
 
 class VenueCalendarVerifier
 {
-    private const INDEX_PATH = '~^/(?:[a-z]{2}/)?(?:venues/[^/]+/)?(?:events?|eventsandshows|events-and-shows|evenements|calendar|whats-on|gigs?|programme|programm|program|shows?|agenda|coming-soon|coming-events|evenemang|spielplan|repertoar|programmazione(?:/tutto)?|repertuar|kalendarium|spektakle|wydarzenia|programmation|spectacles|pieces|programacion|cartelera|programacao|espetaculos|veranstaltungen|konzerte|termine|voorstellingen)/?$~iD';
+    private const INDEX_PATH = '~^/(?:[a-z]{2}/)?(?:venues/[^/]+/)?(?:events?|free-events|eventsandshows|events-and-shows|evenements|calendar|whats-on|gigs?|programme|programm|program|shows?|agenda|coming-soon|coming-events|evenemang|spielplan|repertoar|programmazione(?:/tutto)?|repertuar|kalendarium|spektakle|wydarzenia|programmation|spectacles|pieces|programacion|cartelera|programacao|espetaculos|veranstaltungen|konzerte|termine|voorstellingen)/?$~iD';
 
     private array $publicHosts = [];
 
