@@ -23,6 +23,8 @@ class VenueCalendarVerifier
 
     private ?array $officialHostMove = null;
 
+    private ?array $canonicalHostVariantMove = null;
+
     public function __construct(private EventSourceFetcher $fetcher, private EventFeedParser $parser,
         private SourceUrlPolicy $urls, private PublicHostResolver $resolver, private AnnouncedEventNormalizer $normalizer,
         private VenueCalendarIndex $index, private VerifiedTribeRestUpgrade $restUpgrade) {}
@@ -37,6 +39,7 @@ class VenueCalendarVerifier
         $this->canonicalHops = 0;
         $this->claimedWebsite = $website;
         $this->officialHostMove = null;
+        $this->canonicalHostVariantMove = null;
         $queue = [$website];
         $seen = [];
         $identity = null;
@@ -452,6 +455,7 @@ class VenueCalendarVerifier
                     'optional_link_reviews' => array_values(array_unique($optionalLinkReviews)),
                     'verified_timezone' => $verifiedTimezone,
                     'official_host_move' => $this->officialHostMove,
+                    'canonical_host_variant_move' => $this->canonicalHostVariantMove,
                 ]];
             }
         }
@@ -663,6 +667,13 @@ class VenueCalendarVerifier
                     throw new RuntimeException('Canonical redirect would leave HTTPS.');
                 }
                 $targetHost = strtolower((string) parse_url($target, PHP_URL_HOST));
+                $currentHost = strtolower((string) parse_url($url, PHP_URL_HOST));
+                if ($targetHost !== $currentHost && in_array($targetHost, $this->canonicalHosts, true)
+                    && $this->canonicalHops === 0 && $url === $this->claimedWebsite
+                    && in_array($redirect->status, [301, 308], true)) {
+                    $this->canonicalHostVariantMove = ['from' => $url, 'to' => $target,
+                        'status' => $redirect->status];
+                }
                 if (! in_array($targetHost, $this->canonicalHosts, true)) {
                     // An old official domain can permanently move to a new
                     // operator domain. Permit only its first claimed URL to

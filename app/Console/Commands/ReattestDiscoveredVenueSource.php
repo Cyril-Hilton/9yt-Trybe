@@ -139,11 +139,25 @@ final class ReattestDiscoveredVenueSource extends Command
             $new = $proof['definition'];
             $newEvidence = $proof['evidence'];
             $newIdentity = $new['verified_venue_identity'] ?? [];
+            $newHost = strtolower((string) ($newEvidence['origin_host'] ?? ''));
+            $variantMove = $newEvidence['canonical_host_variant_move'] ?? null;
+            // A publisher can make its bare domain redirect permanently to
+            // www (or the reverse). That is the same exact registrable site,
+            // but its signed source URL and allowed host must be replaced
+            // together. A temporary or second-host move cannot reattest it.
+            $sameSiteVariant = $newHost !== $host
+                && ($newHost === 'www.'.$host || $host === 'www.'.$newHost)
+                && is_array($variantMove)
+                && ($variantMove['from'] ?? null) === $document
+                && in_array($variantMove['status'] ?? null, [301, 308], true)
+                && strtolower((string) parse_url((string) ($variantMove['to'] ?? ''), PHP_URL_HOST)) === $newHost
+                && ($newEvidence['official_host_move'] ?? null) === null;
+            $approvedHost = $sameSiteVariant ? $newHost : $host;
             if (! in_array($new['format'] ?? '', ['venue-index-jsonld', 'venue-index-rows-jsonld', 'venue-jsonld-calendar'], true)
-                || ($new['allowed_hosts'] ?? null) !== [$host]
+                || ($new['allowed_hosts'] ?? null) !== [$approvedHost]
                 || ($new['default_country_code'] ?? null) !== $countryCode
                 || ($newIdentity['country_code'] ?? null) !== $countryCode
-                || ($newEvidence['origin_host'] ?? null) !== $host
+                || $newHost !== $approvedHost
                 || ($newEvidence['provider_item'] ?? null) !== $evidence['provider_item']
                 || count($proof['rows'] ?? []) < 2
                 || ! is_numeric($newIdentity['latitude'] ?? null)
@@ -153,7 +167,7 @@ final class ReattestDiscoveredVenueSource extends Command
                     (float) $newIdentity['longitude']) > 2) {
                 throw new RuntimeException('The new official index did not prove two future shows at the same venue.');
             }
-            $urls->validate((string) ($new['url'] ?? ''), [$host]);
+            $urls->validate((string) ($new['url'] ?? ''), [$approvedHost]);
             $this->line(json_encode(['source' => $key, 'old_index' => $old['url'],
                 'verified_index' => $new['url'], 'future_rows' => count($proof['rows']),
                 'status' => $this->option('apply') ? 'reattested_pending_refresh' : 'verified_preview'],

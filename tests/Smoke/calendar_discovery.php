@@ -1427,6 +1427,52 @@ $assert(Artisan::call('events:reattest-discovered-venue', ['--source' => $reatte
 $reattestNewSignature = DB::table('event_sources')->where('key', $reattestKey)->value('discovery_signature');
 $assert($reattestNewSignature !== $reattestOldSignature,
     'A new official index was accepted without replacing the signed attestation.');
+$variantKey = 'venue-q998-abcdef12';
+$variantOld = [...$rowsProof['definition'], 'url' => 'https://index-rows.example.com/events/'];
+$variantEvidence = $rowsProof['evidence'];
+$variantSignature = app(DiscoveredSourceTrust::class)->signature($variantOld, $variantEvidence);
+DB::table('event_sources')->insert(['key' => $variantKey, 'name' => 'Agenda Club bare-host index',
+    'url' => $variantOld['url'], 'format' => $variantOld['format'],
+    'enabled' => true, 'is_official' => true, 'auto_publish' => true,
+    'verified_at' => now()->subDays(3), 'last_succeeded_at' => now()->subDays(2),
+    'last_error' => 'Source returned HTTP 301; redirects are not followed.',
+    'discovery_status' => 'verified',
+    'discovery_definition' => json_encode($variantOld, JSON_THROW_ON_ERROR),
+    'verification_evidence' => json_encode($variantEvidence, JSON_THROW_ON_ERROR),
+    'discovery_signature' => $variantSignature, 'created_at' => now(), 'updated_at' => now()]);
+$variantFake = static function (int $redirectStatus) use ($rowsHome, $rowsIndex): void {
+    Http::swap(new Factory);
+    Http::preventStrayRequests();
+    Http::fake(static function ($request) use ($rowsHome, $rowsIndex, $redirectStatus) {
+        $host = parse_url($request->url(), PHP_URL_HOST);
+        if ($host === 'index-rows.example.com') {
+            return Http::response('', $redirectStatus,
+                ['Location' => 'https://www.index-rows.example.com'.(parse_url($request->url(), PHP_URL_PATH) ?: '/')]);
+        }
+        if ($host === 'api.geoapify.com') {
+            return Http::response(['lat' => 42.37, 'lon' => -71.12,
+                'timezones' => [['name' => 'America/New_York']], 'tzdb_version' => '2026e']);
+        }
+        $body = parse_url($request->url(), PHP_URL_PATH) === '/events/' ? $rowsIndex : $rowsHome;
+
+        return Http::response(str_replace('index-rows.example.com', 'www.index-rows.example.com', $body));
+    });
+};
+$variantFake(301);
+$assert(Artisan::call('events:reattest-discovered-venue', ['--source' => $variantKey]) === 0
+    && DB::table('event_sources')->where('key', $variantKey)->value('discovery_signature') === $variantSignature,
+    'A permanent www move could not be previewed without writing.');
+$variantFake(302);
+$assert(Artisan::call('events:reattest-discovered-venue', ['--source' => $variantKey, '--apply' => true]) !== 0
+    && DB::table('event_sources')->where('key', $variantKey)->value('discovery_signature') === $variantSignature,
+    'A temporary www move changed the signed source.');
+$variantFake(301);
+$assert(Artisan::call('events:reattest-discovered-venue', ['--source' => $variantKey, '--apply' => true]) === 0
+    && DB::table('event_sources')->where('key', $variantKey)->value('url') === 'https://www.index-rows.example.com/events/'
+    && app(ConfiguredEventSources::class)->definition($variantKey)['allowed_hosts'] === ['www.index-rows.example.com']
+    && DB::table('event_sources')->where('key', $variantKey)->value('last_error') !== null,
+    'A proven permanent bare-to-www move did not replace the signed host and index together.');
+DB::table('event_sources')->where('key', $variantKey)->delete();
 $reattestFake(true);
 $assert(Artisan::call('events:reattest-discovered-venue', ['--source' => $reattestKey, '--apply' => true]) !== 0
     && DB::table('event_sources')->where('key', $reattestKey)->value('discovery_signature') === $reattestNewSignature,
