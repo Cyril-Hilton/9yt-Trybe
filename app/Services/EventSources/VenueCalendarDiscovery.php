@@ -119,6 +119,21 @@ class VenueCalendarDiscovery
         $this->statePut(self::FRESH_TURN_KEY, $turn + 1);
         $preferFresh = $queue === [] && $turn % 2 === 1
             && (int) $this->stateGet(self::BACKOFF_KEY, 0) <= now()->getTimestamp();
+        // The general review queue can hold hundreds of calendar failures
+        // ahead of old, permanently moved official websites. Give one in
+        // four normal turns a single moved-host candidate, still subject to
+        // the same daily reservation, independent address proof and verifier.
+        $movedQueued = false;
+        if ($retryHost === null && $turn % 4 === 3
+            && DB::table('venue_calendar_candidates')->whereDate('attempted_at', now()->toDateString())->count() < $limit) {
+            $moved = $this->movedHostRetryBatch(1);
+            if ($moved !== []) {
+                $queue = [...$moved, ...$queue];
+                $this->statePut(self::QUEUE_KEY, $queue);
+                $movedQueued = true;
+                $preferFresh = false;
+            }
+        }
         // Reserve every other bounded run for one new market search even when
         // a prior market left a large venue queue. Probe one fresh candidate
         // first, then preserve the existing queue in its original order.
@@ -143,7 +158,7 @@ class VenueCalendarDiscovery
         // Revisit one older official site on alternate runs even when the
         // fresh-country queue never becomes empty. Alternate identity holds
         // with incomplete calendar holds so parser improvements reach both.
-        if ($retryHost === null && $queue !== [] && $turn % 2 === 1
+        if ($retryHost === null && $queue !== [] && $turn % 2 === 1 && ! $movedQueued
             && DB::table('venue_calendar_candidates')->whereDate('attempted_at', now()->toDateString())->count() < $limit) {
             $reviewRetry = $this->staleProbeBatch(1);
             if ($reviewRetry === []) {
@@ -420,6 +435,30 @@ class VenueCalendarDiscovery
             }
             $venues[] = $venue;
             if (count($venues) >= max(1, min(10, $maximum))) {
+                break;
+            }
+        }
+
+        return $venues;
+    }
+
+    private function movedHostRetryBatch(int $maximum): array
+    {
+        if ($maximum < 1) {
+            return [];
+        }
+        $rows = DB::table('venue_calendar_candidates')->where('status', 'needs_review')
+            ->where('review_reason', 'Canonical redirect leaves the claimed official host.')
+            ->where('attempted_at', '<', now()->subDay()->toDateTimeString())
+            ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::OFFICIAL_HOST_MOVE_REVISION.'%')
+            ->orderBy('attempted_at')->limit(50)->get();
+        $venues = [];
+        foreach ($rows as $row) {
+            $venue = $this->storedVenue($row);
+            if ($venue !== null) {
+                $venues[] = $venue;
+            }
+            if (count($venues) >= min(10, $maximum)) {
                 break;
             }
         }

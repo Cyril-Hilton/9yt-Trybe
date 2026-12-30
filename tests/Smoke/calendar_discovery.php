@@ -1120,9 +1120,15 @@ $assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $oldMoveVenu
     && collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50))
         ->contains(fn ($venue) => $venue['id'] === 'Q291'),
     'An older official-host move was not selected for one bounded retry.');
-DB::table('venue_calendar_candidates')->where('host', 'old-redirect.example.com')->update([
-    'provider_evidence' => json_encode([...$oldMoveVenue, 'verifier_revision' => 32], JSON_THROW_ON_ERROR),
-]);
+Cache::forever('events:calendar-discovery:pending:v1', [$queuedFreshVenue]);
+Cache::forever('events:calendar-discovery:fresh-turn:v1', 3);
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn () => Http::response('<html><title>Unavailable calendar</title></html>'));
+$assert(Artisan::call('events:discover-calendars', ['--max-candidates' => '1']) === 0
+    && str_contains((string) DB::table('venue_calendar_candidates')->where('host', 'old-redirect.example.com')->value('provider_evidence'), '"verifier_revision":32')
+    && (Cache::get('events:calendar-discovery:pending:v1')[0]['id'] ?? null) === 'Q284',
+    'A held official-host move was starved by older calendar holds or displaced the pending fresh venue.');
 $assert(! collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50))
     ->contains(fn ($venue) => $venue['id'] === 'Q291'),
     'An already reviewed official-host move was scheduled repeatedly.');
