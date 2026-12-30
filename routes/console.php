@@ -41,6 +41,12 @@ Artisan::command('growth:prune-visit-markers', function () {
         ->everyFifteenMinutes()
         ->withoutOverlapping();
 
+// Cached public responses can be large. Drain expired database entries
+// gradually so cache invalidation does not leave old pages on disk forever.
+\App\Support\InProcessSchedule::command('cache:prune-expired')
+        ->everyFiveMinutes()
+        ->withoutOverlapping();
+
 // Schedule: Send due scheduled SMS campaigns (runs every minute)
 \App\Support\InProcessSchedule::command('sms:send-scheduled-campaigns')
         ->everyMinute()
