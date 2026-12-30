@@ -398,7 +398,7 @@ $assert($badArtworkCandidate->status === 'verified' && $badArtworkCandidate->rev
     && $badArtworkRecord !== null && empty(json_decode($badArtworkRecord->payload, true)['artwork_url'])
     && ! in_array('unverified.example.com', json_decode($badArtworkSource->discovery_definition, true)['artwork_hosts'], true),
     'An unverified artwork host was trusted or a valid event was dropped instead of logging the optional-link review.');
-$icsVenue = ['id' => 'Q202', 'name' => 'Calendar Club', 'aliases' => [], 'website' => 'https://calendar.example.com/',
+$icsVenue = ['id' => 'Q2022', 'name' => 'Calendar Club', 'aliases' => [], 'website' => 'https://calendar.example.com/',
     'country_code' => 'US', 'country_name' => 'United States', 'latitude' => 42.37, 'longitude' => -71.12];
 $icsPlace = ['@type' => 'MusicVenue', 'name' => 'Calendar Club', 'address' => ['@type' => 'PostalAddress',
     'addressLocality' => 'Cambridge', 'addressCountry' => 'United States'],

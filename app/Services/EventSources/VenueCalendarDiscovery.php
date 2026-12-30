@@ -248,7 +248,8 @@ class VenueCalendarDiscovery
             $known = isset($claims['provider_items'][$venue['id']])
                 || ($claim !== null && isset($claims['websites'][$claim]))
                 || ($claimPath === '' && isset($this->hostCoverage->reservedHosts()[$hostKey]));
-            $previous = DB::table('venue_calendar_candidates')->where('provider_item', $venue['id'])->first();
+            $previous = DB::table('venue_calendar_candidates')->where('host', $hostKey)
+                ->where('provider_item', $venue['id'])->first();
             $transient = $previous && $previous->status === 'needs_review'
                 && $this->isTransientReason((string) $previous->review_reason)
                 && $previous->attempted_at < now()->subDay()->toDateTimeString();

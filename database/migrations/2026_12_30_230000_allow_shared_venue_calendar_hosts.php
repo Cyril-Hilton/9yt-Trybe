@@ -13,14 +13,14 @@ return new class extends Migration
             // calendars on different paths of the same official website.
             $table->dropUnique('venue_calendar_candidates_host_unique');
             $table->index('host', 'venue_calendar_candidates_host_index');
-            $table->unique('provider_item', 'venue_calendar_candidates_provider_item_unique');
+            $table->unique(['host', 'provider_item'], 'venue_calendar_candidates_host_provider_unique');
         });
     }
 
     public function down(): void
     {
         Schema::table('venue_calendar_candidates', function (Blueprint $table) {
-            $table->dropUnique('venue_calendar_candidates_provider_item_unique');
+            $table->dropUnique('venue_calendar_candidates_host_provider_unique');
             $table->dropIndex('venue_calendar_candidates_host_index');
             $table->unique('host', 'venue_calendar_candidates_host_unique');
         });
