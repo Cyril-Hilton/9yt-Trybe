@@ -65,6 +65,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'tennessee-theatre-public') {
             return app(TennesseeTheatreCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'alamodome-public') {
+            return app(AlamodomeCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'aeg-official-calendar') {
             return app(AegOfficialCalendar::class)->fetch($definition, $this);
         }

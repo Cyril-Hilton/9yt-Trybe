@@ -68,6 +68,7 @@ jobs:
           php tests/Smoke/verified_spektrix_venue_calendar.php
           php tests/Smoke/qncc_calendar.php
           php tests/Smoke/tennessee_theatre_calendar.php
+          php tests/Smoke/alamodome_calendar.php
           php tests/Smoke/heartfelt_public_calendar.php
           php tests/Smoke/hubber_venue_calendar.php
           php tests/Smoke/city_recital_hall_calendar.php
