@@ -79,6 +79,7 @@ jobs:
           php tests/Smoke/tanglewood_calendar.php
           php tests/Smoke/sub_rooms_calendar.php
           php tests/Smoke/bedford_calendar_rows.php
+          php tests/Smoke/ryman_calendar_rows.php
           php tests/Smoke/heartfelt_public_calendar.php
           php tests/Smoke/hubber_venue_calendar.php
           php tests/Smoke/city_recital_hall_calendar.php

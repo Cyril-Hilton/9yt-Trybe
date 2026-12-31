@@ -1476,4 +1476,26 @@ $config['sources']['sub-rooms-stroud-official'] = [
     'adapter_note' => 'The official calendar serves dated and timed cards tagged for The Sub Rooms or its in-building Central Bar & Kitchen, with card-specific artwork. The official footer prints the Stroud postal address and Wikidata Q26563403 independently corroborates the building, coordinates and former site. Undated and untagged cards are held.',
 ];
 
+$config['sources']['venue-q931449-c0be453a'] = [
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-31T17:50:00Z',
+    'name' => 'Ryman Auditorium official calendar',
+    'url' => 'https://www.ryman.com/calendar',
+    'format' => 'venue-jsonld-calendar',
+    'allowed_hosts' => ['www.ryman.com'],
+    'ticket_hosts' => ['www.ryman.com', 'www.axs.com'],
+    'artwork_hosts' => ['images.discovery-prod.axs.com'],
+    'default_country_code' => 'US', 'default_city' => 'Nashville',
+    'default_timezone' => 'America/Chicago', 'announced_offsets' => true,
+    'verified_venue_identity' => [
+        'names' => ['rymanauditorium'], 'name' => 'Ryman Auditorium',
+        'country_code' => 'US', 'country_names' => ['us', 'unitedstates', 'unitedstatesofamerica'],
+        'city' => 'Nashville', 'latitude' => 36.16125, 'longitude' => -86.77850,
+        'venue_address' => '116 Rep. John Lewis Way North, Nashville, TN 37219, United States',
+        'document_url' => 'https://www.ryman.com/contact',
+        'independent_location_url' => 'https://baiku.app/nashville/places/ryman-auditorium/',
+    ],
+    'adapter_note' => 'The official Ryman calendar embeds dated Event JSON-LD with a complete Nashville street address and event-specific AXS artwork. The official contact page corroborates that address, and an independent OpenStreetMap-based place record corroborates the coordinate. Only exact Ryman Auditorium Place rows are eligible; the separate Opry House is excluded. The prior discovered Ford Lounge page and its UTC venue default were incorrect for this Nashville calendar.',
+];
+
 return $config;
