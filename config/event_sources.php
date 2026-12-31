@@ -1452,4 +1452,28 @@ $config['sources']['venue-q4879140-ea5e73a5'] = [
     'adapter_note' => 'The already verified Bedford venue publishes a complete multi-event Event JSON-LD list on its first-party calendar. Import its venue-bound dated rows directly instead of following slow detail pages; unnamed or offsite Place rows remain under review. The official event list and venue address were rechecked on 31 December 2026.',
 ];
 
+$config['sources']['sub-rooms-stroud-official'] = [
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-31T17:05:00Z',
+    'name' => 'The Sub Rooms Stroud official calendar',
+    'url' => \App\Services\EventSources\SubRoomsCalendar::URL,
+    'format' => 'sub-rooms-public',
+    'allowed_hosts' => ['thesubrooms.co.uk'],
+    'ticket_hosts' => ['thesubrooms.co.uk'],
+    'artwork_hosts' => ['thesubrooms.co.uk'],
+    'artwork_host_path_prefixes' => ['thesubrooms.co.uk' => '/media/'],
+    'default_country_code' => 'GB', 'default_city' => 'Stroud',
+    'default_timezone' => 'Europe/London', 'announced_offsets' => true,
+    'default_venue_name' => 'The Sub Rooms',
+    'verified_venue_identity' => [
+        'names' => ['thesubrooms', 'stroudsubscriptionrooms', 'subscriptionrooms', 'centralbarandkitchenthesubrooms'],
+        'name' => 'The Sub Rooms', 'country_code' => 'GB', 'city' => 'Stroud',
+        'latitude' => 51.744897, 'longitude' => -2.21711,
+        'venue_address' => 'George Street, Stroud, Gloucestershire GL5 1AE, United Kingdom',
+        'document_url' => 'https://thesubrooms.co.uk/whats-on/',
+        'independent_location_url' => 'https://www.wikidata.org/wiki/Q26563403',
+    ],
+    'adapter_note' => 'The official calendar serves dated and timed cards tagged for The Sub Rooms or its in-building Central Bar & Kitchen, with card-specific artwork. The official footer prints the Stroud postal address and Wikidata Q26563403 independently corroborates the building, coordinates and former site. Undated and untagged cards are held.',
+];
+
 return $config;

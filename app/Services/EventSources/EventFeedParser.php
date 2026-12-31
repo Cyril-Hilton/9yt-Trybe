@@ -196,6 +196,8 @@ class EventFeedParser
                 $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'tanglewood-public') {
                 $events = app(TanglewoodCalendar::class)->parse($body, $sourceUrl, $sourceDefaults);
+            } elseif ($format === 'sub-rooms-public') {
+                $events = app(SubRoomsCalendar::class)->parse($body, $sourceUrl, $sourceDefaults);
             } elseif ($format === 'aeg-official-calendar') {
                 $adapter = app(AegOfficialCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

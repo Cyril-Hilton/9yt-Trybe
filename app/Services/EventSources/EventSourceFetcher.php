@@ -83,6 +83,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'tanglewood-public') {
             return app(TanglewoodCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'sub-rooms-public') {
+            return app(SubRoomsCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'aeg-official-calendar') {
             return app(AegOfficialCalendar::class)->fetch($definition, $this);
         }
