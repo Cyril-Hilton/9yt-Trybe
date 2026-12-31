@@ -1365,7 +1365,8 @@ $config['sources']['filmhaus-saarbruecken-official'] = [
 ];
 
 $config['sources']['cinesala-sao-paulo-official'] = [
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => false,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-31T15:00:00Z',
     'name' => 'Cinesala São Paulo official weekly film programme',
     'url' => \App\Services\EventSources\CinesalaProgramme::URL,
     'format' => 'cinesala-programme',
@@ -1381,7 +1382,7 @@ $config['sources']['cinesala-sao-paulo-official'] = [
         'official_address_url' => 'https://www.cinesala.com.br/em-cartaz/',
         'independent_location_url' => 'https://www.wikidata.org/wiki/Q139619788',
     ],
-    'adapter_note' => 'Held pending live no-write validation. Weekly programme explicitly states a short date window, film times, individual poster blocks and no-screening exceptions. Do not trust dated seller links as screening dates.',
+    'adapter_note' => 'Live production no-write preview validated 22 future screenings from four titles with 22 event-specific posters and zero normalization failures. The weekly programme explicitly states a short date window, film times, individual poster blocks and no-screening exceptions. Dated seller links contradict some no-screening exceptions, so the official programme is used as the destination and seller links never supply date evidence.',
 ];
 
 return $config;
