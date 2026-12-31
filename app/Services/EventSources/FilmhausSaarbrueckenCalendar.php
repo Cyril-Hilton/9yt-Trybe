@@ -52,12 +52,13 @@ final class FilmhausSaarbrueckenCalendar
         $attempted = 0;
         foreach ($ranked as $film) {
             $saved = $film['saved'];
-            if ($film['checked_at'] > time() - 86400 && $this->image($saved['image'] ?? null)) {
-                $images[$film['url']] = $saved['image'];
+            $savedImage = $this->image($saved['image'] ?? null) ? $saved['image'] : null;
+            if ($film['checked_at'] > time() - ($savedImage ? 86400 : 21600)) {
+                if ($savedImage) $images[$film['url']] = $savedImage;
                 continue;
             }
             if ($attempted >= 8 || $deadline - microtime(true) < 2.2) {
-                if ($this->image($saved['image'] ?? null)) $images[$film['url']] = $saved['image'];
+                if ($savedImage) $images[$film['url']] = $savedImage;
                 continue;
             }
             $attempted++;
@@ -66,15 +67,17 @@ final class FilmhausSaarbrueckenCalendar
                     'allowed_hosts' => [self::HOST],
                     '_timeout' => min(3.5, max(.1, $deadline - microtime(true) - .2))]);
                 $image = $this->detailImage($film['url'], $film['title'], $detail);
-                if ($image !== null) {
-                    $images[$film['url']] = $image;
-                    if (($definition['_dry_run'] ?? false) !== true) {
-                        Cache::put($film['key'], ['image' => $image, 'checked_at' => time()], now()->addDays(2));
-                    }
+                if ($image !== null) $images[$film['url']] = $image;
+                if (($definition['_dry_run'] ?? false) !== true) {
+                    Cache::put($film['key'], ['image' => $image, 'checked_at' => time()], now()->addDays(2));
                 }
             } catch (Throwable $error) {
                 if ($error instanceof SourceProviderCooldown
                     || preg_match('/Source returned HTTP (?:429|503)\b/', $error->getMessage())) throw $error;
+                if ($savedImage) $images[$film['url']] = $savedImage;
+                elseif (($definition['_dry_run'] ?? false) !== true) {
+                    Cache::put($film['key'], ['image' => null, 'checked_at' => time()], now()->addHours(6));
+                }
                 $this->issue('An official film page or its artwork needs review.');
             }
         }

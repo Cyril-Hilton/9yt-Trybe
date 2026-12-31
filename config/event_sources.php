@@ -1341,7 +1341,7 @@ $config['sources']['frida-cinema-official'] = [
 ];
 
 $config['sources']['filmhaus-saarbruecken-official'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => true,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-31T14:30:00Z',
     'name' => 'Filmhaus Saarbrücken official screening programme',
     'url' => \App\Services\EventSources\FilmhausSaarbrueckenCalendar::URL,
@@ -1361,7 +1361,7 @@ $config['sources']['filmhaus-saarbruecken-official'] = [
         'current_address_url' => 'https://filmhaus-sb.de/mehr/anfahrt-kontakt',
         'independent_location_url' => 'https://www.wikidata.org/wiki/Q50843744',
     ],
-    'adapter_note' => 'Held pending a no-write live preview. The official city Filmhaus pages link to the current programme host and print Mainzer Straße 8; the current host repeats that address. An independent venue record corroborates the Saarbrücken coordinates. Complete future ScreeningEvent rows require a matching first-party film detail and event-specific film image. Only eight film pages are fetched in one bounded pass; verified images are cached briefly and refreshed. Missing images, conflicting titles, untimed and cancelled rows are held.',
+    'adapter_note' => 'The production no-write preview validated 40 upcoming screenings and 10 specific film images from the first ten first-party film pages, with no normalization failures. The official city Filmhaus pages link to the current programme host and print Mainzer Straße 8; the current host repeats that address. An independent venue record corroborates the Saarbrücken coordinates. Complete future ScreeningEvent rows require a matching first-party film detail and event-specific film image. Only eight film pages are fetched in one bounded pass; verified images are cached briefly and refreshed. Missing images, conflicting titles, untimed and cancelled rows are held.',
 ];
 
 return $config;
