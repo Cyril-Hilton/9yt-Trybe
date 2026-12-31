@@ -84,8 +84,14 @@ final class ReineBlancheCalendar
         $unique = [];
         foreach ($rows as $row) $unique[$row['id']] = $row;
         if (count($unique) < 2) throw new RuntimeException('The official theatre has fewer than two verified future performances.');
+        $unique = array_values($unique);
+        usort($unique, static fn ($a, $b) => [$a['start_date'], $a['id']] <=> [$b['start_date'], $b['id']]);
+        if (count($unique) > 500) {
+            $this->issue('Later dated theatre performances exceeded this bounded cycle and need review.');
+            $unique = array_slice($unique, 0, 500);
+        }
 
-        return json_encode(['events' => array_values($unique), 'review_issues' => $this->reviewIssues()], JSON_THROW_ON_ERROR);
+        return json_encode(['events' => $unique, 'review_issues' => $this->reviewIssues()], JSON_THROW_ON_ERROR);
     }
 
     public function parse(string $body, string $sourceUrl, array $defaults): array
@@ -93,7 +99,7 @@ final class ReineBlancheCalendar
         $this->guard($sourceUrl, $defaults);
         $data = json_decode($body, true, 24, JSON_THROW_ON_ERROR);
         if (! is_array($data) || ! is_array($data['events'] ?? null) || ! array_is_list($data['events'])
-            || count($data['events']) < 2 || count($data['events']) > 160 || ! is_array($data['review_issues'] ?? null)) {
+            || count($data['events']) < 2 || count($data['events']) > 500 || ! is_array($data['review_issues'] ?? null)) {
             throw new RuntimeException('The Reine Blanche projection changed.');
         }
         $this->issues = array_slice(array_values(array_filter($data['review_issues'], 'is_string')), 0, 20);
