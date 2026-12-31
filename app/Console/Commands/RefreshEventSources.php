@@ -328,6 +328,7 @@ class RefreshEventSources extends Command
                             'spektrix_client' => $definition['spektrix_client'] ?? null,
                             'spektrix_venue_id' => $definition['spektrix_venue_id'] ?? null,
                             'spektrix_venue_address' => $definition['spektrix_venue_address'] ?? null,
+                            'cineamo_cinema_id' => $definition['cineamo_cinema_id'] ?? null,
                             'allow_local_datetime' => $definition['allow_local_datetime'] ?? false,
                             'match_wall_timezone' => $definition['allow_local_datetime'] ?? false,
                             'only_source_url' => $venueDetail ? $page : null,

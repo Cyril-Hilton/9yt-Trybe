@@ -708,6 +708,46 @@ $config['sources']['alamodome-san-antonio'] = [
     ],
     'adapter_note' => 'The official Alamodome contact page and Visit San Antonio venue listing agree on 100 Montana Street. A read-only live projection on 31 December verified three distinct future first-party show pages and held two others. The adapter requires a matching title, month, day, local time, explicit detail-page year, venue address and event-specific image; booking returns to the official detail page.',
 ];
+$config['sources']['kino-solln-official'] = [
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'name' => 'Kino Solln official programme',
+    'url' => 'https://www.kinosolln.de/de/programm', 'format' => 'cineamo-programme',
+    'default_timezone' => 'Europe/Berlin', 'default_country_code' => 'DE',
+    'default_city' => 'München', 'default_venue_name' => 'Kino Solln',
+    'cineamo_cinema_id' => 1306,
+    'allowed_hosts' => ['www.kinosolln.de'], 'ticket_hosts' => ['www.kinosolln.de'],
+    'artwork_hosts' => ['image.tmdb.org', 'cdn.cineamo.com'],
+    'artwork_host_path_prefixes' => ['image.tmdb.org' => '/t/p/original/',
+        'cdn.cineamo.com' => ['/content-poster-image/', '/movie-customization-poster-image/']],
+    'verified_venue_identity' => [
+        'names' => ['kinosolln'], 'name' => 'Kino Solln', 'country_code' => 'DE',
+        'country_names' => ['de', 'germany'], 'city' => 'München',
+        'latitude' => 48.08078, 'longitude' => 11.52633,
+        'document_url' => 'https://www.kinosolln.de/de/programm',
+        'independent_location_url' => 'https://www.wikidata.org/wiki/Q50843555',
+    ],
+    'adapter_note' => 'The official first-party programme identifies Kino Solln and its München street address and coordinates. Wikidata Q50843555 independently names the same official host and coordinates. Keep disabled until a complete live dry-run and production verification pass.',
+];
+$config['sources']['kinopark-aalen-official'] = [
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'name' => 'Kinopark Aalen official programme',
+    'url' => 'https://www.kino-aa.de/de/programm', 'format' => 'cineamo-programme',
+    'default_timezone' => 'Europe/Berlin', 'default_country_code' => 'DE',
+    'default_city' => 'Aalen', 'default_venue_name' => 'Kinopark Aalen',
+    'cineamo_cinema_id' => 646,
+    'allowed_hosts' => ['www.kino-aa.de'], 'ticket_hosts' => ['www.kino-aa.de'],
+    'artwork_hosts' => ['image.tmdb.org', 'cdn.cineamo.com'],
+    'artwork_host_path_prefixes' => ['image.tmdb.org' => '/t/p/original/',
+        'cdn.cineamo.com' => ['/content-poster-image/', '/movie-customization-poster-image/']],
+    'verified_venue_identity' => [
+        'names' => ['kinoparkaalen'], 'name' => 'Kinopark Aalen', 'country_code' => 'DE',
+        'country_names' => ['de', 'germany'], 'city' => 'Aalen',
+        'latitude' => 48.84726, 'longitude' => 10.09489,
+        'document_url' => 'https://www.kino-aa.de/de/programm',
+        'independent_location_url' => 'https://www.wikidata.org/wiki/Q50842277',
+    ],
+    'adapter_note' => 'The official first-party programme identifies Kinopark Aalen and its Aalen street address and coordinates. Wikidata Q50842277 independently names the same official host and nearby coordinates. Keep disabled until a complete live dry-run and production verification pass.',
+];
 $config['sources']['qncc-ar-rayyan'] = [
     'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-24T18:45:00Z',
