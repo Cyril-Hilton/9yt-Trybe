@@ -71,7 +71,12 @@ final class CinesalaProgramme
             $row = $xp->query('ancestor::div[contains(concat(" ", normalize-space(@class), " "), " row ")][1]', $heading)->item(0);
             if (! $row) { $this->issue('A film time is not bound to a programme row.'); continue; }
             $poster = trim((string) $xp->evaluate('string(.//img[@data-src][1]/@data-src)', $row));
-            if (! $this->poster($poster)) { $this->issue('A dated film lacks a specific official poster.'); continue; }
+            if (! $this->poster($poster) || parse_url($poster, PHP_URL_QUERY) !== null) {
+                $this->issue('A dated film lacks a specific official poster.'); continue;
+            }
+            // Squarespace serves the same first-party poster at a bounded
+            // display width. An original PNG on this feed exceeds 4 MB.
+            $poster .= '?format=750w';
             $rowText = preg_replace('/\s+/u', ' ', $row->textContent);
             $exceptions = [];
             preg_match_all('/Dia\s+(\d{1,2})\/(\d{1,2})\s*,?\s*n[aã]o\s+haver[aá]\s+sess[aã]o/iu', $rowText, $excluded, PREG_SET_ORDER);
@@ -167,6 +172,7 @@ final class CinesalaProgramme
     private function poster(mixed $url): bool
     {
         return is_string($url) && str_starts_with($url, self::IMAGE_PREFIX)
+            && in_array(parse_url($url, PHP_URL_QUERY), [null, 'format=750w'], true)
             && preg_match('~\.(?:jpe?g|png|webp)$~iD', parse_url($url, PHP_URL_PATH) ?: '')
             && EventArtwork::isSpecific($url);
     }

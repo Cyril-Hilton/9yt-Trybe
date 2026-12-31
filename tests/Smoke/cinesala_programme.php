@@ -29,7 +29,7 @@ $reader = app(CinesalaProgramme::class);
 $rows = $reader->fromHtml($html, new DateTimeImmutable('2026-12-31T12:00:00-03:00'));
 if (count($rows) !== 4 || str_contains(implode('|', array_column($rows, 'start_date')), '2027-01-01')
     || $rows[0]['start_date'] !== '2027-01-02T13:00:00-03:00'
-    || $rows[1]['artwork_url'] !== $posterB) {
+    || $rows[1]['artwork_url'] !== $posterB.'?format=750w') {
     throw new RuntimeException('The weekly programme lost its film times, exclusion, poster or January year.');
 }
 $body = json_encode(['events' => $rows, 'review_issues' => []], JSON_THROW_ON_ERROR);
