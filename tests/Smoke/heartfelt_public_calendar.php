@@ -11,6 +11,10 @@ require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
+set_exception_handler(static function (Throwable $error): void {
+    fwrite(STDERR, 'FAIL '.get_class($error).': '.$error->getMessage()."\n");
+    exit(1);
+});
 $url = 'https://www.heartfeltarena.co.za/events/night-of-music';
 $index = '<div data-w-tab="All Events"><div role="listitem"><a href="/events/night-of-music">Details</a></div>'
     .'<div role="listitem"><a href="/events/night-of-music">Duplicate</a></div>'

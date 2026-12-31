@@ -18,6 +18,10 @@ foreach (['APP_ENV' => 'testing', 'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => 
 }
 $app = require $testRoot.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+set_exception_handler(static function (Throwable $error): void {
+    fwrite(STDERR, 'FAIL '.get_class($error).': '.$error->getMessage()."\n");
+    exit(1);
+});
 config(['cache.default' => 'array', 'app.key' => 'test-growth-metrics-secret',
     'database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:']);
 DB::setDefaultConnection('sqlite');

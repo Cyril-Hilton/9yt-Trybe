@@ -10,6 +10,10 @@ require $root.'/vendor/autoload.php';
 putenv('APP_ENV=testing');
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+set_exception_handler(static function (Throwable $error): void {
+    fwrite(STDERR, 'FAIL '.get_class($error).': '.$error->getMessage()."\n");
+    exit(1);
+});
 config(['cache.default' => 'array']);
 Cache::flush();
 Http::preventStrayRequests();

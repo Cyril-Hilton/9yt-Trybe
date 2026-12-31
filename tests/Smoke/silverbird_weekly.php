@@ -5,6 +5,10 @@ require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
+set_exception_handler(static function (Throwable $error): void {
+    fwrite(STDERR, 'FAIL '.get_class($error).': '.$error->getMessage()."\n");
+    exit(1);
+});
 use App\Services\EventSources\SilverbirdWeeklyCinema;
 
 $url = 'https://silverbirdcinemas.com/cinema/accra/';

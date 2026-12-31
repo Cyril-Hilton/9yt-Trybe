@@ -17,6 +17,10 @@ foreach (['APP_ENV' => 'testing', 'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => 
 }
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+set_exception_handler(static function (Throwable $error): void {
+    fwrite(STDERR, 'FAIL '.get_class($error).': '.$error->getMessage()."\n");
+    exit(1);
+});
 config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:',
     'cache.default' => 'array', 'services.ai.landing.max_events' => 3]);
 DB::setDefaultConnection('sqlite');
