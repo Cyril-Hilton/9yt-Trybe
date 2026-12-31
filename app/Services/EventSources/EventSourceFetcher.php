@@ -80,6 +80,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'reine-blanche-public') {
             return app(ReineBlancheCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'tanglewood-public') {
+            return app(TanglewoodCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'aeg-official-calendar') {
             return app(AegOfficialCalendar::class)->fetch($definition, $this);
         }

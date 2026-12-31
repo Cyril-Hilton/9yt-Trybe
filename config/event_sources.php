@@ -1407,4 +1407,26 @@ $config['sources']['reine-blanche-paris-official'] = [
     'adapter_note' => 'The Paris address is checked afresh on the official information page. The first-party programme links show pages with exact named dates, start times, venue rooms and specific posters. Only the Paris theatre category and named Paris rooms are accepted; unverified Avignon and outside performances stay held. At most eight first-party details are fetched per bounded cycle and complete rows are cached briefly.',
 ];
 
+$config['sources']['tanglewood-bso-official'] = [
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-31T16:30:00Z',
+    'name' => 'Boston Symphony Orchestra Tanglewood official calendar',
+    'url' => \App\Services\EventSources\TanglewoodCalendar::URL,
+    'format' => 'tanglewood-public',
+    'default_timezone' => 'America/New_York', 'default_country_code' => 'US',
+    'default_city' => 'Lenox', 'default_venue_name' => 'Tanglewood',
+    'allowed_hosts' => ['www.bso.org'], 'ticket_hosts' => ['www.bso.org'],
+    'artwork_hosts' => ['cdn.bso.org'],
+    'artwork_host_path_prefixes' => ['cdn.bso.org' => '/uploads/'],
+    'verified_venue_identity' => [
+        'names' => ['tanglewood', 'studioelindecenterformusicandlearning', 'koussevitzkymusicshed'],
+        'name' => 'Tanglewood', 'country_code' => 'US', 'city' => 'Lenox',
+        'latitude' => 42.349166666667, 'longitude' => -73.31,
+        'venue_address' => '297 West Street, Lenox, MA 01240, United States',
+        'official_address_url' => 'https://www.bso.org/tanglewood/visit/getting-to-tanglewood',
+        'independent_location_url' => 'https://www.wikidata.org/wiki/Q1528686',
+    ],
+    'adapter_note' => 'The official BSO calendar binds exact dated performance links and card-specific images to named Studio E or Music Shed rooms. Each refresh checks both room addresses on BSO directions, rejects outside rooms, and follows only bounded first-party pagination. The Tanglewood venue and coordinates are independently identified by Wikidata Q1528686.',
+];
+
 return $config;
