@@ -49,6 +49,7 @@ jobs:
             xargs -0 -n1 php -l >/dev/null
       - name: Verify source discovery and publication rules with fake HTTP and memory database
         run: |
+          set -euo pipefail
           php tests/Smoke/calendar_discovery.php
           php tests/Smoke/event_sources.php
           php tests/Smoke/source_import_retry.php
