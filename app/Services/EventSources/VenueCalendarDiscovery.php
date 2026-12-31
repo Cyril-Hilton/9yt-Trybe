@@ -44,6 +44,10 @@ class VenueCalendarDiscovery
     // strict moved-host address gate and the ordinary daily host budget.
     private const OFFICIAL_HOST_MOVE_REVISION = 32;
 
+    // Revisit only hosts whose official microdata previously crashed on a
+    // repeated scalar property. This is a parser repair, not weaker evidence.
+    private const REPEATED_MICRODATA_REVISION = 33;
+
     // An exact, independently named map result can replace an unnamed reverse
     // street on an official contact page. Recheck only old street holds once.
     private const VENUE_ADDRESS_PAGE_REVISION = 29;
@@ -128,6 +132,17 @@ class VenueCalendarDiscovery
         // four normal turns a single moved-host candidate, still subject to
         // the same daily reservation, independent address proof and verifier.
         $movedQueued = false;
+        $microdataQueued = false;
+        if ($retryHost === null && $turn % 8 === 5
+            && DB::table('venue_calendar_candidates')->whereDate('attempted_at', now()->toDateString())->count() < $limit) {
+            $microdata = $this->repeatedMicrodataRetryBatch(1);
+            if ($microdata !== []) {
+                $queue = [...$microdata, ...$queue];
+                $this->statePut(self::QUEUE_KEY, $queue);
+                $microdataQueued = true;
+                $preferFresh = false;
+            }
+        }
         if ($retryHost === null && $turn % 4 === 3
             && DB::table('venue_calendar_candidates')->whereDate('attempted_at', now()->toDateString())->count() < $limit) {
             $moved = $this->movedHostRetryBatch(1);
@@ -162,7 +177,7 @@ class VenueCalendarDiscovery
         // Revisit one older official site on alternate runs even when the
         // fresh-country queue never becomes empty. Alternate identity holds
         // with incomplete calendar holds so parser improvements reach both.
-        if ($retryHost === null && $queue !== [] && $turn % 2 === 1 && ! $movedQueued
+        if ($retryHost === null && $queue !== [] && $turn % 2 === 1 && ! $movedQueued && ! $microdataQueued
             && DB::table('venue_calendar_candidates')->whereDate('attempted_at', now()->toDateString())->count() < $limit) {
             $reviewRetry = $this->staleProbeBatch(1);
             if ($reviewRetry === []) {
@@ -351,6 +366,9 @@ class VenueCalendarDiscovery
 
     private function verifierRevision(array $venue, ?object $previous = null): int
     {
+        if ($previous && (string) $previous->review_reason === 'Only arrays and Traversables can be unpacked') {
+            return self::REPEATED_MICRODATA_REVISION;
+        }
         if ($previous && (string) $previous->review_reason === 'Canonical redirect leaves the claimed official host.') {
             return self::OFFICIAL_HOST_MOVE_REVISION;
         }
@@ -480,6 +498,27 @@ class VenueCalendarDiscovery
         return $venues;
     }
 
+    private function repeatedMicrodataRetryBatch(int $maximum): array
+    {
+        $rows = DB::table('venue_calendar_candidates')->where('status', 'needs_review')
+            ->where('review_reason', 'Only arrays and Traversables can be unpacked')
+            ->where('attempted_at', '<', now()->subDay()->toDateTimeString())
+            ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::REPEATED_MICRODATA_REVISION.'%')
+            ->orderBy('attempted_at')->limit(25)->get();
+        $venues = [];
+        foreach ($rows as $row) {
+            $venue = $this->storedVenue($row);
+            if ($venue !== null) {
+                $venues[] = $venue;
+            }
+            if (count($venues) >= min(10, $maximum)) {
+                break;
+            }
+        }
+
+        return $venues;
+    }
+
     private function transientRetryBatch(int $maximum): array
     {
         if ($maximum < 1) {
@@ -555,6 +594,7 @@ class VenueCalendarDiscovery
     {
         return str_starts_with($reason, 'Structured venue name, country and coordinates')
             || $reason === 'No complete, upcoming venue-bound Event announcements were verified.'
+            || $reason === 'Only arrays and Traversables can be unpacked'
             || str_starts_with($reason, 'Source returned HTTP 404')
             || str_starts_with($reason, 'Source returned HTTP 410')
             || $reason === 'Canonical redirect leaves the claimed official host.';

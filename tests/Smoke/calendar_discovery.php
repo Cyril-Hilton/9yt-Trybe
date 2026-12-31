@@ -980,6 +980,25 @@ $retryMethod = new ReflectionMethod(app(VenueCalendarDiscovery::class), 'identit
 $retryBatch = $retryMethod->invoke(app(VenueCalendarDiscovery::class), 1);
 $assert(count($retryBatch) === 1 && $retryBatch[0]['id'] === 'Q281',
     'Recoverable stale 404 sites were starved by newer unresolved identity mismatches.');
+$microdataHeld = ['id' => 'Q1309', 'name' => 'Repeated Microdata Hall', 'aliases' => [],
+    'website' => 'https://repeated-microdata.example.com/', 'country_code' => 'US',
+    'country_name' => 'United States', 'latitude' => 37.7, 'longitude' => -122.4];
+DB::table('venue_calendar_candidates')->insert(['host' => 'repeated-microdata.example.com',
+    'provider_item' => $microdataHeld['id'], 'official_url' => $microdataHeld['website'],
+    'country_code' => 'US', 'status' => 'needs_review', 'attempted_at' => now()->subDays(2),
+    'provider_evidence' => json_encode([...$microdataHeld, 'verifier_revision' => 32]),
+    'review_reason' => 'Only arrays and Traversables can be unpacked',
+    'created_at' => now()->subDays(2), 'updated_at' => now()->subDays(2)]);
+$microdataRetry = new ReflectionMethod(app(VenueCalendarDiscovery::class), 'repeatedMicrodataRetryBatch');
+$assert(collect($microdataRetry->invoke(app(VenueCalendarDiscovery::class), 1))
+    ->contains(fn ($venue) => $venue['id'] === 'Q1309'),
+    'A held official site crashed by repeated microdata was not queued for one bounded retry.');
+DB::table('venue_calendar_candidates')->where('host', 'repeated-microdata.example.com')->update([
+    'provider_evidence' => json_encode([...$microdataHeld, 'verifier_revision' => 33]),
+]);
+$assert(! collect($microdataRetry->invoke(app(VenueCalendarDiscovery::class), 10))
+    ->contains(fn ($venue) => $venue['id'] === 'Q1309'),
+    'A repeated-microdata host was queued again after its reviewed retry.');
 DB::table('venue_calendar_candidates')->where('host', 'old404.example.com')->update([
     'provider_evidence' => json_encode([...$retryVenue, 'verifier_revision' => 13]),
 ]);
