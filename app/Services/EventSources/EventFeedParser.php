@@ -184,6 +184,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'cinesala-programme') {
+                $adapter = app(CinesalaProgramme::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'aeg-official-calendar') {
                 $adapter = app(AegOfficialCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

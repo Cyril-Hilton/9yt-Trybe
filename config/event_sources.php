@@ -1364,4 +1364,24 @@ $config['sources']['filmhaus-saarbruecken-official'] = [
     'adapter_note' => 'The production no-write preview validated 40 upcoming screenings and 10 specific film images from the first ten first-party film pages, with no normalization failures. The official city Filmhaus pages link to the current programme host and print Mainzer Straße 8; the current host repeats that address. An independent venue record corroborates the Saarbrücken coordinates. Complete future ScreeningEvent rows require a matching first-party film detail and event-specific film image. Only eight film pages are fetched in one bounded pass; verified images are cached briefly and refreshed. Missing images, conflicting titles, untimed and cancelled rows are held.',
 ];
 
+$config['sources']['cinesala-sao-paulo-official'] = [
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => false,
+    'name' => 'Cinesala São Paulo official weekly film programme',
+    'url' => \App\Services\EventSources\CinesalaProgramme::URL,
+    'format' => 'cinesala-programme',
+    'default_timezone' => 'America/Sao_Paulo', 'default_country_code' => 'BR',
+    'default_city' => 'São Paulo', 'default_venue_name' => 'Cinesala',
+    'allowed_hosts' => ['www.cinesala.com.br'], 'ticket_hosts' => ['www.cinesala.com.br'],
+    'artwork_hosts' => ['images.squarespace-cdn.com'],
+    'artwork_host_path_prefixes' => ['images.squarespace-cdn.com' => '/content/v1/540e5d44e4b03111c0805763/'],
+    'verified_venue_identity' => [
+        'names' => ['cinesala'], 'name' => 'Cinesala', 'country_code' => 'BR',
+        'city' => 'São Paulo', 'latitude' => -23.5636173, 'longitude' => -46.6863586,
+        'venue_address' => 'Rua Fradique Coutinho, 361, São Paulo, SP, Brazil',
+        'official_address_url' => 'https://www.cinesala.com.br/em-cartaz/',
+        'independent_location_url' => 'https://www.wikidata.org/wiki/Q139619788',
+    ],
+    'adapter_note' => 'Held pending live no-write validation. Weekly programme explicitly states a short date window, film times, individual poster blocks and no-screening exceptions. Do not trust dated seller links as screening dates.',
+];
+
 return $config;
