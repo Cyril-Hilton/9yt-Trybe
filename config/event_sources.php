@@ -1429,4 +1429,27 @@ $config['sources']['tanglewood-bso-official'] = [
     'adapter_note' => 'The official BSO calendar binds exact dated performance links and card-specific images to named Studio E or Music Shed rooms. Each refresh checks both room addresses on BSO directions, rejects outside rooms, and follows only bounded first-party pagination. The Tanglewood venue and coordinates are independently identified by Wikidata Q1528686.',
 ];
 
+$config['sources']['venue-q4879140-ea5e73a5'] = [
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-31T16:40:00Z',
+    'name' => 'Bedford Esquires official event calendar',
+    'url' => 'https://www.bedfordesquires.co.uk/events/',
+    'format' => 'venue-jsonld-calendar',
+    'allowed_hosts' => ['www.bedfordesquires.co.uk'],
+    'ticket_hosts' => ['www.bedfordesquires.co.uk'],
+    'artwork_hosts' => ['www.bedfordesquires.co.uk'],
+    'artwork_host_path_prefixes' => ['www.bedfordesquires.co.uk' => '/wp-content/uploads/'],
+    'default_country_code' => 'GB', 'default_city' => 'Bedford',
+    'default_timezone' => 'UTC', 'announced_offsets' => true,
+    'verified_venue_identity' => [
+        'names' => ['bedfordesquires'], 'name' => 'Bedford Esquires',
+        'country_code' => 'GB', 'country_names' => ['gb', 'unitedkingdom', 'uk'],
+        'city' => 'Bedford', 'latitude' => 52.1391212, 'longitude' => -0.4741602,
+        'venue_address' => '60A Bromham Road, Bedford MK40 2QG, United Kingdom',
+        'document_url' => 'https://www.bedfordesquires.co.uk/events/',
+        'independent_location_url' => 'https://www.wikidata.org/wiki/Q4879140',
+    ],
+    'adapter_note' => 'The already verified Bedford venue publishes a complete multi-event Event JSON-LD list on its first-party calendar. Import its venue-bound dated rows directly instead of following slow detail pages; unnamed or offsite Place rows remain under review. The official event list and venue address were rechecked on 31 December 2026.',
+];
+
 return $config;
