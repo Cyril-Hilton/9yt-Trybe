@@ -72,7 +72,7 @@ class StructuredMicrodata
                         : $this->value($child);
                     if ($value !== null && $value !== '') {
                         if (isset($result[$key])) {
-                            $result[$key] = array_is_list((array) $result[$key])
+                            $result[$key] = is_array($result[$key]) && array_is_list($result[$key])
                                 ? [...$result[$key], $value] : [$result[$key], $value];
                         } else {
                             $result[$key] = $value;

@@ -810,6 +810,12 @@ $alternateDetails = app(App\Services\EventSources\VenueCalendarIndex::class)->de
 $assert($alternateDetails === ['https://official.example.com/event/friday-live/',
     'https://official.example.com/comedy-show/saturday-night/'],
     'Official event detail paths were missed or navigation/external links were treated as announcements.');
+$duplicateMicrodata = app(App\Services\EventSources\StructuredMicrodata::class)->documents(
+    '<main itemscope itemtype="https://schema.org/Place">'
+    .'<meta itemprop="name" content="Castro Theatre"><meta itemprop="name" content="The Castro Theatre">'
+    .'<meta itemprop="address" content="429 Castro Street, San Francisco, CA"></main>');
+$assert(($duplicateMicrodata[0]['name'] ?? null) === ['Castro Theatre', 'The Castro Theatre'],
+    'Repeated scalar microdata properties must form a list without crashing venue discovery.');
 $microdataVenue = ['id' => 'Q909', 'name' => 'Official Microdata Hall', 'aliases' => [],
     'website' => 'https://microdata.example.com/', 'country_code' => 'US', 'country_name' => 'United States',
     'latitude' => 42.37, 'longitude' => -71.12];
