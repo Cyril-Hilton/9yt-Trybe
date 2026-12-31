@@ -172,6 +172,10 @@ class EventSourceFetcher
             }
             throw new RuntimeException('Source returned HTTP '.$response->status().'; redirects are not followed.');
         }
+        if ($body === '') {
+            Cache::put($cooldownKey, now()->addMinutes(30)->getTimestamp(), now()->addMinutes(30));
+            throw new RuntimeException('The official source returned an empty response; publisher access needs review.');
+        }
         if (strlen($body) > self::MAX_BYTES) {
             throw new RuntimeException('The source response is too large.');
         }

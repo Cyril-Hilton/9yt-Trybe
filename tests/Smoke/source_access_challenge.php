@@ -50,6 +50,29 @@ foreach ([
     Http::assertNothingSent();
 }
 
+$emptyHost = 'empty.example.com';
+$emptySource = ['url' => 'https://'.$emptyHost.'/events.ics', 'allowed_hosts' => [$emptyHost]];
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake([$emptyHost.'/*' => Http::response('', 200)]);
+try {
+    app(EventSourceFetcher::class)->fetch($emptySource);
+    throw new RuntimeException('Empty success response was accepted as a calendar.');
+} catch (RuntimeException $exception) {
+    if (! str_contains($exception->getMessage(), 'empty response')) throw $exception;
+}
+Http::swap(new Factory);
+Http::preventStrayRequests();
+try {
+    app(EventSourceFetcher::class)->fetch($emptySource);
+    throw new RuntimeException('Empty response cooldown was ignored.');
+} catch (SourceProviderCooldown $exception) {
+    if ($exception->retryAt !== now()->addMinutes(30)->getTimestamp()) {
+        throw new RuntimeException('Empty response retry time was not retained.');
+    }
+}
+Http::assertNothingSent();
+
 Http::swap(new Factory);
 Http::preventStrayRequests();
 Http::fake(['ordinary.example.com/*' => Http::response('<html><title>Events</title><footer>Cloudflare</footer></html>')]);
