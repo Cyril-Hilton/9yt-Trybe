@@ -687,6 +687,27 @@ $config['sources']['tennessee-theatre-knoxville'] = [
     ],
     'adapter_note' => 'The official venue and Visit Knoxville both state 604 South Gay Street, Knoxville TN 37902. The adapter joins each single-date calendar card to its exact first-party detail page, requiring matching title, date, local start time, a single showing and event-specific image. Range dates, missing details and conflicting times are held. Production read-only import projected ten creates with zero errors on 23 December 2026; repeat live refresh must still be checked.',
 ];
+$config['sources']['alamodome-san-antonio'] = [
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'name' => 'Alamodome — official San Antonio calendar',
+    'url' => 'https://www.alamodome.com/events', 'format' => 'alamodome-public',
+    'verified_at' => '2026-12-31T12:39:00Z',
+    'default_timezone' => 'America/Chicago', 'default_country_code' => 'US',
+    'default_city' => 'San Antonio', 'default_venue_name' => 'Alamodome',
+    'allowed_hosts' => ['www.alamodome.com'], 'ticket_hosts' => ['www.alamodome.com'],
+    'artwork_hosts' => ['www.alamodome.com'],
+    'artwork_host_path_prefixes' => ['www.alamodome.com' => '/assets/img/'],
+    'verified_venue_identity' => [
+        'names' => ['alamodome'], 'name' => 'Alamodome', 'country_code' => 'US',
+        'country_names' => ['us', 'unitedstates'], 'city' => 'San Antonio',
+        'timezone' => 'America/Chicago', 'latitude' => 29.4169444, 'longitude' => -98.4788889,
+        'venue_address' => '100 Montana Street, San Antonio, TX 78203, United States',
+        'document_url' => 'https://www.alamodome.com/about-us/contact-us',
+        'independent_address_url' => 'https://www.visitsanantonio.com/meeting-professionals/listing/alamodome/439/',
+        'address_provider' => 'official-venue-and-visit-san-antonio-v1',
+    ],
+    'adapter_note' => 'The official Alamodome contact page and Visit San Antonio venue listing agree on 100 Montana Street. A read-only live projection on 31 December verified three distinct future first-party show pages and held two others. The adapter requires a matching title, month, day, local time, explicit detail-page year, venue address and event-specific image; booking returns to the official detail page.',
+];
 $config['sources']['qncc-ar-rayyan'] = [
     'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-24T18:45:00Z',

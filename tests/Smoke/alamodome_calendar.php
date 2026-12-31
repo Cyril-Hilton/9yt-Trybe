@@ -1,6 +1,8 @@
 <?php
 
 use App\Services\EventSources\AlamodomeCalendar;
+use App\Services\EventSources\ConfiguredEventSources;
+use App\Services\EventSources\AnnouncedEventNormalizer;
 use App\Services\EventSources\EventFeedParser;
 use App\Services\EventSources\EventSourceFetcher;
 use Illuminate\Contracts\Console\Kernel;
@@ -53,6 +55,12 @@ $check($fetcher->calls === [AlamodomeCalendar::URL, $url], 'Unexpected pages wer
 $parsed = app(EventFeedParser::class)->parse($projection, 'alamodome-public', AlamodomeCalendar::URL,
     ['timezone' => 'America/Chicago', 'country_code' => 'US', 'city' => 'San Antonio', 'venue_name' => 'Alamodome']);
 $check(count($parsed) === 1 && $parsed[0]['source_url'] === $url, 'Parser lost the reviewed event.');
+$configured = app(ConfiguredEventSources::class)->definition('alamodome-san-antonio');
+$check($configured['enabled'] === true && $configured['fetch_enabled'] === true && $configured['auto_publish'] === true,
+    'Reviewed Alamodome source is not configured to refresh.');
+$facts = app(AnnouncedEventNormalizer::class)->normalize($parsed[0], $configured);
+$check($facts['city'] === 'San Antonio' && $facts['country_code'] === 'US'
+    && $facts['artwork_url'] === $image, 'Shared publication normalization lost the reviewed venue facts.');
 $tampered = json_decode($projection, true, 16, JSON_THROW_ON_ERROR);
 $tampered['events'][0]['artwork_url'] = 'https://evil.example/pic.jpg';
 try {
