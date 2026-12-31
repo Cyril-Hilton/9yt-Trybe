@@ -77,6 +77,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'cinesala-programme') {
             return app(CinesalaProgramme::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'reine-blanche-public') {
+            return app(ReineBlancheCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'aeg-official-calendar') {
             return app(AegOfficialCalendar::class)->fetch($definition, $this);
         }

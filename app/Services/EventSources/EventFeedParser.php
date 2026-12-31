@@ -189,6 +189,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'reine-blanche-public') {
+                $adapter = app(ReineBlancheCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'aeg-official-calendar') {
                 $adapter = app(AegOfficialCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

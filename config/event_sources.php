@@ -1385,4 +1385,26 @@ $config['sources']['cinesala-sao-paulo-official'] = [
     'adapter_note' => 'Live production no-write preview validated 22 future screenings from four titles with 22 event-specific posters and zero normalization failures. The weekly programme explicitly states a short date window, film times, individual poster blocks and no-screening exceptions. Dated seller links contradict some no-screening exceptions, so the official programme is used as the destination and seller links never supply date evidence.',
 ];
 
+$config['sources']['reine-blanche-paris-official'] = [
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-31T15:30:00Z',
+    'name' => 'Théâtre La Reine Blanche Paris official programme',
+    'url' => \App\Services\EventSources\ReineBlancheCalendar::URL,
+    'format' => 'reine-blanche-public',
+    'default_timezone' => 'Europe/Paris', 'default_country_code' => 'FR',
+    'default_city' => 'Paris', 'default_venue_name' => 'Théâtre La Reine Blanche',
+    'allowed_hosts' => ['www.reineblanche.com'], 'ticket_hosts' => ['www.reineblanche.com'],
+    'artwork_hosts' => ['www.reineblanche.com'],
+    'artwork_host_path_prefixes' => ['www.reineblanche.com' => '/thumbs/calendrier/theatre/'],
+    'verified_venue_identity' => [
+        'names' => ['theatrelareineblanche', 'lareineblanche'],
+        'name' => 'Théâtre La Reine Blanche', 'country_code' => 'FR',
+        'city' => 'Paris', 'latitude' => 48.8867743, 'longitude' => 2.3589877,
+        'venue_address' => '2 bis passage Ruelle, 75018 Paris, France',
+        'official_address_url' => 'https://www.reineblanche.com/informations',
+        'independent_location_url' => 'https://www.wikidata.org/wiki/Q22666628',
+    ],
+    'adapter_note' => 'The Paris address is checked afresh on the official information page. The first-party programme links show pages with exact named dates, start times, venue rooms and specific posters. Only the Paris theatre category and named Paris rooms are accepted; unverified Avignon and outside performances stay held. At most eight first-party details are fetched per bounded cycle and complete rows are cached briefly.',
+];
+
 return $config;
