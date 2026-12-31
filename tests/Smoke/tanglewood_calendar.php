@@ -11,6 +11,9 @@ $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
 $definition = app(ConfiguredEventSources::class)->definition('tanglewood-bso-official');
+if (! app(ConfiguredEventSources::class)->model('tanglewood-bso-official', false)->canAutoPublish()) {
+    throw new RuntimeException('The independently verified source is not ready for publication.');
+}
 $definition['_dry_run'] = true;
 $defaults = ['timezone' => $definition['default_timezone'], 'country_code' => $definition['default_country_code'],
     'city' => $definition['default_city'], 'venue_name' => $definition['default_venue_name'],

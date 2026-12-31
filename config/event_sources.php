@@ -1409,7 +1409,7 @@ $config['sources']['reine-blanche-paris-official'] = [
 
 $config['sources']['tanglewood-bso-official'] = [
     'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
-    'verified_at' => '2026-12-31T16:30:00Z',
+    'verified_at' => '2026-12-31T16:26:00Z',
     'name' => 'Boston Symphony Orchestra Tanglewood official calendar',
     'url' => \App\Services\EventSources\TanglewoodCalendar::URL,
     'format' => 'tanglewood-public',
