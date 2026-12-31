@@ -111,6 +111,9 @@ $check(app(CoverageMetrics::class)->collect()['coverage']['verified_indexed_cale
 DB::table('event_sources')->where('id', 1)->update(['format' => 'esplanade-huayi-public']);
 $check(app(CoverageMetrics::class)->collect()['coverage']['verified_indexed_calendars_24h'] === 1,
     'A refreshed official Huayi programme with approved timed sessions was omitted from the strict source goal.');
+DB::table('event_sources')->where('id', 1)->update(['format' => 'sub-rooms-public']);
+$check(app(CoverageMetrics::class)->collect()['coverage']['verified_indexed_calendars_24h'] === 1,
+    'A refreshed official Sub Rooms calendar with an approved future event was omitted from the strict source goal.');
 DB::table('event_sources')->where('id', 1)->update(['format' => 'ics']);
 $insert('2026-12-05 09:00:00', '2026-12-09 12:00:00', ['created_at' => '2026-12-01 00:00:00', 'approved_at' => '2026-12-01 00:00:00']);
 $insert('2026-12-07 20:00:00', '2026-12-07 23:00:00', ['timezone' => null]);
