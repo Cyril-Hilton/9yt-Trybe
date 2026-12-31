@@ -174,6 +174,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'frida-cinema-public') {
+                $adapter = app(FridaCinemaCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'aeg-official-calendar') {
                 $adapter = app(AegOfficialCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

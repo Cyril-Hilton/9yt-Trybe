@@ -1318,4 +1318,26 @@ $config['sources']['rockhal-luxembourg-official'] = [
         .'official Rockhal visitor page. Repeat publication and refresh remain subject to live verification.',
 ];
 
+$config['sources']['frida-cinema-official'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-31T14:12:00Z',
+    'name' => 'The Frida Cinema official Santa Ana calendar',
+    'url' => \App\Services\EventSources\FridaCinemaCalendar::URL,
+    'format' => 'frida-cinema-public',
+    'default_timezone' => 'America/Los_Angeles', 'default_country_code' => 'US',
+    'default_city' => 'Santa Ana', 'default_venue_name' => 'The Frida Cinema',
+    'allowed_hosts' => ['thefridacinema.org'], 'ticket_hosts' => ['thefridacinema.org'],
+    'artwork_hosts' => ['s3.amazonaws.com'],
+    'artwork_host_path_prefixes' => ['s3.amazonaws.com' => '/nightjarprod/content/uploads/sites/344/'],
+    'verified_venue_identity' => [
+        'names' => ['fridacinema', 'thefridacinema'], 'name' => 'The Frida Cinema',
+        'country_code' => 'US', 'country_names' => ['us', 'unitedstates'],
+        'city' => 'Santa Ana', 'latitude' => 33.748084, 'longitude' => -117.864606,
+        'venue_address' => '305 E 4th Street, Santa Ana, CA 92701, United States',
+        'document_url' => 'https://thefridacinema.org/parking-and-bus-routes/',
+        'independent_location_url' => 'https://www.wikidata.org/wiki/Q44881913',
+    ],
+    'adapter_note' => 'Held until full no-write live preview. The venue prints 305 E 4th Street; independently claimed Wikidata coordinates place it in Santa Ana. The official calendar gives exact show IDs, local times, film pages, specific poster images and booking links in one card. Only the current and next local months are read, at most 200 future complete showings. Failed identity, missing booking/poster and cancelled items are held.',
+];
+
 return $config;
