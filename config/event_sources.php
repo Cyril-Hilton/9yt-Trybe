@@ -1319,7 +1319,7 @@ $config['sources']['rockhal-luxembourg-official'] = [
 ];
 
 $config['sources']['frida-cinema-official'] = [
-    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => true,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-31T14:12:00Z',
     'name' => 'The Frida Cinema official Santa Ana calendar',
     'url' => \App\Services\EventSources\FridaCinemaCalendar::URL,
@@ -1337,7 +1337,7 @@ $config['sources']['frida-cinema-official'] = [
         'document_url' => 'https://thefridacinema.org/parking-and-bus-routes/',
         'independent_location_url' => 'https://www.wikidata.org/wiki/Q44881913',
     ],
-    'adapter_note' => 'Held until full no-write live preview. The venue prints 305 E 4th Street; independently claimed Wikidata coordinates place it in Santa Ana. The official calendar gives exact show IDs, local times, film pages, specific poster images and booking links in one card. Only the current and next local months are read, at most 200 future complete showings. Failed identity, missing booking/poster and cancelled items are held.',
+    'adapter_note' => 'Live no-write production preview validated 200 dated showings with specific posters and official booking links. The venue prints 305 E 4th Street; independently claimed Wikidata coordinates place it in Santa Ana. Only the current and next local months are read, at most 200 future complete showings. Failed identity, missing booking/poster and cancelled items are held.',
 ];
 
 return $config;
