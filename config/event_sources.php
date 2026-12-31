@@ -1466,7 +1466,7 @@ $config['sources']['sub-rooms-stroud-official'] = [
     'default_timezone' => 'Europe/London', 'announced_offsets' => true,
     'default_venue_name' => 'The Sub Rooms',
     'verified_venue_identity' => [
-        'names' => ['thesubrooms', 'stroudsubscriptionrooms', 'subscriptionrooms', 'centralbarandkitchenthesubrooms'],
+        'names' => ['thesubrooms', 'stroudsubscriptionrooms', 'subscriptionrooms', 'centralbarkitchenthesubrooms'],
         'name' => 'The Sub Rooms', 'country_code' => 'GB', 'city' => 'Stroud',
         'latitude' => 51.744897, 'longitude' => -2.21711,
         'venue_address' => 'George Street, Stroud, Gloucestershire GL5 1AE, United Kingdom',

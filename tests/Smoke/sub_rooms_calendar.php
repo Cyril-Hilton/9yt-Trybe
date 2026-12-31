@@ -4,6 +4,7 @@ use App\Services\EventSources\ConfiguredEventSources;
 use App\Services\EventSources\EventFeedParser;
 use App\Services\EventSources\EventSourceFetcher;
 use App\Services\EventSources\SubRoomsCalendar;
+use App\Services\EventSources\VerifiedVenueIdentity;
 use Illuminate\Contracts\Console\Kernel;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
@@ -58,6 +59,9 @@ if (count($rows) !== 2 || $rows[0]['start_date'] !== $first->format(DATE_ATOM)
     || ! str_contains($rows[0]['artwork_url'], '/media/reviewed/reviewed-show.jpg')
     || $rows[0]['country_code'] !== 'GB') {
     throw new RuntimeException('A Sub Rooms date, room, artwork or offsite hold failed.');
+}
+foreach ($rows as $row) {
+    app(VerifiedVenueIdentity::class)->bind($row, $definition);
 }
 $forged = json_decode($body, true, 32, JSON_THROW_ON_ERROR);
 $forged['events'][0]['city'] = 'Bath';
