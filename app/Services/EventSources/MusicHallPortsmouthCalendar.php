@@ -29,7 +29,37 @@ final class MusicHallPortsmouthCalendar
         $deadline = microtime(true) + min(20.0, max(.1, (float) ($definition['_timeout'] ?? 20)));
         $index = $fetcher->fetch([...$definition, 'format' => 'jsonld',
             '_timeout' => min(8.0, max(.1, $deadline - microtime(true)))]);
-        $shows = $this->index($index);
+        try {
+            $shows = $this->index($index);
+        } catch (RuntimeException $error) {
+            if ($error->getMessage() !== 'No dated official Music Hall show links were found.') throw $error;
+            $shows = [];
+        }
+        // The default page covers one month. Near its end, the site's own
+        // next-month navigation is needed to keep future performances fresh.
+        // Follow only the exact next month on this verified venue origin.
+        if (count($shows) < 6 && $deadline - microtime(true) > 6.5) {
+            $month = (new DateTimeImmutable('first day of next month', new DateTimeZone(self::ZONE)))->format('Y-m');
+            $next = self::URL.'?month='.$month;
+            $xpath = $this->document($index);
+            $links = $xpath->query('//section[contains(concat(" ", normalize-space(@class), " "), " navigation__month-next ")]/a[@href]');
+            foreach ($links ?: [] as $link) {
+                if ($link->getAttribute('href') !== $next) continue;
+                $this->urls->validate($next, [self::HOST]);
+                try {
+                    $body = $fetcher->fetch([...$definition, 'url' => $next, 'format' => 'jsonld',
+                        '_timeout' => min(5.0, max(.1, $deadline - microtime(true) - 5.0))]);
+                    foreach ($this->index($body) as $show) $shows[] = $show;
+                } catch (Throwable $error) {
+                    if ($error instanceof SourceProviderCooldown
+                        || preg_match('/Source returned HTTP (?:429|503)\b/', $error->getMessage())) throw $error;
+                    if ($shows === []) throw $error;
+                    $this->issues[] = 'The next official Music Hall month needs review: '.$error->getMessage();
+                }
+                break;
+            }
+        }
+        if ($shows === []) throw new RuntimeException('No dated official Music Hall show links were found.');
         $ranked = [];
         foreach ($shows as $show) {
             $key = 'events:music-hall-portsmouth:v1:'.hash('sha256', $show['url']);
