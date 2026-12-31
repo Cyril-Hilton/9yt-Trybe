@@ -73,6 +73,7 @@ jobs:
           php tests/Smoke/alamodome_calendar.php
           php tests/Smoke/cineamo_calendar.php
           php tests/Smoke/frida_cinema_calendar.php
+          php tests/Smoke/filmhaus_saarbruecken_calendar.php
           php tests/Smoke/heartfelt_public_calendar.php
           php tests/Smoke/hubber_venue_calendar.php
           php tests/Smoke/city_recital_hall_calendar.php

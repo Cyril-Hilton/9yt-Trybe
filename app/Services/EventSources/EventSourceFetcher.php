@@ -71,6 +71,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'frida-cinema-public') {
             return app(FridaCinemaCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'filmhaus-sb-public') {
+            return app(FilmhausSaarbrueckenCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'aeg-official-calendar') {
             return app(AegOfficialCalendar::class)->fetch($definition, $this);
         }

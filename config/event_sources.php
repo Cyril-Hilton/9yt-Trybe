@@ -1340,4 +1340,28 @@ $config['sources']['frida-cinema-official'] = [
     'adapter_note' => 'Live no-write production preview validated 200 dated showings with specific posters and official booking links. The venue prints 305 E 4th Street; independently claimed Wikidata coordinates place it in Santa Ana. Only the current and next local months are read, at most 200 future complete showings. Failed identity, missing booking/poster and cancelled items are held.',
 ];
 
+$config['sources']['filmhaus-saarbruecken-official'] = [
+    'enabled' => false, 'fetch_enabled' => false, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-31T14:30:00Z',
+    'name' => 'Filmhaus Saarbrücken official screening programme',
+    'url' => \App\Services\EventSources\FilmhausSaarbrueckenCalendar::URL,
+    'format' => 'filmhaus-sb-public',
+    'default_timezone' => 'Europe/Berlin', 'default_country_code' => 'DE',
+    'default_city' => 'Saarbrücken', 'default_venue_name' => 'Filmhaus Saarbrücken',
+    'allowed_hosts' => ['filmhaus-sb.de'], 'ticket_hosts' => ['filmhaus-sb.de'],
+    'artwork_hosts' => ['cdn.cineweb.de'],
+    'artwork_host_path_prefixes' => ['cdn.cineweb.de' => '/media/'],
+    'verified_venue_identity' => [
+        'names' => ['filmhaussaarbrücken', 'filmhaussaarbruecken'],
+        'name' => 'Filmhaus Saarbrücken', 'country_code' => 'DE',
+        'city' => 'Saarbrücken', 'latitude' => 49.23208, 'longitude' => 6.99989,
+        'venue_address' => 'Mainzer Straße 8, 66111 Saarbrücken, Germany',
+        'document_url' => 'https://filmhaus.saarbruecken.de/service/anfahrt',
+        'official_programme_link_url' => 'https://filmhaus.saarbruecken.de/filmhaus',
+        'current_address_url' => 'https://filmhaus-sb.de/mehr/anfahrt-kontakt',
+        'independent_location_url' => 'https://www.wikidata.org/wiki/Q50843744',
+    ],
+    'adapter_note' => 'Held pending a no-write live preview. The official city Filmhaus pages link to the current programme host and print Mainzer Straße 8; the current host repeats that address. An independent venue record corroborates the Saarbrücken coordinates. Complete future ScreeningEvent rows require a matching first-party film detail and event-specific film image. Only eight film pages are fetched in one bounded pass; verified images are cached briefly and refreshed. Missing images, conflicting titles, untimed and cancelled rows are held.',
+];
+
 return $config;
