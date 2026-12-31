@@ -144,6 +144,15 @@ class EventSourceFetcher
                 },
             ]);
         $response = $gplus ? $request->post($url, app(GplusPublicCalendar::class)->query()) : $request->get($url);
+        $body = $response->body();
+        // Some publishers answer a calendar request with a 200 HTML bot
+        // challenge. Treat that as blocked access, not an empty/invalid feed,
+        // and do not keep probing a site that explicitly challenged us.
+        if (strcasecmp(trim((string) $response->header('cf-mitigated')), 'challenge') === 0
+            || preg_match('~<title>\s*(?:Attention Required!|Just a moment\.{0,3})\s*\|\s*Cloudflare\s*</title>~i', $body)) {
+            Cache::put($cooldownKey, now()->addHours(6)->getTimestamp(), now()->addHours(6));
+            throw new RuntimeException('The official source presented an access challenge; publisher access needs review.');
+        }
         if (! $response->successful()) {
             if (in_array($response->status(), [429, 503], true)) {
                 $delay = $response->status() === 429 ? 3600 : 300;
@@ -163,7 +172,6 @@ class EventSourceFetcher
             }
             throw new RuntimeException('Source returned HTTP '.$response->status().'; redirects are not followed.');
         }
-        $body = $response->body();
         if (strlen($body) > self::MAX_BYTES) {
             throw new RuntimeException('The source response is too large.');
         }
