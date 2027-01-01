@@ -399,6 +399,25 @@ $config['sources']['mayo-arts-official'] = [
     ],
     'adapter_note' => 'Wikidata venue coordinates independently match the official PerformingArtsTheater identity at 100 South Street. Only one-date, one-time official show cards with a same-site detail and specific publisher art are accepted; uncertain ranges, changed identity and offsite links remain held.',
 ];
+$config['sources']['bamberg-marionette-official'] = [
+    'enabled' => true, 'fetch_enabled' => true,
+    'name' => 'Bamberger Marionettentheater official programme',
+    'url' => 'https://www.bamberger-marionettentheater.de/spielplan-uebersicht/monatsspielplan',
+    'format' => 'bamberg-marionette-public', 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2027-01-01', 'default_timezone' => 'Europe/Berlin',
+    'default_country_code' => 'DE', 'default_city' => 'Bamberg',
+    'default_region' => 'Bavaria', 'default_venue_name' => 'Bamberger Marionettentheater',
+    'allowed_hosts' => ['www.bamberger-marionettentheater.de'],
+    'artwork_hosts' => ['www.bamberger-marionettentheater.de'],
+    'artwork_host_path_prefixes' => ['www.bamberger-marionettentheater.de' => '/images/jem/events/'],
+    'verified_venue_identity' => [
+        'names' => ['bambergermarionettentheater'],
+        'name' => 'Bamberger Marionettentheater', 'country_code' => 'DE',
+        'country_names' => ['de', 'germany', 'deutschland'],
+        'city' => 'Bamberg', 'latitude' => 49.894111, 'longitude' => 10.881111,
+    ],
+    'adapter_note' => 'Official calendar and contact page attest Untere Sandstraße 30; Wikidata Q805950 supplies independent coordinates. Only venue-bound single-time Joomla cards with official detail and specific art are accepted. Ignore the page’s misleading UTC offset and corroborate its local German date/time; incomplete cards remain held.',
+];
 $config['sources']['bridgeworks-official'] = [
     'enabled' => true, 'fetch_enabled' => true,
     'name' => 'Bridgeworks official Hamilton events calendar',
