@@ -2845,11 +2845,17 @@ $secondSource['discovery_signature'] = $reattestOldSignature;
 $secondSource['last_error'] = 'No verified current event survived stale links.';
 DB::table('event_sources')->insert($secondSource);
 $reattestFake();
-$assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--apply' => true]) === 0
+$secondResult = Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--apply' => true]);
+$assert($secondResult === 0
     && DB::table('event_sources')->where('key', $secondKey)->value('url') === 'https://index-rows.example.com/events/'
     && $autoState->get('events:venue-reattest:auto-batch') === ['day' => now('UTC')->toDateString(), 'attempts' => 2]
     && count(Http::recorded()) > $autoRequests,
-    'The second scheduled attempt did not reverify a distinct stale venue.');
+    'The second scheduled attempt did not reverify a distinct stale venue: '.json_encode([
+        'result' => $secondResult, 'output' => Artisan::output(),
+        'url' => DB::table('event_sources')->where('key', $secondKey)->value('url'),
+        'batch' => $autoState->get('events:venue-reattest:auto-batch'),
+        'requests' => count(Http::recorded()) - $autoRequests,
+    ]));
 $autoRequests = count(Http::recorded());
 $assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--apply' => true]) === 0
     && count(Http::recorded()) === $autoRequests,
