@@ -772,6 +772,8 @@ class VenueCalendarVerifier
         preg_match_all('~<a\b[^>]*\bhref\s*=\s*[\'\"]([^\'\"]+)[\'\"]~is', $body, $matches);
         $venueNames = array_values(array_filter(array_map([VerifiedVenueIdentity::class, 'name'],
             [$venue['name'] ?? '', ...($venue['aliases'] ?? [])]), static fn ($name) => mb_strlen($name) >= 8));
+        $foldedVenueNames = array_values(array_filter(array_map([VerifiedVenueIdentity::class, 'foldedName'],
+            [$venue['name'] ?? '', ...($venue['aliases'] ?? [])]), static fn ($name) => mb_strlen($name) >= 8));
         $namedVenuePage = null;
         $contact = null;
         $help = null;
@@ -805,7 +807,9 @@ class VenueCalendarVerifier
                 // Some official sites label their address page with the exact
                 // venue name. This only adds a same-host page to inspect; its
                 // visible address still needs independent corroboration.
-                if (in_array(VerifiedVenueIdentity::name(rawurldecode($slug)), $venueNames, true)) {
+                $decodedSlug = rawurldecode($slug);
+                if (in_array(VerifiedVenueIdentity::name($decodedSlug), $venueNames, true)
+                    || in_array(VerifiedVenueIdentity::foldedName($decodedSlug), $foldedVenueNames, true)) {
                     $namedVenuePage ??= $url;
                 }
                 if (in_array($slug, ['about', 'about-us'], true)) {

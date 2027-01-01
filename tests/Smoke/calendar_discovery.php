@@ -96,6 +96,12 @@ $assert($identityLinks->invoke(app(App\Services\EventSources\VenueCalendarVerifi
     'https://venue.example.com/', 'venue.example.com', ['name' => 'Akron Civic Theatre', 'aliases' => []])
     === ['https://venue.example.com/akron-civic-theatre'],
     'The exact same-host venue-named address page was not preferred over generic contact or off-host links.');
+$assert($identityLinks->invoke(app(App\Services\EventSources\VenueCalendarVerifier::class),
+    '<a href="/fr/contact">Contact</a><a href="/fr/la-belle-electrique-annexe">Other room</a>'
+    .'<a href="/fr/la-belle-electrique">Venue</a><a href="https://outside.example.com/fr/la-belle-electrique">Other host</a>',
+    'https://venue.example.com/', 'venue.example.com', ['name' => 'La Belle Électrique', 'aliases' => []])
+    === ['https://venue.example.com/fr/la-belle-electrique'],
+    'An exact accent-folded official venue slug was missed or a different room/host was followed.');
 $offsiteFetcher = new class extends App\Services\EventSources\EventSourceFetcher {
     public int $requests = 0;
     public function __construct() {}
