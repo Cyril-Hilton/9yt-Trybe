@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\EventSources\AnnouncedEventNormalizer;
+use App\Services\EventSources\ConfiguredEventSources;
 use App\Services\EventSources\EventFeedParser;
 use App\Services\EventSources\MayoArtsCalendar;
 use App\Services\EventSources\SourceUrlPolicy;
@@ -48,6 +49,10 @@ $source = config('event_sources.sources.mayo-arts-official');
 if (! is_array($source) || ($source['url'] ?? null) !== MayoArtsCalendar::URL
     || ($source['format'] ?? null) !== 'mayo-arts-public') {
     throw new RuntimeException('The official MPAC source is not configured for its scoped adapter.');
+}
+$defined = app(ConfiguredEventSources::class)->definition('mayo-arts-official');
+if (($defined['format'] ?? null) !== 'mayo-arts-public') {
+    throw new RuntimeException('The official MPAC source failed the configured-source validation gate.');
 }
 $normalized = app(AnnouncedEventNormalizer::class)->normalize($rows[0], $source);
 if ($normalized['artwork_url'] !== $rows[0]['artwork_url']
