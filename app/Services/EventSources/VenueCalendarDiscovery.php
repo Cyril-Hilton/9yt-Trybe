@@ -72,7 +72,14 @@ class VenueCalendarDiscovery
     // descriptions are written only in local languages. Exact P31 searches
     // provide a bounded second discovery lane; the normal identity and event
     // verification gates still decide whether a source is admitted.
-    private const VENUE_SEARCH_TYPES = ['Q24354', 'Q1060829', 'Q18674739', 'Q483110'];
+    private const VENUE_SEARCH_TYPES = [
+        'Q24354', 'Q1060829', 'Q18674739', 'Q483110',
+        'Q8719053', // Music venue
+        'Q622425', // Nightclub
+        'Q1329623', // Cultural centre
+        'Q641226', // Arena
+        'Q153562', // Opera house
+    ];
 
     // English Wikidata names can differ completely from a venue's own
     // local-language brand. Request a small, country-relevant label set in

@@ -179,7 +179,14 @@ $assert($market->invoke(app(VenueCalendarDiscovery::class), $markets,
 $assert($market->invoke(app(VenueCalendarDiscovery::class), $markets,
     ['country' => 2, 'offsets' => ['US' => 0, 'GH' => 0, 'BR' => 0]]) === 2,
     'An English-only empty search suppressed the venue-type discovery lane.');
-$typedFinished = array_fill_keys(['Q24354', 'Q1060829', 'Q18674739', 'Q483110'], 0);
+$typedFinished = array_fill_keys(['Q24354', 'Q1060829', 'Q18674739', 'Q483110',
+    'Q8719053', 'Q622425', 'Q1329623', 'Q641226', 'Q153562'], 0);
+$nextType = new ReflectionMethod(VenueCalendarDiscovery::class, 'nextVenueSearchType');
+$oldTypesDone = array_fill_keys(['Q24354', 'Q1060829', 'Q18674739', 'Q483110'], 0);
+$assert($nextType->invoke(app(VenueCalendarDiscovery::class), [
+    'typed_offsets' => ['US' => $oldTypesDone],
+    'typed_exhausted_until' => ['US' => array_fill_keys(array_keys($oldTypesDone), now()->addDay()->timestamp)],
+], 'US') === 'Q8719053', 'A previously exhausted market did not discover the new music-venue lane.');
 $assert($market->invoke(app(VenueCalendarDiscovery::class), $markets,
     ['country' => 2, 'offsets' => ['US' => 0, 'GH' => 0, 'BR' => 0],
         'typed_offsets' => ['US' => $typedFinished, 'GH' => $typedFinished, 'BR' => $typedFinished],
