@@ -57,7 +57,9 @@ if (count($rows) !== 2 || $rows[0]['artwork_url'] !== $poster
     || $rows[0]['start_date'] !== '2027-01-22T18:00:00Z'
     || $rows[1]['start_date'] !== '2027-02-25T18:00:00Z'
     || $rows[1]['artwork_url'] !== $poster2 || $adapter->reviewIssues() === []) {
-    throw new RuntimeException('The exact official cards and per-event calendar files did not produce only timed, illustrated shows.');
+    throw new RuntimeException('The exact official cards and per-event calendar files did not produce only timed, illustrated shows: '.json_encode([
+        'rows' => $rows, 'issues' => $adapter->reviewIssues(),
+    ], JSON_THROW_ON_ERROR));
 }
 $normalized = app(AnnouncedEventNormalizer::class)->normalize($rows[0], $definition);
 if ($normalized['country_code'] !== 'DE' || $normalized['city'] !== 'Bitburg'
