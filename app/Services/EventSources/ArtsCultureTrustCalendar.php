@@ -61,7 +61,7 @@ final class ArtsCultureTrustCalendar
         $dayCount = 0;
         foreach ($groups as $group) {
             $heading = trim((string) $xpath->query('.//h3', $group)?->item(0)?->textContent);
-            $month = $this->headingMonth($heading, $month, $zone);
+            $month = $this->headingMonth($heading, $month, $zone, $body, $group, $xpath);
             $previousDay = null;
             $days = $xpath->query('.//div['.$this->hasClass('event-calendar-grid-day').']', $group);
             if ($days === false) {
@@ -169,7 +169,8 @@ final class ArtsCultureTrustCalendar
         return $rows;
     }
 
-    private function headingMonth(string $heading, ?DateTimeImmutable $current, DateTimeZone $zone): DateTimeImmutable
+    private function headingMonth(string $heading, ?DateTimeImmutable $current, DateTimeZone $zone,
+        string $body, DOMElement $group, DOMXPath $xpath): DateTimeImmutable
     {
         if (preg_match('/^([A-Za-z]+) (\d{4})(?:\s*[-–]\s*[A-Za-z]+ \d{4})?$/D', $heading, $match)) {
             $parsed = DateTimeImmutable::createFromFormat('!F Y', $match[1].' '.$match[2], $zone);
@@ -184,6 +185,61 @@ final class ArtsCultureTrustCalendar
                 $year = (int) $current->format('Y') + ($month < (int) $current->format('n') ? 1 : 0);
 
                 return $current->setDate($year, $month, 1);
+            }
+        }
+        // At the turn of the year, the publisher sometimes removes the year
+        // from the first grid heading. Its own server-rendered show data still
+        // states full dates. Require an exact production route and day match
+        // to an actual visible card before using that year; never derive it
+        // from today's date or an image filename.
+        if ($current === null && preg_match('/^[A-Za-z]+$/D', $heading)) {
+            $embedded = str_replace('\\"', '"', $body);
+            preg_match_all('~"eventRoute":"(/whats-on/productions/[a-z0-9-]+)","name":"[^"]{1,200}","startDate":"(\d{4}-\d{2}-\d{2})T~i',
+                $embedded, $matches, PREG_SET_ORDER);
+            $datesByRoute = [];
+            foreach ($matches as $match) {
+                $datesByRoute[$match[1]][] = $match[2];
+            }
+            $years = [];
+            $days = $xpath->query('.//div['.$this->hasClass('event-calendar-grid-day').']', $group);
+            if ($days === false) {
+                throw new RuntimeException('The official theatre calendar day grid is invalid.');
+            }
+            foreach ($days as $dayNode) {
+                $spans = $xpath->query('.//div['.$this->hasClass('event-calendar-grid-day-header').']//span['.$this->hasClass('calendar-grid-days').']', $dayNode);
+                if ($spans === false || $spans->length < 1) {
+                    continue;
+                }
+                $number = trim((string) $spans->item($spans->length - 1)?->textContent);
+                if (! ctype_digit($number)) {
+                    continue;
+                }
+                $weekday = $spans->length > 1 ? trim((string) $spans->item(0)?->textContent) : '';
+                $links = $xpath->query('.//article['.$this->hasClass('event-calendar-grid-card').']//a[@href and @data-venue-slug="his-majestys-theatre"]', $dayNode);
+                if ($links === false) {
+                    continue;
+                }
+                foreach ($links as $link) {
+                    $url = (string) $link->getAttribute('href');
+                    if (! preg_match('~^https://www\.artsculturetrust\.wa\.gov\.au(/whats-on/productions/[a-z0-9-]+)/?$~iD', $url, $route)) {
+                        continue;
+                    }
+                    foreach ($datesByRoute[$route[1]] ?? [] as $date) {
+                        $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date, $zone);
+                        if ($parsed && $parsed->format('Y-m-d') === $date
+                            && $parsed->format('F') === $heading
+                            && (int) $parsed->format('j') === (int) $number
+                            && ($weekday === '' || strcasecmp($weekday, $parsed->format('l')) === 0)) {
+                            $years[$parsed->format('Y')] = true;
+                        }
+                    }
+                }
+            }
+            if (count($years) === 1) {
+                $month = DateTimeImmutable::createFromFormat('!F Y', $heading.' '.array_key_first($years), $zone);
+                if ($month && $month->format('F Y') === $heading.' '.array_key_first($years)) {
+                    return $month;
+                }
             }
         }
         throw new RuntimeException('The official theatre calendar month heading needs review.');
