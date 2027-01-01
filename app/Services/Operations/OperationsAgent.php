@@ -136,6 +136,16 @@ final class OperationsAgent
     }
     $lines[]='Priority-market verified candidate yield in seven days: '.($markets?implode('; ',$markets):'no priority markets configured').'. These are verification outcomes, not 24-hour healthy-source counts; low sample sizes need more observation.';
    }
+   if(is_array($f['search_lane_yield_7d']??null) && $f['search_lane_yield_7d']!==[]){
+    $lanes=[];
+    foreach($f['search_lane_yield_7d'] as $lane=>$yield){
+     if(!is_array($yield)||!($lane==='text'||preg_match('/^type:Q\d+$/D',(string)$lane)))continue;
+     $lanes[]=$lane.' '.(int)($yield['verified_candidates']??0).'/'.(int)($yield['checked']??0)
+      .' verified, '.(int)($yield['imported_events']??0).' events'
+      .((int)($yield['converted_later']??0)>0?', +'.(int)$yield['converted_later'].' later':'');
+    }
+    if($lanes)$lines[]='Seven-day discovery search-lane outcomes: '.implode('; ',$lanes).'. Missing lane data predates tracking; candidates still require current official-source checks.';
+   }
   }
   if(is_array($t['measurement_gap']??null))$lines[]='Measurement gap: temporary traffic counters reset at '.($t['measurement_gap']['at']??'unknown time').'. At least '.(int)($t['measurement_gap']['last_observed_today_visits']??0).' estimated visits were observed before the reset; current cache counts are partial.';
   $jobs=[

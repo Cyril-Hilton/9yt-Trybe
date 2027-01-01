@@ -759,6 +759,7 @@ class VenueCalendarDiscovery
                 }
                 $venue = $this->venue($id, $entity, $country);
                 if ($venue) {
+                    $venue['discovery_lane'] = $typed ? 'type:'.$type : 'text';
                     $queue[] = $venue;
                 }
             }

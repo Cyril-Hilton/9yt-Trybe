@@ -265,7 +265,7 @@ final class CoverageMetrics
             return null;
         }
         $rows = DB::table('venue_calendar_candidates')->where('attempted_at', '>=', now()->subDays(7))
-            ->select(['host', 'status', 'review_reason', 'country_code', 'events_imported'])->cursor();
+            ->select(['host', 'status', 'review_reason', 'country_code', 'events_imported', 'provider_evidence'])->cursor();
         $funnel = ['checked_hosts' => 0, 'verified_candidates' => 0, 'imported_events' => 0,
             'subsequently_verified_hosts' => 0,
             'held_hosts' => 0, 'identity_holds' => 0, 'no_current_event_holds' => 0,
@@ -274,8 +274,17 @@ final class CoverageMetrics
         $verified = [];
         $priority = array_fill_keys((array) config('event_discovery.priority_country_codes', []),
             ['checked' => 0, 'verified_candidates' => 0, 'converted_later' => 0]);
+        $lanes = [];
         foreach ($rows as $row) {
             $funnel['checked_hosts']++;
+            $provider = json_decode((string) $row->provider_evidence, true);
+            $lane = is_array($provider) ? ($provider['discovery_lane'] ?? null) : null;
+            if (is_string($lane) && ($lane === 'text' || preg_match('/^type:Q\d+$/D', $lane))) {
+                $lanes[$lane] ??= ['checked' => 0, 'verified_candidates' => 0, 'converted_later' => 0, 'imported_events' => 0];
+                $lanes[$lane]['checked']++;
+            } else {
+                $lane = null;
+            }
             if (preg_match('/^[A-Z]{2}$/D', (string) $row->country_code)) {
                 $checked[$row->country_code] = true;
                 if (isset($priority[$row->country_code])) {
@@ -285,6 +294,10 @@ final class CoverageMetrics
             if ($row->status === 'verified') {
                 $funnel['verified_candidates']++;
                 $funnel['imported_events'] += max(0, (int) $row->events_imported);
+                if ($lane !== null) {
+                    $lanes[$lane]['verified_candidates']++;
+                    $lanes[$lane]['imported_events'] += max(0, (int) $row->events_imported);
+                }
                 if (isset($checked[$row->country_code])) {
                     $verified[$row->country_code] = true;
                 }
@@ -296,6 +309,9 @@ final class CoverageMetrics
             $host = preg_replace('/^www\./', '', strtolower((string) $row->host));
             if (isset($healthySourceHosts[$host])) {
                 $funnel['subsequently_verified_hosts']++;
+                if ($lane !== null) {
+                    $lanes[$lane]['converted_later']++;
+                }
                 if (isset($checked[$row->country_code])) {
                     $verified[$row->country_code] = true;
                 }
@@ -319,6 +335,7 @@ final class CoverageMetrics
         $funnel['countries_checked'] = count($checked);
         $funnel['countries_verified'] = count($verified);
         $funnel['priority_market_yield_7d'] = $priority;
+        $funnel['search_lane_yield_7d'] = $lanes;
 
         return $funnel;
     }

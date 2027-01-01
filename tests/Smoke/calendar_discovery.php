@@ -228,6 +228,8 @@ $assert(Artisan::call('events:discover-calendars') === 0, 'First automatic disco
 $health = Cache::get(VenueCalendarDiscovery::HEALTH_KEY);
 $assert($health['attempted'] === 2 && $health['verified_sources'] === 1 && $health['events_imported'] === 1 && $health['held_for_review'] === 1, 'Discovery did not execute the verified import and quiet review actions.');
 $assert(DB::table('venue_calendar_candidates')->count() === 2 && DB::table('venue_calendar_candidates')->where('status', 'needs_review')->count() === 1, 'Candidate attempts or uncertain identity were not durably recorded.');
+$firstProviderEvidence = json_decode((string) DB::table('venue_calendar_candidates')->where('provider_item', 'Q100')->value('provider_evidence'), true);
+$assert(($firstProviderEvidence['discovery_lane'] ?? null) === 'text', 'Discovery lost the search lane before candidate verification.');
 $event = Event::firstOrFail();
 $assert($event->status === 'approved' && $event->country_code === 'US' && $event->city === 'Cambridge' && $event->timezone === '-05:00', 'Verified source lost factual country/city/announced offset or was not published.');
 $assert($event->start_date->copy()->setTimezone($event->timezone)->format('H:i') === '20:00' && $event->external_ticket_url === 'https://tickets.example.com/official-one', 'Announced clock time or official booking URL was changed.');

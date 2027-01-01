@@ -176,11 +176,14 @@ $conversionMetrics['coverage']['discovery_funnel_7d'] = ['checked_hosts' => 50,
     'verified_candidates' => 3, 'held_hosts' => 47, 'identity_holds' => 20,
     'no_current_event_holds' => 12,
     'priority_market_yield_7d' => ['GH' => ['checked' => 10, 'verified_candidates' => 2, 'converted_later' => 1],
-        'US' => ['checked' => 20, 'verified_candidates' => 1, 'converted_later' => 0]]];
+        'US' => ['checked' => 20, 'verified_candidates' => 1, 'converted_later' => 0]],
+    'search_lane_yield_7d' => ['text' => ['checked' => 30, 'verified_candidates' => 2, 'converted_later' => 1, 'imported_events' => 14],
+        'type:Q8719053' => ['checked' => 20, 'verified_candidates' => 1, 'converted_later' => 0, 'imported_events' => 3]]];
 $conversionProgress = app(\App\Services\Operations\OperationsAgent::class)->dailyProgress($conversionMetrics);
 $check(str_contains($conversionProgress, 'Seven-day venue discovery conversion: 3 verified candidates from 50 checked hosts; 47 held')
     && str_contains($conversionProgress, 'These are source leads, not additional active calendars.')
     && str_contains($conversionProgress, 'GH 2/10 +1 reviewed conversions; US 1/20')
+    && str_contains($conversionProgress, 'text 2/30 verified, 14 events, +1 later; type:Q8719053 1/20 verified, 3 events')
     && str_contains($conversionProgress, 'not 24-hour healthy-source counts'),
     'daily agent reports source conversion and holds without counting unverified leads');
 $check($metrics['coverage']['calendar_upgrade']['held'] === 1 && !str_contains(json_encode($metrics), 'private-key')
@@ -273,6 +276,33 @@ $app->instance(EventSourceFetcher::class, $fetcher);
 $check(Artisan::call('events:refresh-sources', ['--max-sources' => '2']) === 0 && $fetcher->requests === ['https://calendar.example.com/z-priority', 'https://calendar.example.com/a-old'], 'only an enabled known publisher is prioritized within the existing source limit');
 $fetcher->requests = [];
 $check(Artisan::call('events:refresh-sources',['--max-sources' => '2']) === 0 && $fetcher->requests[0] === 'https://calendar.example.com/b-old', 'a fresh priority source cannot starve the oldest unattempted source');
+Schema::create('venue_calendar_candidates', function (Blueprint $t) {
+    $t->string('host');
+    $t->string('status');
+    $t->text('review_reason')->nullable();
+    $t->string('country_code');
+    $t->unsignedInteger('events_imported')->default(0);
+    $t->dateTime('attempted_at');
+    $t->text('provider_evidence');
+});
+foreach ([
+    ['host' => 'fresh.example.com', 'status' => 'verified', 'events_imported' => 4, 'lane' => 'text'],
+    ['host' => 'held.example.com', 'status' => 'needs_review', 'events_imported' => 0, 'lane' => 'type:Q8719053'],
+    ['host' => 'converted.example.com', 'status' => 'needs_review', 'events_imported' => 0, 'lane' => 'type:Q8719053'],
+] as $row) {
+    DB::table('venue_calendar_candidates')->insert(['host' => $row['host'], 'status' => $row['status'],
+        'review_reason' => $row['status'] === 'verified' ? null : 'No complete, upcoming venue-bound Event announcements were verified.',
+        'country_code' => 'US', 'events_imported' => $row['events_imported'], 'attempted_at' => now(),
+        'provider_evidence' => json_encode(['discovery_lane' => $row['lane']])]);
+}
+$laneFunnel = (new ReflectionMethod(CoverageMetrics::class, 'discoveryFunnel'))
+    ->invoke(app(CoverageMetrics::class), ['converted.example.com' => true]);
+$check($laneFunnel['search_lane_yield_7d']['text'] === ['checked' => 1, 'verified_candidates' => 1,
+    'converted_later' => 0, 'imported_events' => 4]
+    && $laneFunnel['search_lane_yield_7d']['type:Q8719053'] === ['checked' => 2, 'verified_candidates' => 0,
+        'converted_later' => 1, 'imported_events' => 0]
+    && $laneFunnel['verified_candidates'] === 1 && $laneFunnel['held_hosts'] === 1,
+    'Search-lane reporting counted a held candidate as verified or lost an independently converted host.');
 Mail::assertNothingSent();
 Mail::assertNothingQueued();
 Http::assertNothingSent();
