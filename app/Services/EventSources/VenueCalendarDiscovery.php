@@ -52,6 +52,10 @@ class VenueCalendarDiscovery
     // Revisit prior publisher-name holds only when the claimed name has them.
     private const FOLDED_VENUE_PAGE_REVISION = 34;
 
+    // A venue without a future announcement today may publish one later.
+    // Revisit that exact held cohort sparingly, never ahead of fresh markets.
+    private const EMPTY_CALENDAR_RECHECK_DAYS = 14;
+
     // An exact, independently named map result can replace an unnamed reverse
     // street on an official contact page. Recheck only old street holds once.
     private const VENUE_ADDRESS_PAGE_REVISION = 29;
@@ -118,7 +122,8 @@ class VenueCalendarDiscovery
             $priorRevision = is_array($priorEvidence) ? (int) ($priorEvidence['verifier_revision'] ?? 0) : 0;
             if (! $row || $row->status !== 'needs_review' || ! $venue
                 || ! $this->revisitableReason((string) $row->review_reason)
-                || $priorRevision >= $this->verifierRevision($venue, $row)) {
+                || ($priorRevision >= $this->verifierRevision($venue, $row)
+                    && ! $this->dueEmptyCalendarRecheck($row))) {
                 return [...$report, 'status' => 'host_not_retryable'];
             }
             // Use the ordinary candidate verifier, publication, quota and
@@ -137,6 +142,7 @@ class VenueCalendarDiscovery
         // the same daily reservation, independent address proof and verifier.
         $movedQueued = false;
         $microdataQueued = false;
+        $emptyCalendarQueued = false;
         if ($retryHost === null && $turn % 8 === 5
             && DB::table('venue_calendar_candidates')->whereDate('attempted_at', now()->toDateString())->count() < $limit) {
             $microdata = $this->repeatedMicrodataRetryBatch(1);
@@ -154,6 +160,16 @@ class VenueCalendarDiscovery
                 $queue = [...$moved, ...$queue];
                 $this->statePut(self::QUEUE_KEY, $queue);
                 $movedQueued = true;
+                $preferFresh = false;
+            }
+        }
+        if ($retryHost === null && $turn % 8 === 1
+            && DB::table('venue_calendar_candidates')->whereDate('attempted_at', now()->toDateString())->count() < $limit) {
+            $heldCalendar = $this->emptyCalendarRecheckBatch(1);
+            if ($heldCalendar !== []) {
+                $queue = [...$heldCalendar, ...$queue];
+                $this->statePut(self::QUEUE_KEY, $queue);
+                $emptyCalendarQueued = true;
                 $preferFresh = false;
             }
         }
@@ -181,7 +197,7 @@ class VenueCalendarDiscovery
         // Revisit one older official site on alternate runs even when the
         // fresh-country queue never becomes empty. Alternate identity holds
         // with incomplete calendar holds so parser improvements reach both.
-        if ($retryHost === null && $queue !== [] && $turn % 2 === 1 && ! $movedQueued && ! $microdataQueued
+        if ($retryHost === null && $queue !== [] && $turn % 2 === 1 && ! $movedQueued && ! $microdataQueued && ! $emptyCalendarQueued
             && DB::table('venue_calendar_candidates')->whereDate('attempted_at', now()->toDateString())->count() < $limit) {
             $reviewRetry = $this->staleProbeBatch(1);
             if ($reviewRetry === []) {
@@ -210,6 +226,12 @@ class VenueCalendarDiscovery
                 // Transient host failures must get a bounded second chance.
                 // A moving provider cursor otherwise never revisits them.
                 $queue = $this->transientRetryBatch(min(2, $maximum - $report['attempted']));
+                if ($queue !== []) {
+                    $this->statePut(self::QUEUE_KEY, $queue);
+                }
+            }
+            if ($queue === [] && ! $preferFresh && $turn % 8 === 1) {
+                $queue = $this->emptyCalendarRecheckBatch(1);
                 if ($queue !== []) {
                     $this->statePut(self::QUEUE_KEY, $queue);
                 }
@@ -278,6 +300,8 @@ class VenueCalendarDiscovery
             $revisionRetry = $previous && $previous->status === 'needs_review'
                 && $this->revisitableReason((string) $previous->review_reason)
                 && (int) (json_decode((string) $previous->provider_evidence, true)['verifier_revision'] ?? 0) < $targetRevision;
+            $calendarRecheck = $previous && $previous->status === 'needs_review'
+                && $this->dueEmptyCalendarRecheck($previous);
             $oldIdentityRetry = $revisionRetry
                 && str_starts_with((string) $previous->review_reason, 'Structured venue name, country and coordinates');
             // The durable pending queue can contain pre-upgrade English-only
@@ -304,12 +328,12 @@ class VenueCalendarDiscovery
                     break;
                 }
             }
-            if ($known && ($revisionRetry || $abandonedProbe)) {
+            if ($known && ($revisionRetry || $calendarRecheck || $abandonedProbe)) {
                 DB::table('venue_calendar_candidates')->where('id', $previous->id)->update([
                     'status' => 'needs_review', 'review_reason' => 'Official host is already registered as an event source.', 'updated_at' => now(),
                 ]);
             }
-            if ($known || ($previous && ! $transient && ! $revisionRetry && ! $abandonedProbe)) {
+            if ($known || ($previous && ! $transient && ! $revisionRetry && ! $calendarRecheck && ! $abandonedProbe)) {
                 $report['already_known_hosts']++;
 
                 continue;
@@ -317,7 +341,7 @@ class VenueCalendarDiscovery
             // Reservation precedes all host probes, so failures and crashes still consume the quota.
             $attributes = ['provider_item' => $venue['id'], 'official_url' => $venue['website'], 'country_code' => $venue['country_code'], 'status' => 'probing',
                 'attempted_at' => now(), 'provider_evidence' => json_encode([...$venue, 'verifier_revision' => $targetRevision], JSON_THROW_ON_ERROR), 'review_reason' => null, 'updated_at' => now()];
-            if ($transient || $revisionRetry || $abandonedProbe) {
+            if ($transient || $revisionRetry || $calendarRecheck || $abandonedProbe) {
                 $candidate = $previous->id;
                 DB::table('venue_calendar_candidates')->where('id', $candidate)->update($attributes);
             } else {
@@ -401,6 +425,32 @@ class VenueCalendarDiscovery
 
         return is_string($name) && mb_strlen(VerifiedVenueIdentity::name($name)) >= 8
             && VerifiedVenueIdentity::foldedName($name) !== VerifiedVenueIdentity::name($name);
+    }
+
+    private function dueEmptyCalendarRecheck(object $row): bool
+    {
+        return $row->review_reason === 'No complete, upcoming venue-bound Event announcements were verified.'
+            && $row->attempted_at < now()->subDays(self::EMPTY_CALENDAR_RECHECK_DAYS)->toDateTimeString();
+    }
+
+    private function emptyCalendarRecheckBatch(int $maximum): array
+    {
+        if ($maximum < 1) {
+            return [];
+        }
+        $rows = DB::table('venue_calendar_candidates')->where('status', 'needs_review')
+            ->where('review_reason', 'No complete, upcoming venue-bound Event announcements were verified.')
+            ->where('attempted_at', '<', now()->subDays(self::EMPTY_CALENDAR_RECHECK_DAYS)->toDateTimeString())
+            ->orderBy('attempted_at')->limit(min(10, $maximum))->get();
+        $venues = [];
+        foreach ($rows as $row) {
+            $venue = $this->storedVenue($row);
+            if ($venue !== null) {
+                $venues[] = $venue;
+            }
+        }
+
+        return $venues;
     }
 
     private function identityRetryBatch(int $maximum, bool $identityOnly = false): array

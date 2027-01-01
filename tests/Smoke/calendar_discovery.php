@@ -1159,6 +1159,34 @@ $assert(! collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50, t
     ->contains(fn ($venue) => $venue['id'] === 'Q1290'),
     'A folded venue-page retry was selected again after its verifier revision completed.');
 DB::table('venue_calendar_candidates')->where('host', 'folded-venue.example.com')->delete();
+$emptyReason = 'No complete, upcoming venue-bound Event announcements were verified.';
+$oldEmptyVenue = [...$publisherHeadingVenue, 'id' => 'Q1291', 'name' => 'Old Empty Calendar',
+    'website' => 'https://empty-calendar-old.example.com/'];
+$recentEmptyVenue = [...$oldEmptyVenue, 'id' => 'Q1292',
+    'website' => 'https://empty-calendar-recent.example.com/'];
+foreach ([[$oldEmptyVenue, now()->subDays(15)], [$recentEmptyVenue, now()->subDays(13)]] as [$venue, $attempted]) {
+    DB::table('venue_calendar_candidates')->insert(['host' => parse_url($venue['website'], PHP_URL_HOST),
+        'provider_item' => $venue['id'], 'official_url' => $venue['website'],
+        'country_code' => 'US', 'status' => 'needs_review', 'attempted_at' => $attempted,
+        'provider_evidence' => json_encode([...$venue, 'verifier_revision' => 27], JSON_THROW_ON_ERROR),
+        'review_reason' => $emptyReason, 'created_at' => $attempted, 'updated_at' => $attempted]);
+}
+$emptyRetry = new ReflectionMethod(VenueCalendarDiscovery::class, 'emptyCalendarRecheckBatch');
+$eligibleEmpty = collect($emptyRetry->invoke(app(VenueCalendarDiscovery::class), 10));
+$assert($eligibleEmpty->contains(fn ($venue) => $venue['id'] === 'Q1291')
+    && ! $eligibleEmpty->contains(fn ($venue) => $venue['id'] === 'Q1292'),
+    'The sparse empty-calendar retry did not respect its age threshold.');
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn () => Http::response('<html><title>Still no announcements</title></html>'));
+$emptyReport = app(VenueCalendarDiscovery::class)->run(1, 10, 'empty-calendar-old.example.com');
+$assert($emptyReport['attempted'] === 1 && $emptyReport['verified_sources'] === 0
+    && DB::table('venue_calendar_candidates')->where('host', 'empty-calendar-old.example.com')
+        ->where('status', 'needs_review')->whereDate('attempted_at', now()->toDateString())->exists()
+    && collect($emptyRetry->invoke(app(VenueCalendarDiscovery::class), 10))->isEmpty(),
+    'A due empty calendar was not rechecked through the normal verifier or was immediately requeued.');
+DB::table('venue_calendar_candidates')->whereIn('host',
+    ['empty-calendar-old.example.com', 'empty-calendar-recent.example.com'])->delete();
 $oldMoveVenue = [...$addressRetryVenue, 'id' => 'Q291', 'website' => 'https://old-redirect.example.com/'];
 $oldMoveReason = 'Canonical redirect leaves the claimed official host.';
 DB::table('venue_calendar_candidates')->insert(['host' => 'old-redirect.example.com',
