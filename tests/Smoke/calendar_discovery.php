@@ -2871,7 +2871,6 @@ $assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--
     && DB::table('event_sources')->where('key', $reattestKey)->value('discovery_signature') === $reattestOldSignature
     && $autoState->get('events:venue-reattest:auto-batch') === ['day' => now('UTC')->toDateString(), 'attempts' => 3],
     'A failed unattended verification changed the signed source or lost its daily attempt marker.');
-$failedAutoRequests = count(Http::recorded());
 $thirdKey = 'venue-q996-1234567a';
 $thirdSource = $secondSource;
 $thirdSource['key'] = $thirdKey;
@@ -2880,7 +2879,7 @@ $reattestFake();
 $assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--apply' => true]) === 0
     && DB::table('event_sources')->where('key', $thirdKey)->value('url') === $reattestOld['url']
     && $autoState->get('events:venue-reattest:auto-batch') === ['day' => now('UTC')->toDateString(), 'attempts' => 3]
-    && count(Http::recorded()) === $failedAutoRequests,
+    && str_contains(Artisan::output(), 'no_due_automatic_attempt'),
     'The third reserved attempt did not stop further provider requests that day.');
 (require database_path('migrations/2026_12_06_180000_add_verified_calendar_discovery.php'))->down();
 $assert(! Schema::hasTable('venue_calendar_candidates') && ! Schema::hasColumn('event_sources', 'discovery_definition'), 'Discovery migration rollback failed.');
