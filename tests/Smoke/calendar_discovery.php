@@ -306,12 +306,18 @@ $queuedMail->setAccessible(true);
 $assert($sentMail->getValue($mailFake) === [] && $queuedMail->getValue($mailFake) === [],
     'Synthetic discovery unexpectedly sent or queued mail.');
 $checks++;
+config(['event_discovery.priority_country_codes' => ['US']]);
 $metrics = app(App\Services\Operations\CoverageMetrics::class)->collect();
 $assert($metrics['coverage']['automatic_sources'] === 1 && $metrics['coverage']['discovery']['new_verified_sources_today'] === 1 && $metrics['coverage']['discovery']['events_imported_today'] === 1, 'Coverage reporting omitted verified database sources or actual completed discovery actions.');
 $funnel = $metrics['coverage']['discovery_funnel_7d'];
 $assert($funnel['checked_hosts'] === 3 && $funnel['verified_candidates'] === 1 && $funnel['held_hosts'] === 2
     && $funnel['countries_checked'] === 1 && $funnel['countries_verified'] === 1,
     'Seven-day venue discovery funnel miscounted checked, verified, or held hosts.');
+$assert($funnel['priority_market_yield_7d']['US']['checked'] === 3
+    && $funnel['priority_market_yield_7d']['US']['verified_candidates'] === 1
+    && $funnel['priority_market_yield_7d']['US']['converted_later'] === 0,
+    'Priority-market yield counted held candidates as verified or omitted checked hosts.');
+config(['event_discovery.priority_country_codes' => []]);
 $assert(!str_contains(json_encode($metrics), 'official.example.com') && !str_contains(json_encode($metrics), 'Verified Club'), 'Aggregate coverage exposed source records instead of counts.');
 $retryVenue = ['id' => 'Q200', 'name' => 'Verified Club', 'aliases' => [], 'website' => 'https://retry.example.com/',
     'country_code' => 'US', 'country_name' => 'United States', 'latitude' => 42.37, 'longitude' => -71.12];

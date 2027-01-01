@@ -272,16 +272,24 @@ final class CoverageMetrics
             'unreachable_or_blocked_holds' => 0, 'other_holds' => 0, 'countries_checked' => 0, 'countries_verified' => 0];
         $checked = [];
         $verified = [];
+        $priority = array_fill_keys((array) config('event_discovery.priority_country_codes', []),
+            ['checked' => 0, 'verified_candidates' => 0, 'converted_later' => 0]);
         foreach ($rows as $row) {
             $funnel['checked_hosts']++;
             if (preg_match('/^[A-Z]{2}$/D', (string) $row->country_code)) {
                 $checked[$row->country_code] = true;
+                if (isset($priority[$row->country_code])) {
+                    $priority[$row->country_code]['checked']++;
+                }
             }
             if ($row->status === 'verified') {
                 $funnel['verified_candidates']++;
                 $funnel['imported_events'] += max(0, (int) $row->events_imported);
                 if (isset($checked[$row->country_code])) {
                     $verified[$row->country_code] = true;
+                }
+                if (isset($priority[$row->country_code])) {
+                    $priority[$row->country_code]['verified_candidates']++;
                 }
                 continue;
             }
@@ -290,6 +298,9 @@ final class CoverageMetrics
                 $funnel['subsequently_verified_hosts']++;
                 if (isset($checked[$row->country_code])) {
                     $verified[$row->country_code] = true;
+                }
+                if (isset($priority[$row->country_code])) {
+                    $priority[$row->country_code]['converted_later']++;
                 }
                 continue;
             }
@@ -307,6 +318,7 @@ final class CoverageMetrics
         }
         $funnel['countries_checked'] = count($checked);
         $funnel['countries_verified'] = count($verified);
+        $funnel['priority_market_yield_7d'] = $priority;
 
         return $funnel;
     }

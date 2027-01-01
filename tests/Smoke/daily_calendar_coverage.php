@@ -174,10 +174,14 @@ $check(str_contains($dailyProgress, 'Latest official iCalendar discovery: 2 site
 $conversionMetrics = $metrics;
 $conversionMetrics['coverage']['discovery_funnel_7d'] = ['checked_hosts' => 50,
     'verified_candidates' => 3, 'held_hosts' => 47, 'identity_holds' => 20,
-    'no_current_event_holds' => 12];
+    'no_current_event_holds' => 12,
+    'priority_market_yield_7d' => ['GH' => ['checked' => 10, 'verified_candidates' => 2, 'converted_later' => 1],
+        'US' => ['checked' => 20, 'verified_candidates' => 1, 'converted_later' => 0]]];
 $conversionProgress = app(\App\Services\Operations\OperationsAgent::class)->dailyProgress($conversionMetrics);
 $check(str_contains($conversionProgress, 'Seven-day venue discovery conversion: 3 verified candidates from 50 checked hosts; 47 held')
-    && str_contains($conversionProgress, 'These are source leads, not additional active calendars.'),
+    && str_contains($conversionProgress, 'These are source leads, not additional active calendars.')
+    && str_contains($conversionProgress, 'GH 2/10 +1 reviewed conversions; US 1/20')
+    && str_contains($conversionProgress, 'not 24-hour healthy-source counts'),
     'daily agent reports source conversion and holds without counting unverified leads');
 $check($metrics['coverage']['calendar_upgrade']['held'] === 1 && !str_contains(json_encode($metrics), 'private-key')
     && (bool) array_filter($lines, fn ($line) => str_contains($line, 'left unchanged')),

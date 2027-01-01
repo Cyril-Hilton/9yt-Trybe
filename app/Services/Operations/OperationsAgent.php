@@ -127,6 +127,15 @@ final class OperationsAgent
   if(is_array($c['discovery_funnel_7d']??null)){
    $f=$c['discovery_funnel_7d'];
    $lines[]='Seven-day venue discovery conversion: '.($f['verified_candidates']??0).' verified candidates from '.($f['checked_hosts']??0).' checked hosts; '.($f['held_hosts']??0).' held, including '.($f['identity_holds']??0).' venue-identity holds and '.($f['no_current_event_holds']??0).' without a complete upcoming event. These are source leads, not additional active calendars.';
+   if(is_array($f['priority_market_yield_7d']??null)){
+    $markets=[];
+    foreach($f['priority_market_yield_7d'] as $country=>$yield){
+     if(!preg_match('/^[A-Z]{2}$/D',(string)$country)||!is_array($yield))continue;
+     $markets[]=$country.' '.(int)($yield['verified_candidates']??0).'/'.(int)($yield['checked']??0)
+      .((int)($yield['converted_later']??0)>0?' +'.(int)$yield['converted_later'].' reviewed conversions':'');
+    }
+    $lines[]='Priority-market verified candidate yield in seven days: '.($markets?implode('; ',$markets):'no priority markets configured').'. These are verification outcomes, not 24-hour healthy-source counts; low sample sizes need more observation.';
+   }
   }
   if(is_array($t['measurement_gap']??null))$lines[]='Measurement gap: temporary traffic counters reset at '.($t['measurement_gap']['at']??'unknown time').'. At least '.(int)($t['measurement_gap']['last_observed_today_visits']??0).' estimated visits were observed before the reset; current cache counts are partial.';
   $jobs=[
