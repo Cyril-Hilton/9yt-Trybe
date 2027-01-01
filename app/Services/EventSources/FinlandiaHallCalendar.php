@@ -96,7 +96,8 @@ final class FinlandiaHallCalendar
                 || ! is_string($art)
                 || ! preg_match('~^https://www\.finlandiatalo\.fi/wp-content/uploads/[12][0-9]{3}/(?:0[1-9]|1[0-2])/[A-Za-z0-9._%/-]{1,240}\.(?:jpe?g|png|webp)$~iD', $art)
                 || ! EventArtwork::isSpecific($art)) {
-                throw new RuntimeException('The official event identity, local time or artwork needs review.');
+                $this->issues[] = 'An event detail lacks matching venue, local time or specific artwork.';
+                return [];
             }
             $this->urls->validate($art, [self::HOST]);
             return [[

@@ -57,10 +57,16 @@ if ($staleYear->parse(str_replace('Verified Show', 'Verified Show 2026', $html),
     throw new RuntimeException('A conflicting title year was not held for review.');
 }
 foreach ([
-    [$url, str_replace('klo 19.00', 'klo 18.00', $html)],
-    [$url, str_replace('Mannerheimintie 13e', 'Wrong Street', $html)],
-    ['https://unrelated.example/events/verified-show/', $html],
-] as [$candidate, $body]) {
+    str_replace('klo 19.00', 'klo 18.00', $html),
+    str_replace('Mannerheimintie 13e', 'Wrong Street', $html),
+    str_replace('verified-show-poster.webp', 'generic-logo.webp', $html),
+] as $body) {
+    $held = app(FinlandiaHallCalendar::class);
+    if ($held->parse($body, $url, $defaults) !== [] || count($held->reviewIssues()) !== 1) {
+        throw new RuntimeException('A mismatched Finlandia event was not held for review.');
+    }
+}
+foreach ([['https://unrelated.example/events/verified-show/', $html]] as [$candidate, $body]) {
     try {
         app(FinlandiaHallCalendar::class)->parse($body, $candidate, $defaults);
         throw new RuntimeException('An altered Finlandia Hall show was accepted.');
