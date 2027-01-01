@@ -437,6 +437,24 @@ $assert(Artisan::call($job) === 0
     && EventSource::where('key', 'a-priority-many')->firstOrFail()->last_succeeded_at->toDateTimeString() === '2026-12-06 13:30:00'
     && EventSource::where('key', 'like', 'b-priority-fast-%')->count() === 9,
     'A stale completed source did not finish its saved cycle beside the fair rotation.');
+foreach (['c-partial-one', 'd-partial-two'] as $offset => $key) {
+    $priorityDefinitions[$key] = [...$definition,
+        'pages' => array_map(static fn ($index) => 'https://calendar.example.com/'.$key.'/'.$index, range(1, 8))];
+    config(['event_sources.sources' => $priorityDefinitions]);
+    Carbon::setTestNow('2026-12-06 13:3'.($offset + 1).':00 UTC');
+    CarbonImmutable::setTestNow(Carbon::now());
+    $assert(Artisan::call($job, ['--source' => $key]) === 0
+        && Cache::get('events:source-refresh:'.hash('sha256', $key))['next_page'] === 3,
+        'A due partial source did not retain its next verified page.');
+}
+$beforePartialRotation = count($priorityFetcher->urls);
+Carbon::setTestNow('2026-12-06 13:38:00 UTC');
+CarbonImmutable::setTestNow(Carbon::now());
+$assert(Artisan::call($job) === 0
+    && in_array('https://calendar.example.com/c-partial-one/4', array_slice($priorityFetcher->urls, $beforePartialRotation), true)
+    && in_array('https://calendar.example.com/d-partial-two/4', array_slice($priorityFetcher->urls, $beforePartialRotation), true)
+    && EventSource::where('key', 'like', 'b-priority-fast-%')->count() === 11,
+    'Two due multi-page sources did not resume alongside the fair rotation.');
 $app->instance(EventSourceFetcher::class, $realFetcher);
 $heldLock = Cache::lock('events:refresh-sources', 90);
 $heldLock->get();

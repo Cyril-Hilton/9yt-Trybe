@@ -196,10 +196,11 @@ class RefreshEventSources extends Command
         usort($keys, fn ($left, $right) => [($lastFetched[$left] ?? 0), $left] <=> [($lastFetched[$right] ?? 0), $right]);
 
         // A long index may need several bounded passes to complete. Reserve
-        // one slot for a saved, due partial cycle before its first success or
-        // when its previous completed refresh is at least twelve hours old.
-        // The remaining slots keep oldest-attempt fairness.
+        // at most half the batch (and no more than two slots) for due partial
+        // cycles before their first success or after twelve hours. Keep the
+        // remaining slots in oldest-attempt order so other feeds still rotate.
         if ($limit > 1) {
+            $partialKeys = [];
             foreach ($keys as $key) {
                 $source = $sourceRows->get($key);
                 if (! $source || ! $source->last_fetched_at
@@ -213,8 +214,13 @@ class RefreshEventSources extends Command
                     || ($progress['next_page'] ?? 0) >= count($progress['pages'])) {
                     continue;
                 }
-                $keys = [$key, ...array_values(array_diff($keys, [$key]))];
-                break;
+                $partialKeys[] = $key;
+                if (count($partialKeys) >= min(2, intdiv($limit, 2))) {
+                    break;
+                }
+            }
+            if ($partialKeys !== []) {
+                $keys = [...$partialKeys, ...array_values(array_diff($keys, $partialKeys))];
             }
         }
 
