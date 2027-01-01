@@ -110,7 +110,7 @@ final class GamSantiagoCalendar
     private function cards(string $html): array
     {
         if (strlen($html) > EventSourceFetcher::MAX_BYTES
-            || ! str_contains($html, '<title>Festival Internacional Teatro a Mil 2027')
+            || ! preg_match('~<title>(?:Festival Internacional Teatro a Mil 2027(?: \| GAM)?|GAM \| Festival Internacional Teatro a Mil 2027)</title>~', $html)
             || ! preg_match_all('~<article class="g-card g-card--box">(.*?)</article>~s', $html, $matches)) {
             throw new RuntimeException('GAM official festival index changed.');
         }

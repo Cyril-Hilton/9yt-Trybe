@@ -62,6 +62,18 @@ if (count($rows) !== 1 || $rows[0]['source_url'] !== $url
     || $rows[0]['artwork_url'] !== $artwork) {
     throw new RuntimeException('GAM first timed session or artwork did not join.');
 }
+$publisherPrefixedIndex = str_replace('<title>Festival Internacional Teatro a Mil 2027 | GAM</title>',
+    '<title>GAM | Festival Internacional Teatro a Mil 2027</title>', $index);
+if (count($adapter->fromPages($publisherPrefixedIndex, [$url => $detail($event)], $now)) !== 1) {
+    throw new RuntimeException('An exact official GAM festival title with publisher prefix was rejected.');
+}
+try {
+    $adapter->fromPages(str_replace('Festival Internacional Teatro a Mil 2027',
+        'Unrelated festival 2027', $publisherPrefixedIndex), [$url => $detail($event)], $now);
+    throw new RuntimeException('An unrelated publisher title was accepted as the reviewed festival.');
+} catch (RuntimeException $error) {
+    if (! str_contains($error->getMessage(), 'GAM official festival index changed')) throw $error;
+}
 $normalized = app(AnnouncedEventNormalizer::class)->normalize($rows[0], $definition);
 if ($normalized['country_code'] !== 'CL' || $normalized['city'] !== 'Santiago'
     || $normalized['time_to_be_confirmed'] || $normalized['end_time_to_be_confirmed']) {
