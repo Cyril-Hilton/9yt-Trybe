@@ -18,6 +18,12 @@ class VerifiedVenueIdentity
         return self::name(Str::ascii($name));
     }
 
+    /** Treat the complete theater/theatre spelling as the same venue name. */
+    public static function theaterSpellingName(string $name): string
+    {
+        return str_replace('theatre', 'theater', self::name($name));
+    }
+
     /** Accept a publisher's reordered full venue name, but never a generic partial token match. */
     public static function reorderedNameMatches(string $publisherName, string $claimedName): bool
     {
@@ -68,10 +74,9 @@ class VerifiedVenueIdentity
         // A publisher can spell the exact same hall "theater" on one page
         // and "theatre" on another. Compare the complete normalized name;
         // a shared token or an approximate name is still insufficient.
-        $theaterSpelling = static fn (string $name): string => str_replace('theatre', 'theater', $name);
         $nameMatched = in_array($venueName, $verifiedNames, true)
-            || ($venueName !== '' && in_array($theaterSpelling($venueName),
-                array_map($theaterSpelling, $verifiedNames), true))
+            || ($venueName !== '' && in_array(self::theaterSpellingName($venueName),
+                array_map([self::class, 'theaterSpellingName'], $verifiedNames), true))
             || ($venueName !== '' && in_array(self::foldedName($row['venue_name']),
                 array_map([self::class, 'foldedName'], $verifiedNames), true));
         if (($row['location_type'] ?? 'venue') !== 'venue' || ! is_string($row['venue_name'] ?? null)

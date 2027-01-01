@@ -52,6 +52,10 @@ class VenueCalendarDiscovery
     // Revisit prior publisher-name holds only when the claimed name has them.
     private const FOLDED_VENUE_PAGE_REVISION = 34;
 
+    // Recheck only theater/theatre publisher-name holds after the spelling
+    // proof became usable with the same independent full-address gate.
+    private const THEATER_SPELLING_REVISION = 35;
+
     // A venue without a future announcement today may publish one later.
     // Revisit that exact held cohort sparingly, never ahead of fresh markets.
     private const EMPTY_CALENDAR_RECHECK_DAYS = 14;
@@ -401,6 +405,10 @@ class VenueCalendarDiscovery
             return self::OFFICIAL_HOST_MOVE_REVISION;
         }
         if ($previous && str_contains((string) $previous->review_reason, 'publisher_name')
+            && preg_match('/theat(?:er|re)/i', (string) ($venue['name'] ?? ''))) {
+            return self::THEATER_SPELLING_REVISION;
+        }
+        if ($previous && str_contains((string) $previous->review_reason, 'publisher_name')
             && $this->foldedVenueNameChanges($venue)) {
             return self::FOLDED_VENUE_PAGE_REVISION;
         }
@@ -461,6 +469,7 @@ class VenueCalendarDiscovery
                 $query->where(function ($identity) {
                     $identity->where('review_reason', 'like', 'Structured venue name, country and coordinates%')
                         ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::FOLDED_VENUE_PAGE_REVISION.'%')
+                        ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::THEATER_SPELLING_REVISION.'%')
                         ->where(function ($revision) {
                             $revision->where(function ($street) {
                                 $street->where('review_reason', 'like', '%address_field_mismatch_street%')
@@ -511,6 +520,12 @@ class VenueCalendarDiscovery
                             ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::OFFICIAL_HOST_MOVE_REVISION.'%');
                     });
                 }
+                $query->orWhere(function ($theater) {
+                    $theater->where('review_reason', 'like', '%publisher_name%')
+                        ->where('attempted_at', '<', now()->subDay()->toDateTimeString())
+                        ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::THEATER_SPELLING_REVISION.'%')
+                        ->whereRaw("(lower(json_extract(provider_evidence, '$.name')) like '%theater%' or lower(json_extract(provider_evidence, '$.name')) like '%theatre%')");
+                });
             })
             // Existing calendar and stale-path retries remain first. Among
             // identity holds, try exact address mismatches before generic

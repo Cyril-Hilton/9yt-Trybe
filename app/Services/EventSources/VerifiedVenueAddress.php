@@ -59,8 +59,15 @@ class VerifiedVenueAddress
                 $withoutPageLabel = preg_replace('/^(?:home|contact|kontakt|about|faq|faqs|impressum)\s*[-–|:]\s*/iu', '', trim($heading));
                 foreach ([$venue['name'], ...($venue['aliases'] ?? [])] as $claimed) {
                     $name = VerifiedVenueIdentity::name((string) $claimed);
+                    $theaterName = VerifiedVenueIdentity::theaterSpellingName((string) $claimed);
+                    $theaterHeading = VerifiedVenueIdentity::theaterSpellingName($withoutPageLabel);
                     if ((mb_strlen($name) >= 6 && VerifiedVenueIdentity::name($withoutPageLabel) === $name)
                         || (mb_strlen($name) >= 8 && str_contains($candidate, $name))
+                        // Only the complete theater/theatre spelling changes;
+                        // the independent full address below is still required.
+                        || (mb_strlen($theaterName) >= 8
+                            && ($theaterName !== $name || $theaterHeading !== VerifiedVenueIdentity::name($withoutPageLabel))
+                            && str_contains($theaterHeading, $theaterName))
                         || VerifiedVenueIdentity::reorderedNameMatches($withoutPageLabel, (string) $claimed)
                         || VerifiedVenueIdentity::distinctiveNameTokenMatches($withoutPageLabel, (string) $claimed)) {
                         $matchedName = $venue['name'];

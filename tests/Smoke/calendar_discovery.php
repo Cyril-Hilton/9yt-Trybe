@@ -1139,6 +1139,25 @@ $assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $streetPageV
 $assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $publisherHeadingVenue,
     (object) ['review_reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: publisher_name.']) === 31,
     'An old publisher-name hold did not receive one exact-heading retry.');
+$theaterRetryVenue = [...$publisherHeadingVenue, 'id' => 'Q2291', 'name' => 'Lyric Theater',
+    'website' => 'https://theater-spelling.example.com/'];
+$theaterHoldReason = 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: publisher_name.';
+DB::table('venue_calendar_candidates')->insert(['host' => 'theater-spelling.example.com',
+    'provider_item' => $theaterRetryVenue['id'], 'official_url' => $theaterRetryVenue['website'],
+    'country_code' => 'US', 'status' => 'needs_review', 'attempted_at' => now()->subDays(2),
+    'provider_evidence' => json_encode([...$theaterRetryVenue, 'verifier_revision' => 31], JSON_THROW_ON_ERROR),
+    'review_reason' => $theaterHoldReason, 'created_at' => now()->subDays(2), 'updated_at' => now()->subDays(2)]);
+$assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $theaterRetryVenue,
+    (object) ['review_reason' => $theaterHoldReason]) === 35
+    && collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50, true))
+        ->contains(fn ($venue) => $venue['id'] === $theaterRetryVenue['id']),
+    'A previously held theater/theatre publisher-name claim was not selected for one strict retry.');
+DB::table('venue_calendar_candidates')->where('host', 'theater-spelling.example.com')->update([
+    'provider_evidence' => json_encode([...$theaterRetryVenue, 'verifier_revision' => 35], JSON_THROW_ON_ERROR)]);
+$assert(! collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50, true))
+    ->contains(fn ($venue) => $venue['id'] === $theaterRetryVenue['id']),
+    'A completed theater/theatre spelling retry remained in the daily queue.');
+DB::table('venue_calendar_candidates')->where('host', 'theater-spelling.example.com')->delete();
 $foldedVenue = [...$publisherHeadingVenue, 'id' => 'Q1290', 'name' => 'La Belle Électrique',
     'website' => 'https://folded-venue.example.com/'];
 $foldedReason = 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: publisher_name.';
@@ -2081,6 +2100,27 @@ $assert(($addressProof['city'] ?? null) === 'Groningen'
     && ($addressProof['verified_address']['postcode'] ?? null) === '9711 LV'
     && ($addressProof['document_url'] ?? null) === 'https://grand.example.com/',
     'A publisher name and rendered address were not independently corroborated.');
+$theaterVenue = ['id' => 'Q9999', 'name' => 'Lyric Theater', 'aliases' => [],
+    'website' => 'https://lyric.example.com/', 'country_code' => 'US', 'country_name' => 'United States',
+    'latitude' => 33.5151, 'longitude' => -86.8025];
+$theatrePage = '<html><head><title>Contact Us - The Lyric Theatre</title></head><body>'
+    .'<footer>1800 Third Avenue North, Birmingham, AL 35203</footer></body></html>';
+$theatreReverse = ['results' => [['country_code' => 'us', 'city' => 'Birmingham', 'postcode' => '35203',
+    'street' => 'Third Avenue North', 'housenumber' => '1800', 'lat' => 33.5151, 'lon' => -86.8025,
+    'distance' => 12, 'result_type' => 'building']]];
+Cache::forget('events:verified-venue-address:v1:'.hash('sha256', sprintf('%.5f,%.5f', 33.5151, -86.8025)));
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(fn () => Http::response($theatreReverse));
+$theatreProof = $addressVerifier->resolve($theatrePage, $theaterVenue,
+    $theaterVenue['website'], microtime(true) + 12);
+$assert(($theatreProof['verified_address']['housenumber'] ?? null) === '1800'
+    && ($theatreProof['verified_address']['postcode'] ?? null) === '35203',
+    'Theater/theatre spelling kept an otherwise fully corroborated venue on hold.');
+$assert($addressVerifier->resolve(str_replace('1800 Third', '1801 Third', $theatrePage),
+    $theaterVenue, $theaterVenue['website'], microtime(true) + 12) === null
+    && $addressVerifier->lastRejectionReason() === 'address_field_mismatch_housenumber',
+    'Theater/theatre spelling bypassed the independent house-number check.');
 $movedVenue = [...$addressVenue, 'id' => 'Q997', 'website' => 'https://old-grand.example.com/'];
 $movedPlace = ['@type' => 'MusicVenue', 'name' => 'Grand Theatre',
     'address' => ['@type' => 'PostalAddress', 'addressCountry' => 'NL',
