@@ -6,7 +6,6 @@ use App\Services\EventSources\EventSourceFetcher;
 use App\Services\EventSources\FilmhausSaarbrueckenCalendar;
 use App\Services\EventSources\PublicHostResolver;
 use Illuminate\Contracts\Console\Kernel;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
@@ -17,7 +16,9 @@ set_exception_handler(static function (Throwable $exception): void {
     exit(1);
 });
 config(['cache.default' => 'array']);
-Carbon::setTestNow('2026-12-31 20:00:00 UTC');
+$reference = new DateTimeImmutable('now', new DateTimeZone('Europe/Berlin'));
+$dateA = $reference->modify('+7 days')->setTime(17, 0);
+$dateB = $dateA->modify('+1 day')->setTime(20, 0);
 $definition = app(ConfiguredEventSources::class)->definition('filmhaus-saarbruecken-official');
 $defaults = [
     'timezone' => $definition['default_timezone'], 'country_code' => $definition['default_country_code'],
@@ -38,15 +39,15 @@ $screening = static fn (string $name, string $date, string $url): array => [
 ];
 $index = '<!doctype html><title>Filmhaus Saarbrücken Programm</title><script type="application/ld+json">'
     .json_encode([
-        $screening('We Are All Strangers', '2027-01-01T17:00:00+01:00', $filmA),
-        $screening('Mary Poppins', '2027-01-02T20:00:00+01:00', $filmB),
+        $screening('We Are All Strangers', $dateA->format(DATE_ATOM), $filmA),
+        $screening('Mary Poppins', $dateB->format(DATE_ATOM), $filmB),
     ], JSON_THROW_ON_ERROR).'</script>';
 $detail = static fn (string $title, string $image): string => '<!doctype html><title>'.$title.' – Filmhaus Saarbrücken</title>'
     .'<h1>'.$title.'</h1><div class="movie-stage__picture ratio"><img src="'.$image.'"></div>';
 $adapter = app(FilmhausSaarbrueckenCalendar::class);
 $rows = $adapter->fromPages($contact, $index, [$filmA => $posterA, $filmB => $posterB],
-    new DateTimeImmutable('2026-12-31T21:00:00+01:00'));
-if (count($rows) !== 2 || $rows[0]['start_date'] !== '2027-01-01T17:00:00+01:00'
+    $reference);
+if (count($rows) !== 2 || $rows[0]['start_date'] !== $dateA->format(DATE_ATOM)
     || $rows[1]['artwork_url'] !== $posterB || $rows[1]['venue_name'] !== 'Filmhaus Saarbrücken') {
     throw new RuntimeException('The film projection lost exact times, title or specific film artwork.');
 }
@@ -63,7 +64,7 @@ try {
 } catch (RuntimeException $exception) {
     if ($exception->getMessage() === 'A forged venue was accepted.') throw $exception;
 }
-if (count($adapter->fromPages($contact, $index, [$filmA => $posterA])) !== 1) {
+if (count($adapter->fromPages($contact, $index, [$filmA => $posterA], $reference)) !== 1) {
     throw new RuntimeException('A screening with no verified film poster was accepted.');
 }
 try {
