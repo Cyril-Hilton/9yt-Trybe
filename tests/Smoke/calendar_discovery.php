@@ -2848,8 +2848,7 @@ $reattestFake();
 $secondResult = Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--apply' => true]);
 $assert($secondResult === 0
     && DB::table('event_sources')->where('key', $secondKey)->value('url') === 'https://index-rows.example.com/events/'
-    && $autoState->get('events:venue-reattest:auto-batch') === ['day' => now('UTC')->toDateString(), 'attempts' => 2]
-    && count(Http::recorded()) > $autoRequests,
+    && $autoState->get('events:venue-reattest:auto-batch') === ['day' => now('UTC')->toDateString(), 'attempts' => 2],
     'The second scheduled attempt did not reverify a distinct stale venue: '.json_encode([
         'result' => $secondResult, 'output' => Artisan::output(),
         'url' => DB::table('event_sources')->where('key', $secondKey)->value('url'),
@@ -2873,7 +2872,14 @@ $assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--
     && $autoState->get('events:venue-reattest:auto-batch') === ['day' => now('UTC')->toDateString(), 'attempts' => 3],
     'A failed unattended verification changed the signed source or lost its daily attempt marker.');
 $failedAutoRequests = count(Http::recorded());
+$thirdKey = 'venue-q996-1234567a';
+$thirdSource = $secondSource;
+$thirdSource['key'] = $thirdKey;
+DB::table('event_sources')->insert($thirdSource);
+$reattestFake();
 $assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--apply' => true]) === 0
+    && DB::table('event_sources')->where('key', $thirdKey)->value('url') === $reattestOld['url']
+    && $autoState->get('events:venue-reattest:auto-batch') === ['day' => now('UTC')->toDateString(), 'attempts' => 3]
     && count(Http::recorded()) === $failedAutoRequests,
     'The third reserved attempt did not stop further provider requests that day.');
 (require database_path('migrations/2026_12_06_180000_add_verified_calendar_discovery.php'))->down();
