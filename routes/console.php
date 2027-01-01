@@ -160,10 +160,11 @@ Schedule::call(function () { \Illuminate\Support\Facades\Cache::put('scheduler:l
 // Two candidates receive up to half the pass budget each. Twelve passes per
 // hour can still reach the durable 500-host daily cap without rushed checks.
 \App\Support\InProcessSchedule::command('events:discover-calendars --max-candidates=3 --max-seconds=45')->cron('4,9,14,19,24,29,34,39,44,49,54,59 * * * *')->withoutOverlapping(3);
-// Re-attest at most one failed, signed dynamic venue per UTC day using its
-// previously verified identity page. The command saves a durable attempt
-// marker before fetching and leaves the old error until a real refresh works.
-\App\Support\InProcessSchedule::command('events:reattest-discovered-venue --auto --apply --max-seconds=45')->dailyAt('05:37')->timezone('UTC')->withoutOverlapping(3);
+// Re-attest at most three distinct failed, signed dynamic venues per UTC day
+// using their previously verified identity pages. Each attempt is reserved
+// before fetching, each venue keeps a one-day retry gap, and an old error
+// remains until the ordinary source refresh actually succeeds.
+\App\Support\InProcessSchedule::command('events:reattest-discovered-venue --auto --apply --max-seconds=45')->cron('37 5,13,21 * * *')->timezone('UTC')->withoutOverlapping(3);
 \App\Support\InProcessSchedule::command('events:discover-organizer-ics --max-candidates=2 --max-seconds=35')->cron('12,42 * * * *')->withoutOverlapping();
 // Recheck one signed single-event source per pass for a real recurring calendar.
 \App\Support\InProcessSchedule::command('events:upgrade-calendars --max-seconds=35')->cron('1,21,41 * * * *')->withoutOverlapping();

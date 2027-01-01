@@ -18,6 +18,8 @@ use Throwable;
 /** Recover an attested venue whose former index has stopped yielding current shows. */
 final class ReattestDiscoveredVenueSource extends Command
 {
+    private const MAX_AUTOMATIC_PER_DAY = 3;
+
     protected $signature = 'events:reattest-discovered-venue
         {--source= : Exact existing dynamic venue source key}
         {--auto : Choose at most one eligible stale dynamic venue today}
@@ -48,7 +50,13 @@ final class ReattestDiscoveredVenueSource extends Command
         try {
             if ($auto) {
                 $day = now('UTC')->toDateString();
-                if ($checkpoints->get('events:venue-reattest:auto-day') === $day) {
+                $batchKey = 'events:venue-reattest:auto-batch';
+                $batch = $checkpoints->get($batchKey);
+                $attemptsToday = is_array($batch) && ($batch['day'] ?? null) === $day
+                    ? max(0, (int) ($batch['attempts'] ?? 0))
+                    // Respect the prior one-per-day marker during rollout.
+                    : ($checkpoints->get('events:venue-reattest:auto-day') === $day ? 1 : 0);
+                if ($attemptsToday >= self::MAX_AUTOMATIC_PER_DAY) {
                     $this->line('no_due_automatic_attempt');
                     return self::SUCCESS;
                 }
@@ -84,7 +92,8 @@ final class ReattestDiscoveredVenueSource extends Command
                 }
                 // Reserve before external requests. A failed attempt must not
                 // be retried repeatedly or consume unbounded provider calls.
-                $checkpoints->put('events:venue-reattest:auto-day', $day, now()->addDays(3)->timestamp);
+                $checkpoints->put($batchKey, ['day' => $day, 'attempts' => $attemptsToday + 1],
+                    now()->addDays(3)->timestamp);
                 $checkpoints->put('events:venue-reattest:attempt:'.hash('sha256', $key),
                     now()->timestamp, now()->addDays(3)->timestamp);
             }

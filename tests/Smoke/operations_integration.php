@@ -178,7 +178,7 @@ try {
     $socialCommand = $app->make(Kernel::class)->all()['events:process-social-flyers'];
     $assert((string) $socialCommand->getDefinition()->getOption('max-seconds')->getDefault() === '35', 'A normal manual flyer command also defaults to the usable35second pass.');
     $events = $app->make(Schedule::class)->events();
-    foreach (['operations:manage --max-seconds=30' => '6,16,26,36,46,56 * * * *', 'events:process-social-flyers --limit=2 --max-seconds=35' => '17,47 * * * *', 'operations:run' => '* * * * *', 'events:refresh-sources --max-sources=4 --max-seconds=55' => '1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59 * * * *'] as $command => $expression) {
+    foreach (['operations:manage --max-seconds=30' => '6,16,26,36,46,56 * * * *', 'events:process-social-flyers --limit=2 --max-seconds=35' => '17,47 * * * *', 'operations:run' => '* * * * *', 'events:refresh-sources --max-sources=4 --max-seconds=55' => '1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59 * * * *', 'events:reattest-discovered-venue --auto --apply --max-seconds=45' => '37 5,13,21 * * *'] as $command => $expression) {
         $matches = array_values(array_filter($events, static fn ($event) => $event->description === 'artisan-in-process:'.$command));
         $assert(count($matches) === 1 && $matches[0] instanceof CallbackEvent && $matches[0]->expression === $expression && $matches[0]->withoutOverlapping, 'Exactly one bounded in-process nonoverlapping schedule exists for '.$command.'.');
     }
