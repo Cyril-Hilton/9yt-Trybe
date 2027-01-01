@@ -5,9 +5,11 @@ return [
     'daily_host_limit' => (int) env('EVENT_DISCOVERY_DAILY_HOST_LIMIT', 650),
     'candidates_per_run' => (int) env('EVENT_DISCOVERY_CANDIDATES_PER_RUN', 8),
     'max_seconds' => (int) env('EVENT_DISCOVERY_MAX_SECONDS', 45),
-    // Reserve every other provider search for proven high-demand markets while
-    // sampling the wider geography. These are search priorities, not sources.
-    'priority_country_codes' => ['GH', 'NG', 'KE', 'ZA', 'US', 'GB', 'CA', 'FR', 'DE', 'BR', 'IN', 'AU'],
+    // Reserve every other provider search for Ghana/African coverage and
+    // markets with verified official-calendar conversion in the seven-day
+    // production funnel. The other turns still sample all 250 partitions.
+    // Priorities are searches, never counted as sources or event coverage.
+    'priority_country_codes' => ['GH', 'NG', 'KE', 'ZA', 'DE', 'US', 'FR', 'GB', 'CA', 'BR', 'BE', 'NL', 'AT', 'CZ'],
     // These are search partitions, not assumptions about an event's city or timezone.
     'countries' => array_merge([
         ['code' => 'GH', 'item' => 'Q117', 'name' => 'Ghana'],
