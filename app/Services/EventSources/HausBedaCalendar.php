@@ -170,7 +170,7 @@ final class HausBedaCalendar
         }
         $ics = preg_replace('/\r?\n[ \t]/', '', $ics);
         $field = static function (string $key) use ($ics): ?string {
-            return preg_match('/^'.preg_quote($key, '/').':([^\r\n]+)$/m', $ics, $match) ? trim($match[1]) : null;
+            return preg_match('/^'.preg_quote($key, '/').':([^\r\n]+)\r?$/m', $ics, $match) ? trim($match[1]) : null;
         };
         $uid = $field('UID');
         $summary = $field('SUMMARY');
