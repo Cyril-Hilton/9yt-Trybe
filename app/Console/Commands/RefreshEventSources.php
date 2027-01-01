@@ -271,7 +271,7 @@ class RefreshEventSources extends Command
             // mark a healthy calendar as failed. The saved page resumes on
             // the next rotation, while pending imported rows can still drain.
             $nextPage = $pages[$state['next_page']];
-            $venueDetail = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'hubber-venue-public'], true)
+            $venueDetail = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'finlandia-hall-public', 'hubber-venue-public'], true)
                 && ! in_array($nextPage, $configuredPages, true);
             $minimumFetchBudget = $venueDetail ? 8.5 : (in_array($definition['format'] ?? '', ['hota-music-public', 'auditorio-nacional-public', 'teatro-colon-public'], true) ? 8.0 : 4.0);
             if ($state['pending'] === null && $deadline - microtime(true) < $minimumFetchBudget) {
@@ -285,7 +285,7 @@ class RefreshEventSources extends Command
                     // An optional venue-index detail can be slow or disappear.
                     // Bound it separately so one page cannot consume the entire
                     // source pass and prevent later verified announcements.
-                    $venueDetail = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'hubber-venue-public'], true)
+                    $venueDetail = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'finlandia-hall-public', 'hubber-venue-public'], true)
                         && ! in_array($page, $configuredPages, true);
                     $pageDefinition = [...$definition, 'url' => $page,
                         '_timeout' => min($venueDetail ? 8.0 : 20.0, max(0.1, $deadline - microtime(true))),
@@ -296,7 +296,7 @@ class RefreshEventSources extends Command
                         $body = $fetcher->fetch($pageDefinition);
                     }
                     $indexRows = ($definition['format'] ?? '') === 'venue-index-rows-jsonld';
-                    $indexFormat = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'venue-index-rows-jsonld'], true);
+                    $indexFormat = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'venue-index-rows-jsonld', 'finlandia-hall-public'], true);
                     // A signed venue definition may name a second, explicitly
                     // verified index page. Treat it as an index rather than a
                     // detail so its linked announcements receive the same
@@ -311,7 +311,7 @@ class RefreshEventSources extends Command
                     if ($indexPage && ! $indexRows) {
                         $rows = [];
                     } else {
-                        $rows = $parser->parse($body, ($indexFormat || ($definition['format'] ?? '') === 'venue-jsonld-calendar') ? 'jsonld' : ($definition['format'] ?? 'json'), $page, [
+                        $rows = $parser->parse($body, (($indexFormat && ($definition['format'] ?? '') !== 'finlandia-hall-public') || ($definition['format'] ?? '') === 'venue-jsonld-calendar') ? 'jsonld' : ($definition['format'] ?? 'json'), $page, [
                             'timezone' => $definition['default_timezone'] ?? 'UTC', 'country_code' => $definition['default_country_code'] ?? null,
                             'city' => $definition['default_city'] ?? null, 'venue_name' => $definition['default_venue_name'] ?? null,
                             'exclude_patterns' => $definition['exclude_patterns'] ?? [],
@@ -527,7 +527,7 @@ class RefreshEventSources extends Command
                     }
                     $chunk = array_slice($pending['rows'], $pending['offset'], self::IMPORT_CHUNK);
                     $result = $importer->import($key, $chunk, $dryRun);
-                    if (in_array($definition['format'] ?? '', ['venue-jsonld-calendar', 'venue-index-jsonld', 'venue-index-rows-jsonld', 'porgy-public', 'phoenix-public', 'hubber-venue-public'], true)) {
+                    if (in_array($definition['format'] ?? '', ['venue-jsonld-calendar', 'venue-index-jsonld', 'venue-index-rows-jsonld', 'finlandia-hall-public', 'porgy-public', 'phoenix-public', 'hubber-venue-public'], true)) {
                         $state['cycle_imported'] = ($state['cycle_imported'] ?? 0) + $result['created'] + $result['updated'];
                     }
                     foreach (['created', 'updated', 'review', 'duplicates', 'protected', 'occurrences'] as $counter) {
@@ -576,7 +576,7 @@ class RefreshEventSources extends Command
                     $this->persist($cacheKey, $state, $dryRun);
                     break;
                 }
-                if (in_array($definition['format'] ?? '', ['venue-index-jsonld', 'hubber-venue-public'], true) && $page !== $definition['url']
+                if (in_array($definition['format'] ?? '', ['venue-index-jsonld', 'finlandia-hall-public', 'hubber-venue-public'], true) && $page !== $definition['url']
                     && ($this->isStaleVenueDetail($exception)
                         || (($definition['format'] ?? '') === 'hubber-venue-public'
                             && str_starts_with($exception->getMessage(), 'Source returned HTTP 403;')))) {
@@ -598,7 +598,7 @@ class RefreshEventSources extends Command
             $state['next_page']++;
             $report['pages_processed']++;
             if ($state['next_page'] >= count($pages)) {
-                if (in_array($definition['format'] ?? '', ['venue-jsonld-calendar', 'venue-index-jsonld', 'venue-index-rows-jsonld', 'porgy-public', 'phoenix-public', 'hubber-venue-public'], true)
+                if (in_array($definition['format'] ?? '', ['venue-jsonld-calendar', 'venue-index-jsonld', 'venue-index-rows-jsonld', 'finlandia-hall-public', 'porgy-public', 'phoenix-public', 'hubber-venue-public'], true)
                     && ($state['cycle_imported'] ?? 0) === 0) {
                     $state['cycle_failed'] = true;
                     $this->note($state, $report, $index, 'No verified current event survived the official calendar.');

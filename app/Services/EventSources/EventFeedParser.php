@@ -268,6 +268,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'finlandia-hall-public') {
+                $adapter = app(FinlandiaHallCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'city-recital-hall-public') {
                 $adapter = app(CityRecitalHallCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

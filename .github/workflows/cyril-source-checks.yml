@@ -79,6 +79,7 @@ jobs:
           php tests/Smoke/tanglewood_calendar.php
           php tests/Smoke/mayo_arts_calendar.php
           php tests/Smoke/bamberg_marionette_calendar.php
+          php tests/Smoke/finlandia_hall_calendar.php
           php tests/Smoke/sub_rooms_calendar.php
           php tests/Smoke/bedford_calendar_rows.php
           php tests/Smoke/ryman_calendar_rows.php

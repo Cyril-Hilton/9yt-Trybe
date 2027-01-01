@@ -418,6 +418,24 @@ $config['sources']['bamberg-marionette-official'] = [
     ],
     'adapter_note' => 'Official calendar and contact page attest Untere Sandstraße 30; Wikidata Q805950 supplies independent coordinates. Only venue-bound single-time Joomla cards with official detail and specific art are accepted. Ignore the page’s misleading UTC offset and corroborate its local German date/time; incomplete cards remain held.',
 ];
+$config['sources']['finlandia-hall-official'] = [
+    'enabled' => true, 'fetch_enabled' => true,
+    'name' => 'Finlandia Hall official upcoming events',
+    'url' => 'https://www.finlandiatalo.fi/en/planning-an-event/upcoming-events/',
+    'format' => 'finlandia-hall-public', 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2027-01-01', 'default_timezone' => 'Europe/Helsinki',
+    'default_country_code' => 'FI', 'default_city' => 'Helsinki',
+    'default_region' => 'Uusimaa', 'default_venue_name' => 'Finlandia Hall',
+    'allowed_hosts' => ['www.finlandiatalo.fi'],
+    'artwork_hosts' => ['www.finlandiatalo.fi'],
+    'artwork_host_path_prefixes' => ['www.finlandiatalo.fi' => '/wp-content/uploads/'],
+    'verified_venue_identity' => [
+        'names' => ['finlandiahall'], 'name' => 'Finlandia Hall',
+        'country_code' => 'FI', 'country_names' => ['fi', 'finland', 'suomi'],
+        'city' => 'Helsinki', 'latitude' => 60.17606, 'longitude' => 24.93346,
+    ],
+    'adapter_note' => 'Official contact lists Mannerheimintie 13e and independent Alvar Aalto map confirms the building coordinates. Only same-host event details linked by the current official index, with exact Hall location, date, local wall time and specific art are accepted. The publisher labels local wall time +00:00; compare it with visible time and convert using Europe/Helsinki. Other rooms, uncertain times and changed pages remain held.',
+];
 $config['sources']['bridgeworks-official'] = [
     'enabled' => true, 'fetch_enabled' => true,
     'name' => 'Bridgeworks official Hamilton events calendar',
