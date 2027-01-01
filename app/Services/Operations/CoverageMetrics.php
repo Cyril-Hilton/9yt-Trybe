@@ -16,7 +16,7 @@ final class CoverageMetrics
 {
     public function collect(): array
     {
-        $coverage = ['upcoming' => 0, 'with_flyers' => 0, 'missing_flyers' => 0, 'countries' => [], 'cities' => [], 'searchable_city_guides' => 0, 'automatic_sources' => 0, 'manual_sources' => 0, 'healthy_automatic_sources_24h' => 0, 'automatic_sources_never_succeeded' => 0, 'automatic_source_failures' => 0, 'sources_refreshed_24h' => 0, 'verified_indexed_calendars_24h' => 0, 'repeatable_without_upcoming_24h' => 0, 'source_failures' => 0];
+        $coverage = ['upcoming' => 0, 'with_flyers' => 0, 'missing_flyers' => 0, 'countries' => [], 'cities' => [], 'searchable_city_guides' => 0, 'automatic_sources' => 0, 'manual_sources' => 0, 'healthy_automatic_sources_24h' => 0, 'automatic_sources_never_succeeded' => 0, 'automatic_source_failures' => 0, 'verified_sources_attempted_24h' => 0, 'attempted_without_completed_cycle_24h' => 0, 'sources_refreshed_24h' => 0, 'verified_indexed_calendars_24h' => 0, 'repeatable_without_upcoming_24h' => 0, 'source_failures' => 0];
         if (Schema::hasTable('events') && Schema::hasColumn('events', 'country_code')) {
             $query = DB::table('events')->where('status', 'approved')->where('end_date', '>=', now());
             if (Schema::hasColumn('events', 'deleted_at')) {
@@ -44,7 +44,8 @@ final class CoverageMetrics
         $healthySourceHosts = [];
         if (Schema::hasTable('event_sources')) {
             $sourceRows = DB::table('event_sources')->whereIn('key', $automaticKeys)
-                ->get(['key', 'enabled', 'is_official', 'verified_at', 'last_succeeded_at', 'last_error'])->keyBy('key');
+                ->get(['key', 'enabled', 'is_official', 'verified_at', 'last_fetched_at', 'last_succeeded_at', 'last_error'])->keyBy('key');
+            $freshSince = now()->subDay()->toDateTimeString();
             foreach ($automaticKeys as $key) {
                 $source = $sourceRows->get($key);
                 if (! $source || ! $source->last_succeeded_at) {
@@ -54,7 +55,14 @@ final class CoverageMetrics
                     $coverage['automatic_source_failures']++;
                 }
                 if ($source && $source->enabled && $source->is_official && $source->verified_at
-                    && $source->last_succeeded_at >= now()->subDay()->toDateTimeString()
+                    && $source->last_fetched_at !== null && $source->last_fetched_at >= $freshSince) {
+                    $coverage['verified_sources_attempted_24h']++;
+                    if (! $source->last_succeeded_at || $source->last_succeeded_at < $freshSince) {
+                        $coverage['attempted_without_completed_cycle_24h']++;
+                    }
+                }
+                if ($source && $source->enabled && $source->is_official && $source->verified_at
+                    && $source->last_succeeded_at >= $freshSince
                     && trim((string) $source->last_error) === '') {
                     $coverage['healthy_automatic_sources_24h']++;
                 }
@@ -313,6 +321,8 @@ final class CoverageMetrics
             'Flyer coverage: '.$c['with_flyers'].' / '.$c['upcoming'].'; missing or generic artwork: '.$c['missing_flyers'].'.',
             'Official source configuration: '.$c['automatic_sources'].' automatic; '.$c['manual_sources'].' manual. Healthy verified automatic sources refreshed in 24 hours: '.$c['healthy_automatic_sources_24h'].'. Never succeeded: '.$c['automatic_sources_never_succeeded'].'; currently errored: '.$c['automatic_source_failures'].'.',
             'Healthy verified repeatable calendars refreshed in 24 hours with upcoming approved events: '.$c['verified_indexed_calendars_24h'].' / goal 1,000; gap '.max(0, 1000 - $c['verified_indexed_calendars_24h']).'. Single-event pages, unverified candidates, empty calendars, and sources with current errors are excluded; '.$c['repeatable_without_upcoming_24h'].' refreshed calendars currently have no upcoming approved event.',
+            'Source cycle health: '.($c['verified_sources_attempted_24h'] ?? 0).' verified automatic sources attempted in 24 hours; '.($c['attempted_without_completed_cycle_24h'] ?? 0).' of those have no clean full-cycle success in that window. An attempt or an unfinished multi-page cycle is not counted toward the 1,000-source goal.',
+            'Searchable city-event guide pages backed by multiple current approved events: '.($c['searchable_city_guides'] ?? 0).' eligible for our sitemap. This is site eligibility, not proof of search-engine indexing or visits.',
             'Outreach today: '.$g['contacted_today'].' / target at least '.$g['target'].'; shortfall: '.$g['target_shortfall'].'.',
             'Prospect pipeline: '.$g['ready'].' ready; '.$g['followups_due'].' follow-ups due; '.$g['new_prospects_7_days'].' added in seven days.',
             'Recorded prospect outcomes: '.$g['replied'].' replied; '.$g['converted'].' matched to registered businesses.'];
