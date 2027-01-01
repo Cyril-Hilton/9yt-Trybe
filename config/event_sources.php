@@ -381,6 +381,24 @@ $config['sources']['somerville-theatre-official'] = [
     ],
     'adapter_note' => 'Official contact page identifies 55 Davis Square. Exact same-site repertoire cards provide show detail, date, local time and specific official poster. Offsite rooms, unknown dates, missing art, past shows and ambiguous DST wall times remain held.',
 ];
+$config['sources']['mayo-arts-official'] = [
+    'enabled' => true, 'fetch_enabled' => true,
+    'name' => 'Mayo Performing Arts Center official calendar',
+    'url' => 'https://www.mayoarts.org/events/', 'format' => 'mayo-arts-public',
+    'official' => true, 'auto_publish' => true, 'verified_at' => '2027-01-01',
+    'default_timezone' => 'America/New_York', 'default_country_code' => 'US',
+    'default_city' => 'Morristown', 'default_region' => 'New Jersey',
+    'default_venue_name' => 'Mayo Performing Arts Center',
+    'allowed_hosts' => ['www.mayoarts.org'], 'ticket_hosts' => ['secure.mayoarts.org'],
+    'artwork_hosts' => ['www.mayoarts.org'],
+    'artwork_host_path_prefixes' => ['www.mayoarts.org' => '/wp-content/uploads/'],
+    'verified_venue_identity' => [
+        'names' => ['mayoperformingartscenter'], 'name' => 'Mayo Performing Arts Center',
+        'country_code' => 'US', 'country_names' => ['us', 'usa', 'unitedstates', 'unitedstatesofamerica'],
+        'city' => 'Morristown', 'latitude' => 40.7941, 'longitude' => -74.4781,
+    ],
+    'adapter_note' => 'Wikidata venue coordinates independently match the official PerformingArtsTheater identity at 100 South Street. Only one-date, one-time official show cards with a same-site detail and specific publisher art are accepted; uncertain ranges, changed identity and offsite links remain held.',
+];
 $config['sources']['bridgeworks-official'] = [
     'enabled' => true, 'fetch_enabled' => true,
     'name' => 'Bridgeworks official Hamilton events calendar',

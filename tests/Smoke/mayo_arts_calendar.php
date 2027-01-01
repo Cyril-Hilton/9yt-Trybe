@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\EventSources\AnnouncedEventNormalizer;
+use App\Services\EventSources\EventFeedParser;
 use App\Services\EventSources\MayoArtsCalendar;
 use App\Services\EventSources\SourceUrlPolicy;
 use Illuminate\Contracts\Console\Kernel;
@@ -35,18 +36,19 @@ $html = '<script type="application/ld+json">'.$identity.'</script><main id="even
 $defaults = ['allowed_hosts' => ['www.mayoarts.org'], 'timezone' => 'America/New_York', 'country_code' => 'US'];
 $parser = new MayoArtsCalendar(app(SourceUrlPolicy::class));
 $rows = $parser->parse($html, MayoArtsCalendar::URL, $defaults);
+$dispatched = app(EventFeedParser::class)->parse($html, 'mayo-arts-public', MayoArtsCalendar::URL, $defaults);
 if (count($rows) !== 2 || count($parser->reviewIssues()) !== 3
+    || count($dispatched) !== 2
     || $rows[0]['title'] !== 'Reviewed First' || $rows[1]['title'] !== 'Reviewed Second'
     || $rows[0]['source_url'] !== 'https://www.mayoarts.org/shows/reviewed-first/'
     || $rows[0]['end_time_to_be_confirmed'] !== true) {
     throw new RuntimeException('The official single-performance cards were parsed or excluded incorrectly.');
 }
-$source = [...$defaults, 'url' => MayoArtsCalendar::URL,
-    'ticket_hosts' => ['secure.mayoarts.org'], 'artwork_hosts' => ['www.mayoarts.org'],
-    'artwork_host_path_prefixes' => ['www.mayoarts.org' => '/wp-content/uploads/'],
-    'verified_venue_identity' => ['names' => ['mayoperformingartscenter'], 'country_code' => 'US',
-        'country_names' => ['us', 'usa', 'unitedstates', 'unitedstatesofamerica'],
-        'city' => 'Morristown', 'latitude' => 40.7941, 'longitude' => -74.4781]];
+$source = config('event_sources.sources.mayo-arts-official');
+if (! is_array($source) || ($source['url'] ?? null) !== MayoArtsCalendar::URL
+    || ($source['format'] ?? null) !== 'mayo-arts-public') {
+    throw new RuntimeException('The official MPAC source is not configured for its scoped adapter.');
+}
 $normalized = app(AnnouncedEventNormalizer::class)->normalize($rows[0], $source);
 if ($normalized['artwork_url'] !== $rows[0]['artwork_url']
     || $normalized['external_ticket_url'] !== 'https://secure.mayoarts.org/12345/67890') {
