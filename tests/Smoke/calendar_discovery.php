@@ -1139,6 +1139,26 @@ $assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $streetPageV
 $assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $publisherHeadingVenue,
     (object) ['review_reason' => 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: publisher_name.']) === 31,
     'An old publisher-name hold did not receive one exact-heading retry.');
+$foldedVenue = [...$publisherHeadingVenue, 'id' => 'Q1290', 'name' => 'La Belle Électrique',
+    'website' => 'https://folded-venue.example.com/'];
+$foldedReason = 'Structured venue name, country and coordinates did not corroborate the official website claim. Address proof: publisher_name.';
+DB::table('venue_calendar_candidates')->insert(['host' => 'folded-venue.example.com',
+    'provider_item' => $foldedVenue['id'], 'official_url' => $foldedVenue['website'],
+    'country_code' => 'US', 'status' => 'needs_review', 'attempted_at' => now()->subDays(2),
+    'provider_evidence' => json_encode([...$foldedVenue, 'verifier_revision' => 31], JSON_THROW_ON_ERROR),
+    'review_reason' => $foldedReason, 'created_at' => now()->subDays(2), 'updated_at' => now()->subDays(2)]);
+$assert($revisionMethod->invoke(app(VenueCalendarDiscovery::class), $foldedVenue,
+    (object) ['review_reason' => $foldedReason]) === 34
+    && collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50, true))
+        ->contains(fn ($venue) => $venue['id'] === 'Q1290'),
+    'A held accented publisher name was not selected for the exact folded venue-page retry.');
+DB::table('venue_calendar_candidates')->where('host', 'folded-venue.example.com')->update([
+    'provider_evidence' => json_encode([...$foldedVenue, 'verifier_revision' => 34], JSON_THROW_ON_ERROR),
+]);
+$assert(! collect($retryMethod->invoke(app(VenueCalendarDiscovery::class), 50, true))
+    ->contains(fn ($venue) => $venue['id'] === 'Q1290'),
+    'A folded venue-page retry was selected again after its verifier revision completed.');
+DB::table('venue_calendar_candidates')->where('host', 'folded-venue.example.com')->delete();
 $oldMoveVenue = [...$addressRetryVenue, 'id' => 'Q291', 'website' => 'https://old-redirect.example.com/'];
 $oldMoveReason = 'Canonical redirect leaves the claimed official host.';
 DB::table('venue_calendar_candidates')->insert(['host' => 'old-redirect.example.com',

@@ -48,6 +48,10 @@ class VenueCalendarDiscovery
     // repeated scalar property. This is a parser repair, not weaker evidence.
     private const REPEATED_MICRODATA_REVISION = 33;
 
+    // An exact official venue-page slug can omit accents from the venue name.
+    // Revisit prior publisher-name holds only when the claimed name has them.
+    private const FOLDED_VENUE_PAGE_REVISION = 34;
+
     // An exact, independently named map result can replace an unnamed reverse
     // street on an official contact page. Recheck only old street holds once.
     private const VENUE_ADDRESS_PAGE_REVISION = 29;
@@ -372,6 +376,10 @@ class VenueCalendarDiscovery
         if ($previous && (string) $previous->review_reason === 'Canonical redirect leaves the claimed official host.') {
             return self::OFFICIAL_HOST_MOVE_REVISION;
         }
+        if ($previous && str_contains((string) $previous->review_reason, 'publisher_name')
+            && $this->foldedVenueNameChanges($venue)) {
+            return self::FOLDED_VENUE_PAGE_REVISION;
+        }
         if ($previous && str_starts_with((string) $previous->review_reason, 'Structured venue name, country and coordinates')
             && str_contains((string) $previous->review_reason, 'address_field_mismatch_street')) {
             return in_array($venue['country_code'] ?? null, ['PT', 'BR'], true)
@@ -387,6 +395,14 @@ class VenueCalendarDiscovery
         return self::VERIFIER_REVISION;
     }
 
+    private function foldedVenueNameChanges(array $venue): bool
+    {
+        $name = $venue['name'] ?? null;
+
+        return is_string($name) && mb_strlen(VerifiedVenueIdentity::name($name)) >= 8
+            && VerifiedVenueIdentity::foldedName($name) !== VerifiedVenueIdentity::name($name);
+    }
+
     private function identityRetryBatch(int $maximum, bool $identityOnly = false): array
     {
         $rows = DB::table('venue_calendar_candidates')
@@ -394,6 +410,7 @@ class VenueCalendarDiscovery
             ->where(function ($query) use ($identityOnly) {
                 $query->where(function ($identity) {
                     $identity->where('review_reason', 'like', 'Structured venue name, country and coordinates%')
+                        ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::FOLDED_VENUE_PAGE_REVISION.'%')
                         ->where(function ($revision) {
                             $revision->where(function ($street) {
                                 $street->where('review_reason', 'like', '%address_field_mismatch_street%')
@@ -417,6 +434,9 @@ class VenueCalendarDiscovery
                                                 ->where('provider_evidence', 'not like', '%"verifier_revision":'.self::IDENTITY_VERIFIER_REVISION.'%');
                                         });
                                     });
+                            })->orWhere(function ($folded) {
+                                $folded->where('review_reason', 'like', '%publisher_name%')
+                                    ->whereRaw("length(CAST(json_extract(provider_evidence, '$.name') AS BLOB)) > length(json_extract(provider_evidence, '$.name'))");
                             });
                         })
                         // Give new candidates a full day before one recheck;
