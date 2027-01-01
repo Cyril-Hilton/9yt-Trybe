@@ -1305,6 +1305,32 @@ $config['sources']['esplanade-huayi-2027-official'] = [
         .'The official publisher address is 1 Esplanade Drive, Singapore 038981. No ticket URL is inferred.',
 ];
 
+$config['sources']['venue-q110249102-c144d2a9'] = [
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2027-01-01T23:30:00Z',
+    'name' => 'Haus Beda official calendar',
+    'url' => \App\Services\EventSources\HausBedaCalendar::URL,
+    'format' => 'haus-beda-public',
+    'default_timezone' => 'Europe/Berlin', 'default_country_code' => 'DE',
+    'default_city' => 'Bitburg', 'default_venue_name' => 'Haus Beda',
+    'default_venue_address' => 'Bedaplatz 1, 54634 Bitburg',
+    'allowed_hosts' => ['www.haus-beda.de'], 'ticket_hosts' => [],
+    'artwork_hosts' => ['www.haus-beda.de'],
+    'artwork_host_path_prefixes' => ['www.haus-beda.de' => '/wp-content/uploads/'],
+    'verified_venue_identity' => [
+        'names' => ['hausbeda', 'hausbedabitburg'], 'name' => 'Haus Beda',
+        'country_code' => 'DE', 'country_names' => ['de', 'germany'], 'city' => 'Bitburg',
+        'latitude' => 49.97125, 'longitude' => 6.52065,
+        'verified_address' => ['street' => 'Bedaplatz', 'housenumber' => '1',
+            'postcode' => '54634', 'state_code' => 'RP'],
+    ],
+    'adapter_note' => 'Overrides the same discovered venue key after its one-event iCalendar URL disappeared. '
+        .'The current official calendar provides changing per-event iCalendar links. Only a first-party single-date card '
+        .'with matching iCalendar UID, title, local date and time, a bounded same-day duration, an on-site room and '
+        .'a first-party poster is published. Exhibition spans, inconsistent calendar files and unverified booking links are held. '
+        .'The independent venue address proof remains Bedaplatz 1, 54634 Bitburg.',
+];
+
 $config['sources']['gam-santiago-fitam-2027-official'] = [
     'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-25T14:55:00Z',

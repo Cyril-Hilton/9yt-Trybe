@@ -96,6 +96,7 @@ jobs:
           php tests/Smoke/outreach_provider_retry.php
           php tests/Smoke/esplanade_huayi_calendar.php
           php tests/Smoke/gam_santiago_calendar.php
+          php tests/Smoke/haus_beda_calendar.php
           php tests/Smoke/rockhal_luxembourg_calendar.php
           php tests/Smoke/melkweg_amsterdam_calendar.php
           php tests/Smoke/seo_landing_geography.php

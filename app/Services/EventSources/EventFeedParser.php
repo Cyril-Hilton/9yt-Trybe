@@ -133,6 +133,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'haus-beda-public') {
+                $adapter = app(HausBedaCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'melkweg-amsterdam-public') {
                 $adapter = app(MelkwegAmsterdamCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
