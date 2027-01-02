@@ -1631,4 +1631,28 @@ $config['sources']['venue-q931449-c0be453a'] = [
     'adapter_note' => 'The official Ryman calendar embeds dated Event JSON-LD with a complete Nashville street address and event-specific AXS artwork. The official contact page corroborates that address, and an independent OpenStreetMap-based place record corroborates the coordinate. Only exact Ryman Auditorium Place rows are eligible; the separate Opry House is excluded. The prior discovered Ford Lounge page and its UTC venue default were incorrect for this Nashville calendar.',
 ];
 
+$config['sources']['venue-q604015-28d75d9d'] = [
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-19T10:07:10Z',
+    'name' => 'Cow Palace official upcoming events',
+    'url' => \App\Services\EventSources\CowPalaceCalendar::URL,
+    'format' => 'cow-palace-public',
+    'allowed_hosts' => ['www.cowpalace.com'],
+    'ticket_hosts' => ['www.cowpalace.com'],
+    'artwork_hosts' => ['www.cowpalace.com'],
+    'artwork_host_path_prefixes' => ['www.cowpalace.com' => '/wp-content/uploads/'],
+    'default_country_code' => 'US', 'default_city' => 'Daly City',
+    'default_timezone' => 'America/Los_Angeles', 'announced_offsets' => true,
+    'default_venue_name' => 'Cow Palace',
+    'verified_venue_identity' => [
+        'names' => ['cowpalace', 'californiastatelivestockpavilion', 'cowpalacedalycity'],
+        'name' => 'Cow Palace', 'country_code' => 'US',
+        'country_names' => ['us', 'unitedstates'], 'city' => 'Daly City',
+        'latitude' => 37.706666666667, 'longitude' => -122.41861111111,
+        'venue_address' => '2600 Geneva Ave, Daly City, CA 94014, United States',
+        'document_url' => \App\Services\EventSources\CowPalaceCalendar::URL,
+    ],
+    'adapter_note' => 'The prior first-party iCalendar endpoint returned an empty body. The venue-owned upcoming-events page and each exact event detail now corroborate scheduled date, time, event-specific image, venue category and printed Daly City street address. Changed-status, incomplete, off-origin or expired shows are held.',
+];
+
 return $config;

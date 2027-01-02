@@ -68,6 +68,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'qncc-public') {
             return app(QnccCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'cow-palace-public') {
+            return app(CowPalaceCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'tennessee-theatre-public') {
             return app(TennesseeTheatreCalendar::class)->fetch($definition, $this);
         }
