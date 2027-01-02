@@ -150,9 +150,11 @@ placeButtons.forEach(b=>b.addEventListener('click',()=>{
  if(coords)loadPlaces();else placeStatus.textContent='Share your location to find places nearby.';
 }));
 let photoProviderRetryTimer;
-async function loadPlaces(){
+let placeRequestRetryTimer;
+async function loadPlaces(retryAttempted=false){
  if(!coords)return;
  clearTimeout(photoProviderRetryTimer);
+ clearTimeout(placeRequestRetryTimer);
  placesRequest?.abort();placesRequest=new AbortController();const request=placesRequest;
  const grid=document.querySelector('#places-grid');grid.setAttribute('aria-busy','true');placeStatus.textContent='Finding the places around you…';
  // Use the existing venue service and its supported nightlife categories.
@@ -187,8 +189,9 @@ async function loadPlaces(){
  const providers=results.filter(r=>r.status==='fulfilled').map(r=>r.value.provider);
  if(providers.includes('geoapify')) { const a=make('a','','© Geoapify');a.href='https://www.geoapify.com/';a.rel='noopener';a.target='_blank';const o=make('a','','OpenStreetMap contributors');o.href='https://www.openstreetmap.org/copyright';o.rel='noopener';o.target='_blank';attribution.replaceChildren(a,document.createTextNode(' · '),o,document.createTextNode(' · Community place data. Venue photos may be unavailable.')); } else attribution.textContent=providers.includes('google')?'Google Maps · Venue details and photos supplied by Google Maps.':'© OpenStreetMap contributors · Community place data. Venue photos may be unavailable.';
  placeStatus.textContent=`${list.length} places found.${results.some(r=>r.status==='fulfilled'&&r.value.stale)?' Showing previously retrieved results while discovery recovers.':''}${results.some(r=>r.status==='rejected')?' Some categories are temporarily unavailable.':''} Nearest first within ${radius/1000} km. Distances are straight-line estimates; check opening hours before heading out.`;
- }catch{if(request!==placesRequest)return;placeStatus.textContent='Nearby discovery is temporarily unavailable. Select a category or use your location again to retry.';
- if(!grid.querySelector('.place-card')){grid.replaceChildren();const empty=make('div','feed-empty glass');empty.append(make('h3','','Places are taking a moment.'),make('p','','The venue provider could not return results. Try another city or category.'));grid.append(empty);}
+ }catch{if(request!==placesRequest)return;placeStatus.textContent=retryAttempted?'Nearby discovery is temporarily unavailable. Try again or choose another city.':'Nearby discovery is taking a moment. Retrying once…';
+ if(!grid.querySelector('.place-card')){grid.replaceChildren();const empty=make('div','feed-empty glass');empty.append(make('h3','','Places are taking a moment.'),make('p','','The venue provider could not return results yet.'));const retry=make('button','button glass','Try again');retry.type='button';retry.addEventListener('click',()=>loadPlaces());empty.append(retry);grid.append(empty);}
+ if(!retryAttempted)placeRequestRetryTimer=setTimeout(()=>{if(request===placesRequest&&!document.hidden)loadPlaces(true);},3500);
  }
  finally{if(request===placesRequest)grid.setAttribute('aria-busy','false');}
 }
