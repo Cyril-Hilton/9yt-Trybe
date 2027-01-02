@@ -2963,7 +2963,7 @@ $leads = $geoLeads->batch(microtime(true) + 20);
 $assert(count($leads) === 1 && $leads[0]['id'] === 'gp-'.substr(hash('sha256', 'valid-place'), 0, 24)
     && $leads[0]['website'] === 'https://night-hall.example.com/'
     && $leads[0]['provider_authority'] === 'geoapify-venue-worker-v1',
-    'The map lane admitted an off-country, far-away, social or websiteless listing.');
+    'The map lane admitted an off-country, far-away, social or websiteless listing: '.json_encode($leads));
 $assert((int) Cache::get('places:geoapify:budget:'.gmdate('Y-m-d')) === 1
     && (int) Cache::get('events:geoapify-leads:budget:'.gmdate('Y-m-d')) === 1
     && count(Http::recorded()) === $mapRequests + 1,
