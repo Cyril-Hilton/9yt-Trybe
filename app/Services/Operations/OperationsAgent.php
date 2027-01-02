@@ -112,6 +112,34 @@ final class OperationsAgent
   if($audit['status']==='needs_attention')$summary.=' The sitemap or sampled URL check needs attention.';
   return ['summary'=>$summary,'priority'=>null];
  }
+ private function socialOutcomeEvidence(array $traffic): string {
+  $result=Cache::get(\App\Services\Growth\BufferOutcomes::CACHE_KEY);
+  $siteVisits=(int)($traffic['seven_day_visit_sources']['social']??0);
+  $todaySiteVisits=(int)($traffic['today_visit_sources']['social']??0);
+  $platformVisits=$traffic['seven_day_social_platform_visits']??[];
+  if(!is_array($result)||($result['status']??null)!=='checked'
+   ||!is_array($result['channels']??null)
+   ||!is_array($result['window']??null)||count($result['window'])!==2
+   ||!is_string($result['checked_at']??null)
+   ||($checked=strtotime($result['checked_at']))===false
+   ||$checked<now()->timestamp-48*3600||$checked>now()->timestamp+300)
+   return 'Owned social outcomes: Buffer metrics not freshly verified. Site-recorded social-attributed visits: '.$todaySiteVisits.' today, '.$siteVisits.' in the today-inclusive seven-day window. This does not establish platform reach or conversions.';
+  $parts=[];
+  foreach(['instagram'=>'Instagram','tiktok'=>'TikTok','x'=>'X'] as $key=>$label){
+   $row=$result['channels'][$key]??null;
+   if(!is_array($row))continue;
+   if(($row['status']??null)!=='measured'){$parts[]=$label.' unavailable';continue;}
+   $parts[]=$label.' '.max(0,(int)($row['sent_posts']??0)).' sent posts, '
+    .(($row['views']??null)===null?'views not reported':(int)$row['views'].' views').', '
+    .(($row['reach']??null)===null?'reach not reported':(int)$row['reach'].' reach').', '
+    .(($row['impressions']??null)===null?'impressions not reported':(int)$row['impressions'].' impressions');
+  }
+  $entries=[];
+  foreach(['instagram'=>'Instagram','tiktok'=>'TikTok','x'=>'X'] as $key=>$label)
+   $entries[]=$label.' '.max(0,(int)($platformVisits[$key]??0));
+  return 'Owned social outcomes (Buffer sent posts, '.$result['window'][0].' to '.$result['window'][1].'): '
+   .($parts?implode('; ',$parts):'no channel metrics available').'. Site-recorded social-attributed visits: '.$todaySiteVisits.' today, '.$siteVisits.' in the today-inclusive seven-day window ('.implode('; ',$entries).'). Site and Buffer windows differ by one day. Reach and views happen on social platforms; site visits attributed by tags or referrers are measured separately and do not prove new followers or conversions.';
+ }
  public function dailyProgress(?array $metrics=null,?array $previous=null): string {
   $m=$metrics??app(CoverageMetrics::class)->collect();$c=$m['coverage'];$g=$m['growth'];$t=$m['traffic'];
   $socialConfigured=(bool)config('buffer_social.enabled',false)
@@ -156,6 +184,7 @@ final class OperationsAgent
        fn ($platform) => ucfirst($platform).' '.($t['today_social_platform_visits'][$platform]??0).' today / '.($t['seven_day_social_platform_visits'][$platform]??0).' in seven days',
        ['instagram', 'tiktok', 'facebook', 'x']
    )).'. Count actual site entries; follower growth and post reach need connected social account analytics.',
+   $this->socialOutcomeEvidence($t),
    'Navigation and booking actions today: '.implode('; ',array_map(fn($interest,$count)=>$interest.': '.$count,array_keys($t['today_interest_clicks']??[]),$t['today_interest_clicks']??[])).'. Navigation clicks require analytics consent; booking steps are counted when used. These are not stated visitor motives or completed purchases.',
    'Attendee registrations: '.($t['registrations_today']??0).' today; '.($t['registrations_yesterday']??0).' yesterday; '.($t['registrations_seven_days']??0).' in seven days. External booking guest starts: '.($t['today_interest_clicks']['external_booking_intent']??0).'; departures to official sellers: '.($t['today_interest_clicks']['external_booking_outbound']??0).'. Booking steps are aggregated by session, not matched to an account or confirmed ticket sales.',
    'Seven-day navigation interests: '.implode('; ',array_map(fn($interest,$count)=>$interest.': '.$count,array_keys($t['seven_day_interest_clicks']??[]),$t['seven_day_interest_clicks']??[])).'. Compare with section visits, search outcomes and entry channels before changing content priorities.',

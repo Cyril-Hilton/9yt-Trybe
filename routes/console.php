@@ -112,6 +112,8 @@ if (config('search_console.enabled', false)) {
 
 // Daily Buffer posts run only after both owned channels are verified.
 if (config('buffer_social.enabled', false)) {
+    \App\Support\InProcessSchedule::command('growth:check-social-outcomes')
+        ->dailyAt('07:20')->timezone('Africa/Accra')->withoutOverlapping();
     \App\Support\InProcessSchedule::command('growth:publish-social')
         ->dailyAt('11:10')->timezone('Africa/Accra')->withoutOverlapping();
 }

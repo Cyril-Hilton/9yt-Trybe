@@ -174,6 +174,25 @@ $dailyProgress = app(\App\Services\Operations\OperationsAgent::class)->dailyProg
 $check(str_contains($dailyProgress, 'Latest official iCalendar discovery: 2 sites checked; 0 verified; 2 held.')
     && ! str_contains($dailyProgress, 'private-host.example.com'),
     'agent daily progress includes organizer feed outcomes without leaking held site names');
+$check(str_contains($dailyProgress, 'Owned social outcomes: Buffer metrics not freshly verified.'),
+    'daily report must not claim platform reach before a Buffer read-only check');
+Cache::put(\App\Services\Growth\BufferOutcomes::CACHE_KEY, [
+    'status' => 'checked', 'checked_at' => now()->toIso8601String(),
+    'window' => ['2026-12-01', '2026-12-07'],
+    'channels' => ['instagram' => ['status' => 'measured', 'sent_posts' => 7, 'views' => 6,
+        'reach' => 5, 'impressions' => null],
+        'tiktok' => ['status' => 'measured', 'sent_posts' => 6, 'views' => 1585,
+            'reach' => 1207, 'impressions' => null],
+        'x' => ['status' => 'measured', 'sent_posts' => 7, 'views' => null,
+            'reach' => null, 'impressions' => 0]]], now()->addDays(2));
+$socialReport = app(\App\Services\Operations\OperationsAgent::class)->dailyProgress($metrics);
+$check(str_contains($socialReport, 'Instagram 7 sent posts, 6 views, 5 reach')
+    && str_contains($socialReport, 'TikTok 6 sent posts, 1585 views, 1207 reach')
+    && str_contains($socialReport, 'X 7 sent posts, views not reported, reach not reported, 0 impressions')
+    && str_contains($socialReport, 'Site-recorded social-attributed visits:')
+    && str_contains($socialReport, 'Site and Buffer windows differ by one day.'),
+    'daily report must separate Buffer platform outcomes from attributed site visits');
+Cache::forget(\App\Services\Growth\BufferOutcomes::CACHE_KEY);
 $agent = app(\App\Services\Operations\OperationsAgent::class);
 config(['search_console.enabled' => false]);
 $searchReport = $agent->dailyProgress($metrics);
