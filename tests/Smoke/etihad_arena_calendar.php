@@ -37,7 +37,7 @@ $indexState = ['sitecore' => ['route' => ['placeholders' => ['jss-main' => [
             'moreLinkButton' => ['href' => '/en/event-booking/ambiguous-run'],
             'imageInfo' => ['desktopImage' => ['src' => $art]]],
     ]]]]],
-]]]]];
+]]];
 $script = static fn (array $data): string => '<script type="application/json" id="__JSS_STATE__">'.json_encode($data).'</script>';
 $index = '<html><title>Events | Etihad Arena</title>'.$script($indexState).'</html>';
 $ld = ['@type' => 'Event', 'eventStatus' => 'https://schema.org/EventScheduled',
