@@ -121,7 +121,7 @@ final class GrowthMetrics
     /** Only published public detail routes that returned HTTP 200 are eligible. */
     private function publicContentKey(string $path, string $group): ?string
     {
-        $slug = '[a-z0-9](?:[a-z0-9-]{0,99})';
+        $slug = '[A-Za-z0-9](?:[A-Za-z0-9-]{0,99})';
         if ($group === 'events' && preg_match('~^events/('.$slug.')$~D', $path, $matches)
             && $matches[1] !== 'calendar') {
             return 'events/'.$matches[1];

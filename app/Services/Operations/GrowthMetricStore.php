@@ -156,8 +156,8 @@ final class GrowthMetricStore
             || ! str_starts_with($key, $group.'/')) return false;
 
         return match ($group) {
-            'events', 'news' => (bool) preg_match('~^'.$group.'/[a-z0-9][a-z0-9-]{0,99}$~D', $key),
-            'places' => (bool) preg_match('~^places/(?:[A-Z]{2}/)?[a-z0-9][a-z0-9-]{0,99}$~D', $key),
+            'events', 'news' => (bool) preg_match('~^'.$group.'/[A-Za-z0-9][A-Za-z0-9-]{0,99}$~D', $key),
+            'places' => (bool) preg_match('~^places/(?:[A-Z]{2}/)?[A-Za-z0-9][A-Za-z0-9-]{0,99}$~D', $key),
         };
     }
 

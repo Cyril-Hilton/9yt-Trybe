@@ -242,6 +242,7 @@ $check(($afterOld['visit_sources']['internal'] ?? 0) === ($afterFirstTouch['visi
 $contentBaseline = $store->forDay($day);
 $visit('/events/nimo-live?utm_source=instagram&private_search_text=never-save-this', $browserOne);
 $visit('/events/nimo-live', $browserOne);
+$visit('/events/strut-saturdays-wDriWcYw', $browserOne);
 $visit('/news/accra-nights', $browserOne);
 $visit('/places/north-legon', $browserOne);
 $visit('/places/AU/sydney', $browserOne);
@@ -252,6 +253,7 @@ $content = $store->forDay($day);
 $pages = $content['public_content_views'] ?? [];
 $check(($pages['events/nimo-live']['views'] ?? 0) === ($contentBaseline['public_content_views']['events/nimo-live']['views'] ?? 0) + 2
     && ($pages['news/accra-nights']['views'] ?? 0) === 1
+    && ($pages['events/strut-saturdays-wDriWcYw']['views'] ?? 0) === 1
     && ($pages['places/north-legon']['views'] ?? 0) === 1
     && ($pages['places/AU/sydney']['views'] ?? 0) === 1
     && ! isset($pages['events/calendar']) && ! isset($pages['events/no-bot-page'])
