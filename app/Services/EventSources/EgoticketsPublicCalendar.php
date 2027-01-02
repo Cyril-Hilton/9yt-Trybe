@@ -40,9 +40,18 @@ final class EgoticketsPublicCalendar
     public function canonicalIndex(string $url): string
     {
         $parts = parse_url($url);
-        if (! is_array($parts) || ($parts['scheme'] ?? '') !== 'https' || ($parts['host'] ?? '') !== 'egotickets.com' || ($parts['path'] ?? '') !== '/events'
+        if (! is_array($parts) || ($parts['scheme'] ?? '') !== 'https' || ($parts['host'] ?? '') !== 'egotickets.com'
             || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment']) || isset($parts['port'])) {
             throw new InvalidArgumentException('The eGotickets adapter accepts only its fixed public Accra calendar.');
+        }
+        // The publisher's ENZO space is an explicit venue calendar. Keep its
+        // fixed root separate from the city-wide cursor and reject all query
+        // parameters so the source cannot drift to an unreviewed space.
+        if (($parts['path'] ?? '') === '/enzoaccra' && ! isset($parts['query'])) {
+            return 'https://egotickets.com/enzoaccra';
+        }
+        if (($parts['path'] ?? '') !== '/events') {
+            throw new InvalidArgumentException('The public calendar path is outside the reviewed Accra scope.');
         }
         parse_str($parts['query'] ?? '', $query);
         if (array_diff(array_keys($query), ['city', 'country', 'startdate', 'last_day', 'page']) || ($query['city'] ?? null) !== 'accra'
@@ -202,8 +211,20 @@ final class EgoticketsPublicCalendar
                 }
             }
             $events = [];
+            $enzo = $url === 'https://egotickets.com/enzoaccra';
+            if ($enzo && (! preg_match('/<h1[^>]*>\s*ENZO\s*<\/h1>/iu', $body) || ! str_contains($body, '@enzoaccra'))) {
+                throw new RuntimeException('The ENZO venue identity is missing from its public calendar.');
+            }
             foreach ($xpath->query('//script[@type="application/ld+json"]') as $script) {
                 $document = json_decode($script->textContent, true, 32, JSON_THROW_ON_ERROR);
+                if ($enzo && is_array($document) && array_is_list($document)) {
+                    foreach ($document as $event) {
+                        if (is_array($event) && ($event['@type'] ?? null) === 'Event') {
+                            $events[] = $event;
+                        }
+                    }
+                    continue;
+                }
                 if (($document['@type'] ?? null) !== 'ItemList') {
                     continue;
                 }
@@ -245,6 +266,11 @@ final class EgoticketsPublicCalendar
                 }
                 if (preg_match('/\b(?:Tema|Kumasi|Aburi|Koforidua|Tamale|Takoradi|Cape Coast|Sunyani|Prampram|Ada Foah|Akosombo)\b/iu', $venue)) {
                     $issues[] = 'A stated venue conflicts with the index city and needs location review.';
+
+                    continue;
+                }
+                if ($enzo && ! preg_match('/^Enzo(?: Accra)?$/iuD', trim($venue))) {
+                    $issues[] = 'An event on the ENZO calendar does not name the verified venue.';
 
                     continue;
                 }

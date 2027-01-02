@@ -153,6 +153,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = $adapter->reviewedExclusions();
+            } elseif ($format === 'arena-guadalajara-public') {
+                $adapter = app(ArenaGuadalajaraCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'verified-spektrix-venue') {
                 $adapter = app(VerifiedSpektrixVenueCalendar::class);
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);

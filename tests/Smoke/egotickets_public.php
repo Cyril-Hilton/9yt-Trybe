@@ -55,6 +55,39 @@ $html = function (array $events, ?string $next = null) {
     return $s;
 };
 $ics = fn ($n) => "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:egotickets.com-$n\r\nDTSTART:20261210T200000Z\r\nDTEND:20261210T230000Z\r\nSUMMARY:Published night $n\r\nDESCRIPTION:PRIVATE_UNUSED_BODY\r\nLOCATION:Example Club\\, Accra\\, GH\r\nURL:https://egtks.com/e/$n\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+$enzoUrl = 'https://egotickets.com/enzoaccra';
+$enzoEvent = $event(3);
+$enzoEvent['location']['name'] = 'Enzo';
+$enzoHtml = function (array $events) {
+    $body = '<h1>ENZO</h1><p>@enzoaccra · Venue · Accra, Ghana</p><script type="application/ld+json">'.json_encode($events).'</script>';
+    foreach ($events as $i => $item) {
+        $body .= '<a href="'.parse_url($item['url'], PHP_URL_PATH).'"><img src="https://egotickets-core-cdn.s3.eu-north-1.amazonaws.com/production/uploads/event/banner_photo/'.($i + 1).'/social-flyer.jpg"></a>';
+    }
+
+    return $body;
+};
+$check($reader->canonicalIndex($enzoUrl) === $enzoUrl, 'the fixed reviewed ENZO venue calendar is allowed');
+foreach ([$enzoUrl.'/past-events', $enzoUrl.'?month=2027-01', 'https://egotickets.com/otherclub', 'http://egotickets.com/enzoaccra'] as $bad) {
+    try {
+        $reader->canonicalIndex($bad);
+        $check(false, 'unreviewed venue calendar accepted');
+    } catch (InvalidArgumentException) {
+        $check(true, 'unreviewed venue path or query rejected');
+    }
+}
+$enzoPage = $reader->index($enzoHtml([$enzoEvent]), $enzoUrl);
+$check(count($enzoPage['candidates']) === 1 && $enzoPage['next_pages'] === [], 'venue page produces one bounded same-card announcement');
+$check($enzoPage['candidates'][0]['artwork_url'] === 'https://egotickets-core-cdn.s3.eu-north-1.amazonaws.com/production/uploads/event/banner_photo/1/social-flyer.jpg', 'venue event keeps its own flyer');
+$otherVenue = $enzoEvent;
+$otherVenue['location']['name'] = 'Another Club';
+$check($reader->index($enzoHtml([$otherVenue]), $enzoUrl)['candidates'] === [], 'unrelated venue on ENZO page is held');
+try {
+    $reader->index(str_replace('@enzoaccra', '@anotherclub', $enzoHtml([$enzoEvent])), $enzoUrl);
+    $check(false, 'venue identity change accepted');
+} catch (RuntimeException) {
+    $check(true, 'venue identity change prevents import');
+}
+$check($reader->index(str_replace('social-flyer.jpg', 'placeholder.jpg', $enzoHtml([$enzoEvent])), $enzoUrl)['candidates'] === [], 'venue card without specific artwork is held');
 $next = $url.'&last_day=2026-12-10&page=2';
 $unfiltered = 'https://egotickets.com/events?city=accra&country=gh';
 $check($reader->canonicalIndex($unfiltered) === $unfiltered, 'upcoming source has no month or date filter');
@@ -145,6 +178,13 @@ class EgoFixtureFetcher extends EventSourceFetcher
 }
 $f = new EgoFixtureFetcher;
 $f->fixtures = [$url => $html([$event(1), $event(2)], $next), $event(1)['url'] => $ics(1), $event(2)['url'] => $ics(2)];
+$enzoFetcher = new EgoFixtureFetcher;
+$enzoFetcher->fixtures = [$enzoUrl => $enzoHtml([$enzoEvent]), $enzoEvent['url'] => $ics(3)];
+$enzoDefinition = $definition;
+$enzoDefinition['url'] = $enzoUrl;
+$enzoRows = $parser->parse($reader->fetch($enzoDefinition + ['_dry_run' => true], $enzoFetcher), 'egotickets-public', $enzoUrl, $defaults);
+$check(count($enzoRows) === 1 && $enzoRows[0]['id'] === 'egotickets.com-3' && $enzoRows[0]['venue_name'] === 'Enzo', 'fixed venue index and matching ICS yield one dated Accra event');
+$check($enzoFetcher->requests === [$enzoUrl, $enzoEvent['url']], 'venue adapter fetches only its fixed index and linked detail');
 $f->failures[$event(2)['url']] = 1;
 try {
     $reader->fetch($definition, $f);

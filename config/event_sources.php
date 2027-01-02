@@ -1650,4 +1650,34 @@ $config['sources']['venue-q604015-28d75d9d'] = [
     'adapter_note' => 'The prior first-party iCalendar endpoint returned an empty body. The venue-owned upcoming-events page and each exact event detail now corroborate scheduled date, time, event-specific image, venue category and printed Daly City street address. Changed-status, incomplete, off-origin or expired shows are held.',
 ];
 
+$config['sources']['enzoaccra-venue'] = [
+    // The venue page is distinct from the broad Accra ticket index. Activate
+    // only after a live refresh confirms the same-card artwork and ICS proof.
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'name' => 'ENZO Accra official venue calendar',
+    'url' => 'https://egotickets.com/enzoaccra',
+    'format' => 'egotickets-public',
+    'allowed_hosts' => ['egotickets.com'],
+    'ticket_hosts' => ['egotickets.com'],
+    'artwork_hosts' => ['egotickets-core-cdn.s3.eu-north-1.amazonaws.com'],
+    'default_timezone' => 'Africa/Accra', 'default_country_code' => 'GH',
+    'default_city' => 'Accra', 'default_venue_name' => 'Enzo',
+    'adapter_note' => 'The eGotickets ENZO venue profile explicitly links its five current Accra announcements. Only exact Enzo venue rows with a same-card poster, structured date and matching downloadable ICS are accepted. Pending live refresh and duplicate review against the city-wide eGotickets source.',
+];
+
+$config['sources']['arena-guadalajara-official'] = [
+    // Enable only after a live read-only refresh proves complete future rows.
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'name' => 'Arena Guadalajara official calendar',
+    'url' => \App\Services\EventSources\ArenaGuadalajaraCalendar::URL,
+    'format' => 'arena-guadalajara-public',
+    'allowed_hosts' => ['arenaguadalajara.com'],
+    'ticket_hosts' => ['www.superboletos.com'],
+    'artwork_hosts' => ['admin.arenamonterrey.warelan.com'],
+    'artwork_host_path_prefixes' => ['admin.arenamonterrey.warelan.com' => '/uploads/event/'],
+    'default_country_code' => 'MX', 'default_city' => 'Guadalajara',
+    'default_timezone' => 'America/Mexico_City', 'default_venue_name' => 'Arena Guadalajara',
+    'adapter_note' => 'The official Arena Guadalajara cartelera displays its Guadalajara street address and its JS calls the Warelan next_events feed with location=3. Only exact location-3 dated sessions with Superboletos booking URLs pass. HTTP image URLs are upgraded only after the exact HTTPS image is fetched and verified. A bounded terminal pagination page and nonempty future rows are required. Pending live refresh before activation.',
+];
+
 return $config;

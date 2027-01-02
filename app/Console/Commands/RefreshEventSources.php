@@ -273,7 +273,7 @@ class RefreshEventSources extends Command
             $nextPage = $pages[$state['next_page']];
             $venueDetail = in_array($definition['format'] ?? '', ['venue-index-jsonld', 'finlandia-hall-public', 'hubber-venue-public'], true)
                 && ! in_array($nextPage, $configuredPages, true);
-            $minimumFetchBudget = $venueDetail ? 8.5 : (in_array($definition['format'] ?? '', ['hota-music-public', 'auditorio-nacional-public', 'teatro-colon-public'], true) ? 8.0 : 4.0);
+            $minimumFetchBudget = $venueDetail ? 8.5 : (in_array($definition['format'] ?? '', ['hota-music-public', 'auditorio-nacional-public', 'teatro-colon-public', 'arena-guadalajara-public'], true) ? 8.0 : 4.0);
             if ($state['pending'] === null && $deadline - microtime(true) < $minimumFetchBudget) {
                 break;
             }

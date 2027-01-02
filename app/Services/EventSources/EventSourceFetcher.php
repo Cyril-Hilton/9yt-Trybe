@@ -50,6 +50,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'movistar-arena-public') {
             return app(MovistarArenaMadridCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'arena-guadalajara-public') {
+            return app(ArenaGuadalajaraCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'verified-spektrix-venue') {
             return app(VerifiedSpektrixVenueCalendar::class)->fetch($definition, $this);
         }
