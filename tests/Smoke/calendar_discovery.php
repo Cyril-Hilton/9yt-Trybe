@@ -2950,6 +2950,8 @@ $mapFeature = static fn (string $id, string $website, string $country = 'gh', fl
         'country_code' => $country, 'lat' => $lat, 'lon' => -0.187],
     'geometry' => ['coordinates' => [-0.187, $lat]],
 ];
+Http::swap(new Factory);
+Http::preventStrayRequests();
 Http::fake(['https://api.geoapify.com/v2/places' => Http::response(['features' => [
     $mapFeature('valid-place', 'https://night-hall.example.com/'),
     $mapFeature('social-place', 'https://instagram.com/night-hall'),
