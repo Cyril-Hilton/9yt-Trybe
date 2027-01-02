@@ -22,11 +22,26 @@ document.querySelectorAll('[data-event-more-container]').forEach(container => {
   cards[0]?.focus({preventScroll:true});cards[0]?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  });
 });
+async function approximateCity(button) {
+ if(status)status.textContent='Device location is unavailable. Checking your approximate city instead…';
+ const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),8000);
+ try {
+  const response=await fetch('/api/get-location',{signal:controller.signal,headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('Approximate location unavailable');
+  const area=await response.json(),lat=Number(area.latitude),lon=Number(area.longitude);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)
+   throw new Error('Approximate location unavailable');
+  select({lat:lat.toFixed(4),lon:lon.toFixed(4),radius:75,location_source:'ip_approximate'});
+ } catch {
+  button.disabled=false;
+  if(status)status.textContent='We could not determine your area. Choose a city below to see local events.';
+ } finally {clearTimeout(timer);}
+}
 function locate(button, automatic = false) {
- if(!navigator.geolocation) { if(status)status.textContent='Location is unavailable. Choose a country and city instead.'; return; }
+ if(!navigator.geolocation) {button.disabled=true;approximateCity(button);return;}
  button.disabled=true;if(status)status.textContent=automatic?'Checking your city for nearby events…':'Waiting for location permission…';
  navigator.geolocation.getCurrentPosition(position => select({lat:position.coords.latitude.toFixed(4),lon:position.coords.longitude.toFixed(4),radius:75,location_source:'device'}), () => {
-  button.disabled=false;if(status)status.textContent='Location was not available. Choose your city below to see local events first.';
+  approximateCity(button);
  }, {enableHighAccuracy:false,timeout:10000,maximumAge:300000});
 }
 document.querySelectorAll('[data-event-nearby]').forEach(button => button.addEventListener('click', () => locate(button)));
