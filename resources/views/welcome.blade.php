@@ -99,6 +99,15 @@ $eventDiscoveryContext['countryLabel'] = $eventAreas['countryLabels'][$eventLoca
 <div class="empty-event reveal"><div class="empty-event-universe" aria-hidden="true"><img src="{{ asset('ui/lunar/realistic-moon-v2.webp') }}" alt="" width="240" height="240"><span class="universe-ring"></span><span class="universe-star">✦</span></div><div class="glass"><p class="eyebrow">The night is still taking shape</p><h3>Your next story<br>starts here.</h3><p>@if(!empty($eventLocation['city']))No verified upcoming events are listed in {{ $eventLocation['city'] }} yet. @else No upcoming events match this selection. @endif Explore the latest stories and places below.</p>@if(!empty($eventLocation['city']) && !empty($eventLocation['country']))<a class="button glass" href="{{ route('home', ['country' => $eventLocation['country']]) }}#tonight">See events across {{ $eventAreas['countryLabels'][$eventLocation['country']] ?? $eventLocation['country'] }}</a>@endif<a class="button white" href="#news">Explore the daily feed <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-left:6px;flex-shrink:0"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></div>
 @endforelse
 </div>
+@if($fallbackEvents->isNotEmpty())
+<div class="section-heading reveal"><div><p class="eyebrow">More to explore</p><h3>Elsewhere in {{ $eventAreas['countryLabels'][$eventLocation['country']] ?? $eventLocation['country'] }}.</h3></div><a class="text-link" href="{{ route('events.index', array_filter(['country' => $eventLocation['country'], 'filter' => request('filter'), 'price_filter' => request('price_filter')])) }}">Browse events across {{ $eventAreas['countryLabels'][$eventLocation['country']] ?? $eventLocation['country'] }} @include('components.support-chat-icon', ['icon' => 'arrow'])</a></div>
+<p class="event-location-label">No verified upcoming events are listed in {{ $eventLocation['city'] }}. These are in other parts of the country.</p>
+<div class="event-grid" aria-label="Events elsewhere in {{ $eventAreas['countryLabels'][$eventLocation['country']] ?? $eventLocation['country'] }}">
+@foreach($fallbackEvents as $event)
+@include('components.home-event-card', ['event' => $event, 'deferImage' => false])
+@endforeach
+</div>
+@endif
 <div class="home-event-actions">
 <a class="button glass" href="{{ $eventsBrowseUrl }}">Browse all {{ number_format($eventTotal) }} events{{ ($eventLocation['scope'] ?? '') === 'world' ? '' : ' near you' }} @include('components.support-chat-icon', ['icon' => 'arrow'])</a>
 <p class="mono" id="home-event-more-status" data-event-more-status role="status" aria-live="polite">Showing {{ min(30, $events->count()) }} of {{ number_format($eventTotal) }} events in this selection.</p>

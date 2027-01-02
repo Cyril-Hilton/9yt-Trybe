@@ -56,6 +56,22 @@ class EventController extends Controller
         });
         $events = $eventData['events'];
         $eventTotal = (int) $eventData['total'];
+        $fallbackEvents = collect();
+        if ($eventTotal === 0 && ! empty($eventLocation['city']) && ! empty($eventLocation['country'])) {
+            $fallbackKey = 'home:country-fallback:v1:'.md5(json_encode([
+                $eventLocation['country'], $request->input('filter'), $request->input('price_filter'),
+                Cache::get('public:events:revision', '0'),
+            ]));
+            $fallbackEvents = Cache::remember($fallbackKey, now()->addMinutes(5), function () use ($eventLocation, $request) {
+                $query = Event::approved()->with(['company', 'tickets', 'categories'])
+                    ->where('country_code', $eventLocation['country']);
+                $this->applyDiscoveryDateFilter($query, $request);
+                $this->applyPriceFilter($query, $request);
+                return $query->upcoming()
+                    ->orderByRaw('CASE WHEN start_date >= ? THEN 0 ELSE 1 END', [now()->toDateTimeString()])
+                    ->orderBy('start_date', 'asc')->limit(6)->get();
+            });
+        }
         $browseSelection = match ($eventLocation['scope']) {
             'world' => ['scope' => 'world'],
             'gps' => ['scope' => 'gps', 'lat' => $eventLocation['lat'], 'lon' => $eventLocation['lon'], 'radius' => $eventLocation['radius'], 'location_source' => $eventLocation['coordinate_source']],
@@ -78,7 +94,7 @@ class EventController extends Controller
         $newsArticles = $newsService->getLandingArticles('for-you', $newsLocation);
         $newsDigest = null;
 
-        return view('welcome', compact('events', 'eventTotal', 'eventsBrowseUrl', 'regions', 'newsArticles', 'newsDigest', 'eventLocation', 'eventAreas'));
+        return view('welcome', compact('events', 'eventTotal', 'fallbackEvents', 'eventsBrowseUrl', 'regions', 'newsArticles', 'newsDigest', 'eventLocation', 'eventAreas'));
     }
 
     public function index(Request $request)

@@ -1681,8 +1681,8 @@ $config['sources']['arena-guadalajara-official'] = [
 ];
 
 $config['sources']['suhai-music-hall-official'] = [
-    // Stage until the complete official refresh and duplicate checks pass.
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2027-01-02T03:45:00+00:00',
     'name' => 'Suhai Music Hall official programme',
     'url' => 'https://suhaimusichall.com.br/eventos/',
     'format' => 'venue-index-jsonld',
@@ -1705,7 +1705,8 @@ $config['sources']['suhai-music-hall-official'] = [
 ];
 
 $config['sources']['etihad-arena-abu-dhabi'] = [
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2027-01-02T04:00:00+00:00',
     'name' => 'Etihad Arena official events',
     'url' => \App\Services\EventSources\EtihadArenaCalendar::URL,
     'format' => 'etihad-arena-public',
@@ -1721,7 +1722,8 @@ $config['sources']['etihad-arena-abu-dhabi'] = [
 ];
 
 $config['sources']['grandwest-cape-town-official'] = [
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2027-01-02T04:00:00+00:00',
     'name' => 'GrandWest Cape Town official events',
     'url' => \App\Services\EventSources\GrandWestCalendar::URL,
     'format' => 'grandwest-public',
