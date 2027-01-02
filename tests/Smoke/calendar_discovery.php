@@ -2965,7 +2965,10 @@ $assert(count($leads) === 1 && $leads[0]['id'] === 'gp-'.substr(hash('sha256', '
     && $leads[0]['provider_authority'] === 'geoapify-venue-worker-v1',
     'The map lane admitted an off-country, far-away, social or websiteless listing: '.json_encode($leads)
         .'; error='.Cache::get('events:geoapify-leads:last-error', 'none')
-        .'; key='.(config('services.geoapify.key') !== '' ? 'set' : 'missing'));
+        .'; key='.(config('services.geoapify.key') !== '' ? 'set' : 'missing')
+        .'; requested='.(count(Http::recorded()) - $mapRequests)
+        .'; slot='.(Cache::has('events:geoapify-leads:slot:v1:GH:Accra:adult.nightclub') ? 'set' : 'absent')
+        .'; credits='.(int) Cache::get('events:geoapify-leads:budget:'.gmdate('Y-m-d'), 0));
 $assert((int) Cache::get('places:geoapify:budget:'.gmdate('Y-m-d')) === 1
     && (int) Cache::get('events:geoapify-leads:budget:'.gmdate('Y-m-d')) === 1
     && count(Http::recorded()) === $mapRequests + 1,
