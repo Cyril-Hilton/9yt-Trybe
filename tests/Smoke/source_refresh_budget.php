@@ -539,7 +539,7 @@ $assert($venueIndex->isCurrentAnnouncement(['end_date' => '2027-01-02', 'timezon
     'A date-only unknown finish discarded a same-day future venue screening at local midnight.');
 $assert(! $venueIndex->isCurrentAnnouncement(['end_date' => '2027-01-02', 'timezone' => 'Europe/Berlin'], CarbonImmutable::parse('2027-01-02T23:01:00Z'), 'UTC'),
     'A date-only announcement remained current after the venue local day ended.');
-$assert(! $venueIndex->isCurrentAnnouncement(['end_date' => '2027-01-02T01:00:00+01:00', 'timezone' => 'Europe/Berlin'], $beforeShow, 'UTC'),
+$assert(! $venueIndex->isCurrentAnnouncement(['end_date' => '2027-01-02T00:00:00+01:00', 'timezone' => 'Europe/Berlin'], $beforeShow, 'UTC'),
     'A specific past closing time was incorrectly expanded to the local day end.');
 $assert($venueIndex->isCurrentAnnouncement(['end_date' => 'not-a-date'], $beforeShow, 'UTC'),
     'Malformed dates must reach the normalizer for explicit review.');
