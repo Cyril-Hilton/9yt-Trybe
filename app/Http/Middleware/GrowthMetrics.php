@@ -109,11 +109,35 @@ final class GrowthMetrics
             app(GrowthMetricStore::class)->record($day, $group, $source,
                 (int) round((microtime(true) - $started) * 1000), $visitDigest,
                 $group === 'search' ? $request->attributes->get('growth_search_outcome') : null,
-                $socialPlatform, $firstVisitSource, $firstVisitPlatform);
+                $socialPlatform, $firstVisitSource, $firstVisitPlatform,
+                $this->publicContentKey($path, $group));
         } catch (\Throwable $e) {
             // Measurement failures must not prevent page delivery.
         }
 
         return $response;
+    }
+
+    /** Only published public detail routes that returned HTTP 200 are eligible. */
+    private function publicContentKey(string $path, string $group): ?string
+    {
+        $slug = '[a-z0-9](?:[a-z0-9-]{0,99})';
+        if ($group === 'events' && preg_match('~^events/('.$slug.')$~D', $path, $matches)
+            && $matches[1] !== 'calendar') {
+            return 'events/'.$matches[1];
+        }
+        if ($group === 'news' && preg_match('~^news/('.$slug.')$~D', $path, $matches)) {
+            return 'news/'.$matches[1];
+        }
+        if ($group === 'places') {
+            if (preg_match('~^places/([A-Za-z]{2})/('.$slug.')$~D', $path, $matches)) {
+                return 'places/'.strtoupper($matches[1]).'/'.$matches[2];
+            }
+            if (preg_match('~^places/('.$slug.')$~D', $path, $matches)) {
+                return 'places/'.$matches[1];
+            }
+        }
+
+        return null;
     }
 }

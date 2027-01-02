@@ -31,3 +31,16 @@ html:not(.dark) .lunar-login .login-panel :is(input,select) { background:#f5f4ef
 html:not(.dark) .lunar-login .login-panel input::placeholder { color:#62626b!important; }
 html:not(.dark) .lunar-login .login-story :is(h1,h2) span { -webkit-text-stroke-color:#19191d!important; }
 html:not(.dark) .lunar-login .login-panel a { color:#343439!important; }
+.place-city-dialog { position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border-radius:18px;color:var(--theme-ink,#f0f0ec);background:var(--theme-panel,#17171bdc);border:1px solid var(--theme-line,#ffffff55);box-shadow:0 22px 70px #0009;z-index:1000; }
+.place-city-dialog::backdrop { background:#05050bc9;backdrop-filter:blur(5px); }
+.place-city-dialog-head { display:flex;align-items:start;justify-content:space-between;gap:16px; }
+.place-city-dialog h2 { font-size:34px;line-height:1; }
+.place-city-dialog .eyebrow { margin-bottom:8px; }
+.place-city-close { width:38px;height:38px;flex:none;border:1px solid currentColor;border-radius:50%;font-size:25px;line-height:1; }
+.place-city-dialog>p { margin:16px 0 22px;line-height:1.55;color:var(--theme-muted,#bbb); }
+.place-city-dialog form { display:grid;gap:10px; }
+.place-city-dialog label { font-weight:600; }
+.place-city-dialog input { width:100%;min-width:0;padding:13px 15px;border:1px solid var(--theme-line,#ffffff55);border-radius:8px;color:var(--theme-ink,#f0f0ec);background:var(--theme-panel,#17171b);font-size:16px; }
+.place-city-dialog input::placeholder { color:var(--theme-muted,#aaa); }
+.place-city-dialog [role="status"] { min-height:1.4em;color:var(--theme-muted,#bbb);font-size:12px; }
+.place-city-dialog .button { justify-self:start; }

@@ -194,12 +194,17 @@ async function loadPlaces(){
 }
 const setCityMenu=value=>{const menu=document.querySelector('#explore-city');if(menu)menu.value=value;};
 const cities={accra:{label:'Accra',latitude:5.6037,longitude:-.1870},kumasi:{label:'Kumasi',latitude:6.6885,longitude:-1.6244},takoradi:{label:'Takoradi',latitude:4.9016,longitude:-1.7831},'cape-coast':{label:'Cape Coast',latitude:5.1053,longitude:-1.2466}};
- async function resolveArea(query,updateEvents=true){
+ const cityDialog=document.querySelector('#place-city-dialog');
+ const cityDialogInput=document.querySelector('#place-city-dialog-input');
+ const cityDialogStatus=document.querySelector('#place-city-dialog-status');
+ const openCityDialog=message=>{if(!cityDialog?.showModal)return false;if(message)cityDialogStatus.textContent=message;if(!cityDialog.open)cityDialog.showModal();cityDialogInput.focus();return true;};
+ async function resolveArea(query,updateEvents=true,feedback=placeStatus){
  placesRequest?.abort();placesRequest=null;
- areaRequest?.abort();placesRequest?.abort();areaRequest=new AbortController();const request=areaRequest;
- placeStatus.textContent='Finding that neighbourhood…';
- try {const area=await json('/api/discovery-location?q='+encodeURIComponent(query),request.signal);if(request!==areaRequest)return;rememberArea(query);coords=area;document.querySelector('#place-location').textContent='Explore '+area.label+' · selected area, not GPS';document.querySelectorAll('[data-location-label]').forEach(el=>el.textContent=area.label+' · area');if(updateEvents&&window.TrybeEventLocation){window.TrybeEventLocation.select({lat:area.latitude,lon:area.longitude,radius:75,location_source:'area'},'places');return;}await loadPlaces();}
- catch{if(request!==areaRequest)return;placeStatus.textContent='We couldn’t locate that area. Include the country, or use your device location.';}
+ areaRequest?.abort();areaRequest=new AbortController();const request=areaRequest;
+ const say=message=>{placeStatus.textContent=message;if(feedback!==placeStatus)feedback.textContent=message;};
+ say('Finding that city…');
+ try {const area=await json('/api/discovery-location?q='+encodeURIComponent(query),request.signal);if(request!==areaRequest)return false;rememberArea(query);coords=area;document.querySelector('#place-location').textContent='Explore '+area.label+' · selected area, not GPS';document.querySelectorAll('[data-location-label]').forEach(el=>el.textContent=area.label+' · area');if(updateEvents&&window.TrybeEventLocation){window.TrybeEventLocation.select({lat:area.latitude,lon:area.longitude,radius:75,location_source:'area'},'places');return true;}await loadPlaces();return true;}
+ catch{if(request!==areaRequest)return false;say('We couldn’t locate that city. Try adding the country, for example “Ho, Ghana”.');return false;}
 }
  document.querySelector('#explore-city')?.addEventListener('change',e=>{manualPlaceChoice=true;areaRequest?.abort();const selected=cities[e.target.value];if(!selected){if(e.target.value==='north-legon')resolveArea('North Legon, Ghana');if(e.target.value==='haatso')resolveArea('Haatso, Ghana');return;}rememberArea(selected.label+', Ghana');coords=selected;document.querySelector('#place-location').textContent='Explore '+selected.label+' · selected area, not GPS';document.querySelectorAll('[data-location-label]').forEach(el=>el.textContent=selected.label+' · city');if(window.TrybeEventLocation){window.TrybeEventLocation.select({country:'GH',city:selected.label},'places');return;}loadPlaces();});
  document.querySelector('#place-area-form').addEventListener('submit',e=>{e.preventDefault();manualPlaceChoice=true;setCityMenu('');resolveArea(document.querySelector('#place-area').value.trim());});
@@ -210,22 +215,25 @@ const cities={accra:{label:'Accra',latitude:5.6037,longitude:-.1870},kumasi:{lab
  else if(areaPreference&&!discoveryContext.selected){resolveArea(areaPreference,false);}
  else if(!discoveryContext.selected){document.querySelector('#place-location').textContent='Finding your approximate city…';placeStatus.textContent='Checking your approximate city while device location is requested.';const grid=document.querySelector('#places-grid');grid.setAttribute('aria-busy','true');}
  else{document.querySelector('#place-location').textContent='Choose a city to explore';placeStatus.textContent='Search any city or neighbourhood above, or use device location.';const grid=document.querySelector('#places-grid');grid.setAttribute('aria-busy','false');grid.replaceChildren();const empty=make('div','feed-empty glass');empty.append(make('h3','','Where are you heading?'),make('p','','Choose a city to discover real places around it.'));grid.append(empty);}
- document.querySelectorAll('[data-place-city-picker]').forEach(control=>control.addEventListener('click',event=>{event.preventDefault();document.querySelector('#place-area').scrollIntoView({behavior:paused?'auto':'smooth',block:'center'});document.querySelector('#place-area').focus({preventScroll:true});}));
+ document.querySelectorAll('[data-place-city-picker]').forEach(control=>control.addEventListener('click',event=>{event.preventDefault();cityDialogStatus.textContent='';if(openCityDialog())return;document.querySelector('#place-area').scrollIntoView({behavior:paused?'auto':'smooth',block:'center'});document.querySelector('#place-area').focus({preventScroll:true});}));
+ cityDialog?.querySelector('[data-place-city-close]')?.addEventListener('click',()=>cityDialog.close());
+ cityDialog?.addEventListener('click',event=>{if(event.target===cityDialog)cityDialog.close();});
+ document.querySelector('#place-city-dialog-form')?.addEventListener('submit',async event=>{event.preventDefault();const query=cityDialogInput.value.trim();if(!query)return;manualPlaceChoice=true;setCityMenu('');const submit=event.currentTarget.querySelector('[type="submit"]');submit.disabled=true;try{if(await resolveArea(query,true,cityDialogStatus))cityDialog.close();}finally{submit.disabled=false;}});
  async function loadApproximateCity(force=false){
-  if(!force&&(coords||manualPlaceChoice||discoveryContext.selected||areaPreference))return;
+  if(!force&&(coords||manualPlaceChoice||discoveryContext.selected||areaPreference))return false;
   try{const area=await json('/api/get-location');if(manualPlaceChoice||(!force&&(coords||areaRequest||discoveryContext.selected)))return;
    if(force){try{sessionStorage.removeItem('trybe.discovery-area');}catch{}areaPreference='';}
    coords={latitude:area.latitude,longitude:area.longitude};approximateLocation=true;
-   if(force&&window.TrybeEventLocation){window.TrybeEventLocation.select({lat:area.latitude,lon:area.longitude,radius:75,location_source:'ip_approximate'},'places');return;}
+   if(force&&window.TrybeEventLocation){window.TrybeEventLocation.select({lat:area.latitude,lon:area.longitude,radius:75,location_source:'ip_approximate'},'places');return true;}
    document.querySelector('#place-location').textContent=`Near ${area.city}, ${area.country} · approximate area from your connection`;
    document.querySelectorAll('[data-location-label]').forEach(el=>el.textContent=area.city+' · approximate');
-   await loadPlaces();
-  }catch{if(manualPlaceChoice||(!force&&(coords||areaRequest)))return;if(force&&coords){placeStatus.textContent='Device location is unavailable. Your selected city is still shown; search another city above.';return;}document.querySelector('#place-location').textContent='Choose a city to explore';placeStatus.textContent='We could not estimate your city. Search a city above or use device location.';const grid=document.querySelector('#places-grid');grid.setAttribute('aria-busy','false');grid.replaceChildren();const empty=make('div','feed-empty glass');empty.append(make('h3','','Where are you heading?'),make('p','','Choose a city to discover real places around it.'));grid.append(empty);}
+   await loadPlaces();return true;
+  }catch{if(manualPlaceChoice||(!force&&(coords||areaRequest)))return false;if(force&&coords){placeStatus.textContent='Device location is unavailable. Your selected city is still shown; choose another city if needed.';return false;}document.querySelector('#place-location').textContent='Choose a city to explore';placeStatus.textContent='We could not estimate your city. Choose a city above or allow device location.';const grid=document.querySelector('#places-grid');grid.setAttribute('aria-busy','false');grid.replaceChildren();const empty=make('div','feed-empty glass');empty.append(make('h3','','Where are you heading?'),make('p','','Choose a city to discover real places around it.'));grid.append(empty);return false;}
  }
  if(!coords&&!selectedCity&&!areaPreference&&!discoveryContext.selected)loadApproximateCity();
  const locationButtons=[...document.querySelectorAll('[data-location]')];
 const locate=()=>{
- if(!navigator.geolocation){manualPlaceChoice=false;placeStatus.textContent='Device location is unavailable. Trying your approximate city instead…';loadApproximateCity(true);document.querySelector('#places').scrollIntoView();return;}
+ if(!navigator.geolocation){manualPlaceChoice=false;placeStatus.textContent='Device location is unavailable. Trying your approximate city instead…';loadApproximateCity(true).then(available=>{if(!available)openCityDialog('Device location is unavailable. Enter a city and country to continue.');});document.querySelector('#places').scrollIntoView();return;}
  manualPlaceChoice=false;placeStatus.textContent='Waiting for your location permission…';locationButtons.forEach(x=>x.disabled=true);
  navigator.geolocation.getCurrentPosition(async position=>{
  try{sessionStorage.removeItem('trybe.discovery-area');}catch{}
@@ -234,10 +242,11 @@ const locate=()=>{
  locationButtons.forEach(x=>x.disabled=false);if(window.TrybeEventLocation){window.TrybeEventLocation.select({lat:position.coords.latitude,lon:position.coords.longitude,radius:75,location_source:'device'},'places');return;}await loadPlaces();
  // Do not guess a city from coordinates; the existing places endpoint supplies nearby addresses.
  if(newsMode==='local')loadNews(newsMode);
- },error=>{
+ },async error=>{
  locationButtons.forEach(x=>x.disabled=false);
- placeStatus.textContent=approximateLocation?'Device location is unavailable, so these places use an approximate city from your connection. Search another city for more control.':'Device location is unavailable. Trying your approximate city instead…';
- if(!approximateLocation)loadApproximateCity(true);
+ const reason=error.code===1?'Location permission is off in your browser.':error.code===3?'Device location timed out.':'Device location is unavailable.';
+ placeStatus.textContent=approximateLocation?reason+' Showing an approximate city from your connection.':reason+' Trying your approximate city instead…';
+ if(!approximateLocation&&!(await loadApproximateCity(true)))openCityDialog(reason+' Enter a city and country to continue.');
  document.querySelector('#places').scrollIntoView({behavior:paused?'auto':'smooth'});
  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 };

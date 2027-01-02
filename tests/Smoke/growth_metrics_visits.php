@@ -239,4 +239,48 @@ $afterOld = $store->forDay($day);
 $check(($afterOld['visit_sources']['internal'] ?? 0) === ($afterFirstTouch['visit_sources']['internal'] ?? 0) + 1,
     'A previous-day first-touch hint must not change a new day of attribution.');
 
+$contentBaseline = $store->forDay($day);
+$visit('/events/nimo-live?utm_source=instagram&private_search_text=never-save-this', $browserOne);
+$visit('/events/nimo-live', $browserOne);
+$visit('/news/accra-nights', $browserOne);
+$visit('/places/north-legon', $browserOne);
+$visit('/places/AU/sydney', $browserOne);
+$visit('/events/calendar', $browserOne);
+$visit('/user/login', $browserOne);
+$visit('/events/no-bot-page', 'crawler-2', '', 'Googlebot/2.1');
+$content = $store->forDay($day);
+$pages = $content['public_content_views'] ?? [];
+$check(($pages['events/nimo-live']['views'] ?? 0) === ($contentBaseline['public_content_views']['events/nimo-live']['views'] ?? 0) + 2
+    && ($pages['news/accra-nights']['views'] ?? 0) === 1
+    && ($pages['places/north-legon']['views'] ?? 0) === 1
+    && ($pages['places/AU/sydney']['views'] ?? 0) === 1
+    && ! isset($pages['events/calendar']) && ! isset($pages['events/no-bot-page'])
+    && $content['visits'] === $contentBaseline['visits'],
+    'Only real public detail pages should increment content views without changing visit totals.');
+$check(! str_contains(json_encode($pages), 'never-save-this')
+    && ! str_contains(json_encode($pages), $browserOne)
+    && ! str_contains(json_encode($pages), 'utm_source'),
+    'Public content counters retained a query, session or campaign string.');
+$ranked = \App\Services\Operations\GrowthMetricStore::topPublicPages($content, 'events');
+$check(($ranked[0]['url'] ?? null) === '/events/nimo-live'
+    && ($ranked[0]['views'] ?? 0) >= 2
+    && \App\Services\Operations\GrowthMetricStore::topPublicPages($content, 'news')[0]['url'] === '/news/accra-nights',
+    'The daily report cannot rank the most opened public content.');
+$store->record($day, 'events', 'direct_or_unknown', 1, null, null, null, null, null,
+    'events/not-public?search=private');
+$check(! isset(($store->forDay($day)['public_content_views'] ?? [])['events/not-public?search=private']),
+    'The store accepted an arbitrary or query-bearing page key.');
+$visitsBeforeBound = $store->forDay($day)['visits'];
+for ($index = 0; $index < 130; $index++) {
+    $store->record($day, 'events', 'direct_or_unknown', 1, null, null, null, null, null,
+        'events/one-off-'.str_pad((string) $index, 3, '0', STR_PAD_LEFT));
+}
+$bounded = $store->forDay($day);
+$check(count($bounded['public_content_views'] ?? []) <= 128
+    && $bounded['visits'] === $visitsBeforeBound
+    && count(\App\Services\Operations\GrowthMetricStore::topPublicPages($bounded, 'events')) <= 10,
+    'A large public calendar grew the daily content table without bound or inflated visits.');
+$check(($bounded['public_content_views']['events/one-off-129']['error'] ?? 0) > 0,
+    'A replacement count must expose its approximation instead of presenting it as exact.');
+
 echo "Growth visit measurement passed.\n";

@@ -9,6 +9,11 @@ final class GrowthMetricStore
 {
     public const INTERESTS = ['events', 'tickets', 'news', 'places', 'guides', 'search', 'host_event', 'signup', 'external_booking_intent', 'external_booking_outbound'];
 
+    // A bounded heavy-hitter table keeps the daily aggregate small even if
+    // thousands of different public events are opened. Counts can overstate a
+    // newly admitted page by at most its stored error; no visitor data is kept.
+    private const MAX_CONTENT_PAGES = 128;
+
     /** Aggregate a section or action opened, once per browser session per day. */
     public function recordInterest(string $day, string $interest, string $visitDigest): bool
     {
@@ -37,12 +42,13 @@ final class GrowthMetricStore
         }, 3);
     }
 
-    public function record(string $day, string $group, string $source, int $responseMs, ?string $visitDigest, ?array $searchOutcome = null, ?string $socialPlatform = null, ?string $firstVisitSource = null, ?string $firstVisitPlatform = null): void
+    public function record(string $day, string $group, string $source, int $responseMs, ?string $visitDigest, ?array $searchOutcome = null, ?string $socialPlatform = null, ?string $firstVisitSource = null, ?string $firstVisitPlatform = null, ?string $publicContentKey = null): void
     {
         if (! in_array($socialPlatform, ['instagram', 'tiktok', 'facebook', 'x'], true)) $socialPlatform = null;
         if (! in_array($firstVisitSource, ['internal', 'direct_or_unknown', 'search', 'social', 'messaging', 'tagged_email', 'tagged_social', 'tagged_messaging', 'tagged_paid', 'other_referral'], true)) $firstVisitSource = $source;
         if (! in_array($firstVisitPlatform, ['instagram', 'tiktok', 'facebook', 'x'], true)) $firstVisitPlatform = null;
-        DB::transaction(function () use ($day, $group, $source, $responseMs, $visitDigest, $searchOutcome, $socialPlatform, $firstVisitSource, $firstVisitPlatform): void {
+        $publicContentKey = self::validContentKey($publicContentKey, $group) ? $publicContentKey : null;
+        DB::transaction(function () use ($day, $group, $source, $responseMs, $visitDigest, $searchOutcome, $socialPlatform, $firstVisitSource, $firstVisitPlatform, $publicContentKey): void {
             $now = now();
             DB::table('growth_daily_metrics')->insertOrIgnore([
                 'day' => $day,
@@ -57,6 +63,12 @@ final class GrowthMetricStore
             }
             $metrics['views'] = ($metrics['views'] ?? 0) + 1;
             $metrics['pages'][$group] = ($metrics['pages'][$group] ?? 0) + 1;
+            if ($publicContentKey !== null) {
+                $metrics['public_content_views'] = $this->countContentView(
+                    is_array($metrics['public_content_views'] ?? null) ? $metrics['public_content_views'] : [],
+                    $publicContentKey
+                );
+            }
             $metrics['sources'][$source] = ($metrics['sources'][$source] ?? 0) + 1;
             if ($socialPlatform !== null) {
                 $metrics['social_platform_views'][$socialPlatform] = ($metrics['social_platform_views'][$socialPlatform] ?? 0) + 1;
@@ -118,5 +130,61 @@ final class GrowthMetricStore
         $metrics = is_string($encoded) ? json_decode($encoded, true) : null;
 
         return is_array($metrics) ? $metrics : null;
+    }
+
+    /** Ranked public pages only; bounds make evicted heavy-hitter counts explicit. */
+    public static function topPublicPages(?array $metrics, string $group, int $limit = 10): array
+    {
+        $counts = $metrics['public_content_views'] ?? [];
+        if (! is_array($counts) || ! in_array($group, ['events', 'news', 'places'], true)) return [];
+        $pages = [];
+        foreach ($counts as $key => $value) {
+            if (! is_string($key) || ! self::validContentKey($key, $group) || ! is_array($value)) continue;
+            $views = max(0, (int) ($value['views'] ?? 0));
+            $error = min($views, max(0, (int) ($value['error'] ?? 0)));
+            if ($views > 0) $pages[] = ['url' => '/'.$key, 'views' => $views, 'minimum' => $views - $error];
+        }
+        usort($pages, static fn (array $a, array $b): int =>
+            ($b['minimum'] <=> $a['minimum']) ?: ($b['views'] <=> $a['views']) ?: strcmp($a['url'], $b['url']));
+
+        return array_slice($pages, 0, max(0, min(10, $limit)));
+    }
+
+    private static function validContentKey(?string $key, string $group): bool
+    {
+        if ($key === null || ! in_array($group, ['events', 'news', 'places'], true)
+            || ! str_starts_with($key, $group.'/')) return false;
+
+        return match ($group) {
+            'events', 'news' => (bool) preg_match('~^'.$group.'/[a-z0-9][a-z0-9-]{0,99}$~D', $key),
+            'places' => (bool) preg_match('~^places/(?:[A-Z]{2}/)?[a-z0-9][a-z0-9-]{0,99}$~D', $key),
+        };
+    }
+
+    private function countContentView(array $counts, string $key): array
+    {
+        if (isset($counts[$key]) && is_array($counts[$key])) {
+            $counts[$key]['views'] = max(0, (int) ($counts[$key]['views'] ?? 0)) + 1;
+            return $counts;
+        }
+        if (count($counts) < self::MAX_CONTENT_PAGES) {
+            $counts[$key] = ['views' => 1, 'error' => 0];
+            return $counts;
+        }
+        // Space-Saving replacement: a newly popular page can enter a full
+        // table instead of being permanently hidden behind early one-off hits.
+        $smallest = null;
+        $minimum = PHP_INT_MAX;
+        foreach ($counts as $candidate => $count) {
+            $views = is_array($count) ? max(0, (int) ($count['views'] ?? 0)) : 0;
+            if ($views < $minimum) {
+                $minimum = $views;
+                $smallest = $candidate;
+            }
+        }
+        if ($smallest !== null) unset($counts[$smallest]);
+        $counts[$key] = ['views' => $minimum + 1, 'error' => $minimum];
+
+        return $counts;
     }
 }
