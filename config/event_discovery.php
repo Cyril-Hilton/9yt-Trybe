@@ -5,6 +5,20 @@ return [
     'daily_host_limit' => (int) env('EVENT_DISCOVERY_DAILY_HOST_LIMIT', 650),
     'candidates_per_run' => (int) env('EVENT_DISCOVERY_CANDIDATES_PER_RUN', 8),
     'max_seconds' => (int) env('EVENT_DISCOVERY_MAX_SECONDS', 45),
+    // Map listings are candidate leads, never verified source counts. Keep
+    // ample Geoapify capacity for visitor-facing Places and location lookups.
+    'geoapify_venue_pilot' => [
+        'enabled' => env('GEOAPIFY_VENUE_DISCOVERY_ENABLED', true),
+        'daily_credit_limit' => (int) env('GEOAPIFY_VENUE_DISCOVERY_DAILY_CREDITS', 24),
+        'shared_budget_ceiling' => (int) env('GEOAPIFY_VENUE_DISCOVERY_SHARED_CEILING', 1000),
+        'categories' => ['adult.nightclub', 'catering.bar', 'catering.pub', 'entertainment'],
+        'centers' => [
+            ['country_code' => 'GH', 'country_name' => 'Ghana', 'city' => 'Accra', 'latitude' => 5.6037, 'longitude' => -0.1870],
+            ['country_code' => 'GH', 'country_name' => 'Ghana', 'city' => 'Kumasi', 'latitude' => 6.6885, 'longitude' => -1.6244],
+            ['country_code' => 'NG', 'country_name' => 'Nigeria', 'city' => 'Lagos', 'latitude' => 6.5244, 'longitude' => 3.3792],
+            ['country_code' => 'NG', 'country_name' => 'Nigeria', 'city' => 'Abuja', 'latitude' => 9.0765, 'longitude' => 7.3986],
+        ],
+    ],
     // Reserve every other provider search for Ghana/African coverage and
     // markets with verified official-calendar conversion in the seven-day
     // production funnel. The other turns still sample all 250 partitions.

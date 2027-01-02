@@ -148,7 +148,7 @@ final class OperationsAgent
    if(is_array($f['search_lane_yield_7d']??null) && $f['search_lane_yield_7d']!==[]){
     $lanes=[];
     foreach($f['search_lane_yield_7d'] as $lane=>$yield){
-     if(!is_array($yield)||!($lane==='text'||preg_match('/^type:Q\d+$/D',(string)$lane)))continue;
+     if(!is_array($yield)||!($lane==='text'||$lane==='geoapify-venue-pilot'||preg_match('/^type:Q\d+$/D',(string)$lane)))continue;
      $lanes[]=$lane.' '.(int)($yield['verified_candidates']??0).'/'.(int)($yield['checked']??0)
       .' verified, '.(int)($yield['imported_events']??0).' events'
       .((int)($yield['converted_later']??0)>0?', +'.(int)$yield['converted_later'].' later':'');

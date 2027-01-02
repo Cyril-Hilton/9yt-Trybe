@@ -18,7 +18,7 @@ class SourceHostCoverage
                 continue;
             }
             $evidence = json_decode((string) ($source->verification_evidence ?? ''), true);
-            if (is_array($evidence) && preg_match('/^Q\d+$/D', (string) ($evidence['provider_item'] ?? ''))) {
+            if (is_array($evidence) && preg_match('/^(?:Q\d+|gp-[a-f0-9]{24})$/D', (string) ($evidence['provider_item'] ?? ''))) {
                 $items[$evidence['provider_item']] = true;
             }
             foreach ([$source->url, is_array($evidence) ? ($evidence['claim_website'] ?? null) : null] as $url) {

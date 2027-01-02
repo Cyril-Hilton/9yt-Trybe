@@ -105,7 +105,8 @@ class VenueCalendarDiscovery
     private ?bool $stateTableExists = null;
 
     public function __construct(private VenueCalendarVerifier $verifier, private DiscoveredSourceTrust $trust,
-        private AnnouncedEventImporter $importer, private SourceHostCoverage $hostCoverage) {}
+        private AnnouncedEventImporter $importer, private SourceHostCoverage $hostCoverage,
+        private GeoapifyVenueLeads $geoapifyLeads) {}
 
     public function run(int $maximum = 2, int $seconds = 30, ?string $retryHost = null): array
     {
@@ -113,7 +114,8 @@ class VenueCalendarDiscovery
         $seconds = max(1, min(45, $seconds, (int) config('event_discovery.max_seconds', 45)));
         $deadline = microtime(true) + $seconds;
         $report = ['status' => 'completed', 'at' => now()->toIso8601String(), 'attempted' => 0, 'verified_sources' => 0, 'events_imported' => 0,
-            'held_for_review' => 0, 'already_known_hosts' => 0, 'provider_batches' => 0, 'paid_api_requests' => 0, 'errors' => []];
+            'held_for_review' => 0, 'already_known_hosts' => 0, 'provider_batches' => 0,
+            'geoapify_leads_queued' => 0, 'paid_api_requests' => 0, 'errors' => []];
         if (! config('event_discovery.enabled', true)) {
             return [...$report, 'status' => 'disabled'];
         }
@@ -145,6 +147,18 @@ class VenueCalendarDiscovery
         // older review backlog must not starve worldwide source discovery.
         $turn = (int) $this->stateGet(self::FRESH_TURN_KEY, 0);
         $this->statePut(self::FRESH_TURN_KEY, $turn + 1);
+        // A sparse, independent map lead lane samples GH/NG every two hours.
+        // It enters the ordinary durable candidate queue and cannot publish
+        // without the official-site identity and future-calendar verifier.
+        if ($retryHost === null && $turn % 24 === 0 && count($queue) <= 150
+            && DB::table('venue_calendar_candidates')->whereDate('attempted_at', now()->toDateString())->count() < $limit) {
+            $leads = $this->geoapifyLeads->batch($deadline);
+            if ($leads !== []) {
+                $queue = [$leads[0], ...$queue, ...array_slice($leads, 1)];
+                $this->statePut(self::QUEUE_KEY, $queue);
+                $report['geoapify_leads_queued'] = count($leads);
+            }
+        }
         $preferFresh = $queue === [] && $turn % 2 === 1
             && (int) $this->stateGet(self::BACKOFF_KEY, 0) <= now()->getTimestamp();
         // The general review queue can hold hundreds of calendar failures
@@ -668,7 +682,12 @@ class VenueCalendarDiscovery
     private function storedVenue(object $row): ?array
     {
         $venue = json_decode((string) $row->provider_evidence, true);
-        if (! is_array($venue) || ! preg_match('/^Q\d+$/D', (string) ($venue['id'] ?? ''))
+        $wikidata = preg_match('/^Q\d+$/D', (string) ($venue['id'] ?? '')) === 1
+            && ! isset($venue['provider_authority']);
+        $geoapify = ($venue['provider_authority'] ?? '') === 'geoapify-venue-worker-v1'
+            && is_string($venue['provider_place_id'] ?? null)
+            && ($venue['id'] ?? '') === 'gp-'.substr(hash('sha256', $venue['provider_place_id']), 0, 24);
+        if (! is_array($venue) || (! $wikidata && ! $geoapify)
             || ! preg_match('/^[A-Z]{2}$/D', (string) ($venue['country_code'] ?? ''))
             || ! is_numeric($venue['latitude'] ?? null) || ! is_numeric($venue['longitude'] ?? null)
             || preg_replace('/^www\./', '', strtolower((string) parse_url((string) ($venue['website'] ?? ''), PHP_URL_HOST))) !== $row->host) {

@@ -103,9 +103,10 @@ final class CoverageMetrics
         $discovery = Cache::get(VenueCalendarDiscovery::HEALTH_KEY);
         $coverage['discovery'] = is_array($discovery) ? array_intersect_key($discovery, array_flip([
             'status', 'at', 'attempted', 'verified_sources', 'events_imported', 'held_for_review', 'hosts_attempted_today',
-            'new_verified_sources_today', 'events_imported_today', 'queued_candidates', 'next_provider_attempt_at', 'paid_api_requests',
+            'new_verified_sources_today', 'events_imported_today', 'queued_candidates', 'geoapify_leads_queued', 'next_provider_attempt_at', 'paid_api_requests',
             'markets_configured', 'markets_sampled',
         ])) : null;
+        $coverage['geoapify_venue_api_calls_today'] = (int) Cache::get('events:geoapify-leads:budget:'.gmdate('Y-m-d'), 0);
         $coverage['discovery_funnel_7d'] = $this->discoveryFunnel($healthySourceHosts);
         $organizer = Cache::get('events:organizer-ics:health');
         $coverage['organizer_discovery'] = is_array($organizer) ? array_intersect_key($organizer, array_flip([
@@ -279,7 +280,7 @@ final class CoverageMetrics
             $funnel['checked_hosts']++;
             $provider = json_decode((string) $row->provider_evidence, true);
             $lane = is_array($provider) ? ($provider['discovery_lane'] ?? null) : null;
-            if (is_string($lane) && ($lane === 'text' || preg_match('/^type:Q\d+$/D', $lane))) {
+            if (is_string($lane) && ($lane === 'text' || $lane === 'geoapify-venue-pilot' || preg_match('/^type:Q\d+$/D', $lane))) {
                 $lanes[$lane] ??= ['checked' => 0, 'verified_candidates' => 0, 'converted_later' => 0, 'imported_events' => 0];
                 $lanes[$lane]['checked']++;
             } else {
@@ -412,7 +413,10 @@ final class CoverageMetrics
             $lines[] = 'Automatic calendar work: '.($d['status'] ?? 'unknown').'; '.($d['markets_sampled'] ?? 0).' / '.($d['markets_configured'] ?? 0).' configured country searches sampled; '.($d['hosts_attempted_today'] ?? 0).' hosts checked today; '
                 .($d['new_verified_sources_today'] ?? 0).' new sources verified; '.($d['events_imported_today'] ?? 0).' factual announcements imported today.';
             $lines[] = 'Latest calendar discovery batch: '.($d['verified_sources'] ?? 0).' verified sources, '.($d['events_imported'] ?? 0).' imported events, '
-                .($d['held_for_review'] ?? 0).' uncertain hosts held quietly for review; '.($d['queued_candidates'] ?? 0).' candidates queued.';
+                .($d['held_for_review'] ?? 0).' uncertain hosts held quietly for review; '.($d['queued_candidates'] ?? 0).' candidates queued; '
+                .($d['geoapify_leads_queued'] ?? 0).' nearby-map leads queued in that batch.';
+            $lines[] = 'Nearby-map venue discovery used '.($c['geoapify_venue_api_calls_today'] ?? 0)
+                .' shared Geoapify requests today. These are lead searches, not verified event sources.';
         }
         if (is_array($c['discovery_funnel_7d'] ?? null)) {
             $f = $c['discovery_funnel_7d'];

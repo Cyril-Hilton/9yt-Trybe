@@ -97,7 +97,8 @@ class VenueCalendarVerifier
                 ]));
             }
             if ($identity === null || (($aegLink !== null || $this->officialHostMove !== null)
-                && ! isset($identity['verified_address']))) {
+                && ! isset($identity['verified_address']))
+                || ($this->isGeoapifyLead($venue) && ! $this->geoapifyLeadAddressVerified($venue, $identity))) {
                 try {
                     $addressVerifier = app(VerifiedVenueAddress::class);
                     $addressIdentity = $addressVerifier->resolve($body, $venue, $page, $deadline);
@@ -110,7 +111,8 @@ class VenueCalendarVerifier
                     $reasons[] = 'Independent address verification was unavailable: '.$exception->getMessage();
                 }
             }
-            if ($aegLink !== null && ! $aegAttempted && isset($identity['verified_address'])) {
+            if ($aegLink !== null && ! $aegAttempted && isset($identity['verified_address'])
+                && ! $this->isGeoapifyLead($venue)) {
                 $aegAttempted = true;
                 try {
                     $verified = app(AegVenueDiscovery::class)->verify($venue, $identity,
@@ -205,6 +207,7 @@ class VenueCalendarVerifier
             // JSON-LD. Probe only when the fetched page identifies that
             // plugin and this venue's physical identity is already verified.
             if (! $restTried && $identity && $this->hostMoveAddressVerified($identity)
+                && $this->geoapifyLeadAddressVerified($venue, $identity)
                 && $format === 'jsonld' && $restHinted
                 && $deadline - microtime(true) >= 3.0) {
                 $restTried = true;
@@ -439,6 +442,9 @@ class VenueCalendarVerifier
                     $definition['format'] = 'venue-index-jsonld';
                 }
 
+                if (! $this->geoapifyLeadAddressVerified($venue, $identity)) {
+                    continue;
+                }
                 if ($requireRepeatable && $definition['format'] === 'jsonld') {
                     // An isolated Event page is useful evidence, but it is
                     // not a calendar that can discover future announcements.
@@ -449,7 +455,7 @@ class VenueCalendarVerifier
                 }
 
                 return ['definition' => $definition, 'rows' => $valid, 'evidence' => [
-                    'authority' => 'wikidata-venue-worker-v1', 'provider_item' => $venue['id'], 'provider_url' => 'https://www.wikidata.org/wiki/'.$venue['id'],
+                    ...$this->providerEvidence($venue),
                     'origin_host' => $host, 'claim_website' => $venue['website'], 'claim_country' => $venue['country_code'],
                     'claim_latitude' => $venue['latitude'], 'claim_longitude' => $venue['longitude'],
                     'identity' => $identity, 'calendar_url' => $page, 'calendar_sha256' => hash('sha256', $body),
@@ -514,8 +520,7 @@ class VenueCalendarVerifier
         if (is_string($identity['city'] ?? null) && trim($identity['city']) !== '') {
             $definition['verified_venue_city'] = $identity['city'];
         }
-        $evidence = ['authority' => 'wikidata-venue-worker-v1', 'provider_item' => $venue['id'],
-            'provider_url' => 'https://www.wikidata.org/wiki/'.$venue['id'], 'origin_host' => $host,
+        $evidence = [...$this->providerEvidence($venue), 'origin_host' => $host,
             'claim_website' => $venue['website'], 'claim_country' => $venue['country_code'],
             'claim_latitude' => $venue['latitude'], 'claim_longitude' => $venue['longitude'],
             'identity' => $identity];
@@ -524,6 +529,32 @@ class VenueCalendarVerifier
         $verified['evidence']['raster_hosts'] = [$host];
 
         return $verified;
+    }
+
+    private function isGeoapifyLead(array $venue): bool
+    {
+        return ($venue['provider_authority'] ?? '') === 'geoapify-venue-worker-v1';
+    }
+
+    private function geoapifyLeadAddressVerified(array $venue, ?array $identity): bool
+    {
+        // A map record's name and coordinates alone cannot attest its website.
+        // Require either a full visible address checked by VerifiedVenueAddress
+        // or the site's own named, country-matched JSON-LD coordinates within
+        // 100 metres. Neither signal comes from the map lead alone.
+        return ! $this->isGeoapifyLead($venue) || isset($identity['verified_address'])
+            || ($identity['publisher_geo_100m'] ?? false) === true;
+    }
+
+    private function providerEvidence(array $venue): array
+    {
+        if ($this->isGeoapifyLead($venue)) {
+            return ['authority' => 'geoapify-venue-worker-v1', 'provider_item' => $venue['id'],
+                'provider_place_id' => $venue['provider_place_id']];
+        }
+
+        return ['authority' => 'wikidata-venue-worker-v1', 'provider_item' => $venue['id'],
+            'provider_url' => 'https://www.wikidata.org/wiki/'.$venue['id']];
     }
 
     private function identity(string $body, array $venue, string $page): ?array
@@ -625,7 +656,9 @@ class VenueCalendarVerifier
                         'city' => $locality !== '' ? $locality : null,
                         'latitude' => $hasGeo ? (float) $lat : (float) $venue['latitude'],
                         'longitude' => $hasGeo ? (float) $lon : (float) $venue['longitude'],
-                        'document_url' => $page, 'document_sha256' => hash('sha256', $body)];
+                        'document_url' => $page, 'document_sha256' => hash('sha256', $body),
+                        'publisher_geo_100m' => $countryMatched && $hasGeo
+                            && VerifiedVenueIdentity::distance($venue['latitude'], $venue['longitude'], (float) $lat, (float) $lon) <= .1];
                 }
             }
             foreach ($node as $child) {

@@ -2936,6 +2936,104 @@ $assert(Artisan::call('events:reattest-discovered-venue', ['--auto' => true, '--
     && $autoState->get('events:venue-reattest:auto-batch') === ['day' => now('UTC')->toDateString(), 'attempts' => 3]
     && str_contains(Artisan::output(), 'no_due_automatic_attempt'),
     'The third reserved attempt did not stop further provider requests that day.');
+// A free nearby-map result is merely a lead. Only a direct website claim is
+// queued, and the publisher still needs a full address and future event proof.
+Cache::flush();
+config(['services.geoapify.key' => 'synthetic-test-key', 'event_discovery.geoapify_venue_pilot' => [
+    'enabled' => true, 'daily_credit_limit' => 2, 'shared_budget_ceiling' => 1000,
+    'categories' => ['adult.nightclub'],
+    'centers' => [['country_code' => 'GH', 'country_name' => 'Ghana', 'city' => 'Accra',
+        'latitude' => 5.6037, 'longitude' => -0.1870]],
+]]);
+$mapFeature = static fn (string $id, string $website, string $country = 'gh', float $lat = 5.604): array => [
+    'properties' => ['place_id' => $id, 'name' => 'Night Hall', 'website' => $website,
+        'country_code' => $country, 'lat' => $lat, 'lon' => -0.187],
+    'geometry' => ['coordinates' => [-0.187, $lat]],
+];
+Http::fake(['https://api.geoapify.com/v2/places' => Http::response(['features' => [
+    $mapFeature('valid-place', 'https://night-hall.example.com/'),
+    $mapFeature('social-place', 'https://instagram.com/night-hall'),
+    $mapFeature('wrong-country', 'https://other.example.com/', 'ng'),
+    $mapFeature('far-away', 'https://far.example.com/', 'gh', 6.2),
+    $mapFeature('missing-website', ''),
+]])]);
+$mapRequests = count(Http::recorded());
+$geoLeads = app(App\Services\EventSources\GeoapifyVenueLeads::class);
+$leads = $geoLeads->batch(microtime(true) + 20);
+$assert(count($leads) === 1 && $leads[0]['id'] === 'gp-'.substr(hash('sha256', 'valid-place'), 0, 24)
+    && $leads[0]['website'] === 'https://night-hall.example.com/'
+    && $leads[0]['provider_authority'] === 'geoapify-venue-worker-v1',
+    'The map lane admitted an off-country, far-away, social or websiteless listing.');
+$assert((int) Cache::get('places:geoapify:budget:'.gmdate('Y-m-d')) === 1
+    && (int) Cache::get('events:geoapify-leads:budget:'.gmdate('Y-m-d')) === 1
+    && count(Http::recorded()) === $mapRequests + 1,
+    'Map lead discovery did not share the visitor budget or reserve one request.');
+$assert($geoLeads->batch(microtime(true) + 20) === [] && count(Http::recorded()) === $mapRequests + 1,
+    'A completed nearby-map slot was requested again instead of waiting for refresh.');
+Cache::forget('events:geoapify-leads:slot:v1:GH:Accra:adult.nightclub');
+Cache::put('places:geoapify:budget:'.gmdate('Y-m-d'), 1000, now()->addDay());
+$assert($geoLeads->batch(microtime(true) + 20) === [] && count(Http::recorded()) === $mapRequests + 1,
+    'Map leads exhausted the reserved visitor headroom.');
+$addressGate = new ReflectionMethod(App\Services\EventSources\VenueCalendarVerifier::class, 'geoapifyLeadAddressVerified');
+$verifier = app(App\Services\EventSources\VenueCalendarVerifier::class);
+$assert($addressGate->invoke($verifier, $leads[0], ['name' => 'Night Hall']) === false
+    && $addressGate->invoke($verifier, $leads[0], ['name' => 'Night Hall',
+        'verified_address' => ['street' => 'Main Road', 'housenumber' => '1', 'postcode' => '12345']]) === true,
+    'A map name or coordinates could bypass the independent official-address gate.');
+$mapIdentityMethod = new ReflectionMethod(App\Services\EventSources\VenueCalendarVerifier::class, 'identity');
+$publisherPlace = ['@type' => 'MusicVenue', 'name' => 'Night Hall',
+    'address' => ['addressCountry' => 'GH', 'addressLocality' => 'Accra'],
+    'geo' => ['latitude' => 5.604, 'longitude' => -0.187]];
+$publisherPage = '<script type="application/ld+json">'.json_encode($publisherPlace).'</script>';
+$mapIdentity = $mapIdentityMethod->invoke($verifier, $publisherPage, $leads[0], $leads[0]['website']);
+$assert(($mapIdentity['publisher_geo_100m'] ?? false) === true
+    && $addressGate->invoke($verifier, $leads[0], $mapIdentity) === true,
+    'Exact country-matched publisher coordinates were not accepted as independent proof.');
+$publisherPlace['geo']['latitude'] = 5.61;
+$distantIdentity = $mapIdentityMethod->invoke($verifier,
+    '<script type="application/ld+json">'.json_encode($publisherPlace).'</script>',
+    $leads[0], $leads[0]['website']);
+$assert(($distantIdentity['publisher_geo_100m'] ?? false) === false
+    && $addressGate->invoke($verifier, $leads[0], $distantIdentity) === false,
+    'Loose publisher coordinates passed the 100-metre map-lead identity gate.');
+$rowId = DB::table('venue_calendar_candidates')->insertGetId(['host' => 'night-hall.example.com',
+    'provider_item' => $leads[0]['id'], 'official_url' => $leads[0]['website'], 'country_code' => 'GH',
+    'status' => 'needs_review', 'attempted_at' => now(), 'provider_evidence' => json_encode($leads[0]),
+    'created_at' => now(), 'updated_at' => now()]);
+$storedVenue = new ReflectionMethod(App\Services\EventSources\VenueCalendarDiscovery::class, 'storedVenue');
+$row = DB::table('venue_calendar_candidates')->find($rowId);
+$assert($storedVenue->invoke(app(VenueCalendarDiscovery::class), $row)['id'] === $leads[0]['id'],
+    'A genuine map provider lead did not survive the durable queue.');
+$forged = $leads[0];
+$forged['provider_place_id'] = 'different-place';
+DB::table('venue_calendar_candidates')->where('id', $rowId)->update(['provider_evidence' => json_encode($forged)]);
+$assert($storedVenue->invoke(app(VenueCalendarDiscovery::class), DB::table('venue_calendar_candidates')->find($rowId)) === null,
+    'A forged map provider identifier survived durable queue validation.');
+$geoTrust = app(DiscoveredSourceTrust::class);
+$geoIdentity = ['name' => 'Night Hall', 'country_code' => 'GH', 'verified_address' =>
+    ['street' => 'Main Road', 'housenumber' => '1', 'postcode' => '12345']];
+$geoDefinition = ['name' => 'Night Hall', 'url' => 'https://night-hall.example.com/events',
+    'format' => 'jsonld', 'allowed_hosts' => ['night-hall.example.com'],
+    'default_country_code' => 'GH', 'verified_venue_identity' => $geoIdentity,
+    'enabled' => true, 'official' => true, 'auto_publish' => true];
+$geoEvidence = ['authority' => 'geoapify-venue-worker-v1', 'provider_item' => $leads[0]['id'],
+    'provider_place_id' => 'valid-place', 'origin_host' => 'night-hall.example.com',
+    'claim_website' => 'https://night-hall.example.com/', 'claim_country' => 'GH', 'identity' => $geoIdentity];
+DB::table('event_sources')->insert(['key' => 'venue-geoapify-test', 'name' => 'Night Hall',
+    'url' => $geoDefinition['url'], 'format' => 'jsonld', 'enabled' => true, 'is_official' => true,
+    'auto_publish' => true, 'verified_at' => now(), 'discovery_status' => 'verified',
+    'discovery_definition' => json_encode($geoDefinition), 'verification_evidence' => json_encode($geoEvidence),
+    'discovery_signature' => $geoTrust->signature($geoDefinition, $geoEvidence),
+    'created_at' => now(), 'updated_at' => now()]);
+$assert(isset($geoTrust->definitions()['venue-geoapify-test']),
+    'A separately attested map-authority venue could not load as a verified source.');
+$weakEvidence = $geoEvidence;
+unset($weakEvidence['identity']['verified_address']);
+DB::table('event_sources')->where('key', 'venue-geoapify-test')->update([
+    'verification_evidence' => json_encode($weakEvidence),
+    'discovery_signature' => $geoTrust->signature($geoDefinition, $weakEvidence)]);
+$assert(! isset($geoTrust->definitions()['venue-geoapify-test']),
+    'A newly signed map-authority source without publisher address proof was loaded.');
 (require database_path('migrations/2026_12_06_180000_add_verified_calendar_discovery.php'))->down();
 $assert(! Schema::hasTable('venue_calendar_candidates') && ! Schema::hasColumn('event_sources', 'discovery_definition'), 'Discovery migration rollback failed.');
 echo "PASS {$checks} checks: automatic verified publication, source identity and venue binding, explicit clock offsets, signed dynamic definitions, static precedence, public raster/booking links, private DNS, durable quotas/cursors, no repeated hosts, quiet review, locks and rollback. In-memory/fake HTTP only; no live messages or paid requests.\n";
