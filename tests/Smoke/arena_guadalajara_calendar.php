@@ -30,8 +30,8 @@ $reject = static function (callable $action, string $message): void {
 };
 config(['cache.default' => 'array']);
 $source = app(ConfiguredEventSources::class)->definition('arena-guadalajara-official');
-$check(($source['enabled'] ?? null) === false && ($source['fetch_enabled'] ?? null) === true,
-    'The new source should remain disabled pending a successful live refresh.');
+$check(($source['enabled'] ?? null) === true && ($source['fetch_enabled'] ?? null) === true,
+    'The source should be enabled after its successful live read-only refresh.');
 $zone = new DateTimeZone('America/Mexico_City');
 $now = new DateTimeImmutable('now', $zone);
 $first = $now->modify('+30 days')->setTime(21, 0);

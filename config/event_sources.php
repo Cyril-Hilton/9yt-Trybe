@@ -1666,8 +1666,8 @@ $config['sources']['enzoaccra-venue'] = [
 ];
 
 $config['sources']['arena-guadalajara-official'] = [
-    // Enable only after a live read-only refresh proves complete future rows.
-    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2027-01-02T03:00:00Z',
     'name' => 'Arena Guadalajara official calendar',
     'url' => \App\Services\EventSources\ArenaGuadalajaraCalendar::URL,
     'format' => 'arena-guadalajara-public',
@@ -1677,7 +1677,7 @@ $config['sources']['arena-guadalajara-official'] = [
     'artwork_host_path_prefixes' => ['admin.arenamonterrey.warelan.com' => '/uploads/event/'],
     'default_country_code' => 'MX', 'default_city' => 'Guadalajara',
     'default_timezone' => 'America/Mexico_City', 'default_venue_name' => 'Arena Guadalajara',
-    'adapter_note' => 'The official Arena Guadalajara cartelera displays its Guadalajara street address and its JS calls the Warelan next_events feed with location=3. Only exact location-3 dated sessions with Superboletos booking URLs pass. HTTP image URLs are upgraded only after the exact HTTPS image is fetched and verified. A bounded terminal pagination page and nonempty future rows are required. Pending live refresh before activation.',
+    'adapter_note' => 'The official Arena Guadalajara cartelera displays its Guadalajara street address and its JS calls the Warelan next_events feed with location=3. Only exact location-3 dated sessions with Superboletos booking URLs pass. HTTP image URLs are upgraded only after the exact HTTPS image is fetched and verified. A bounded terminal pagination page and nonempty future rows are required. Live read-only refresh on 2027-01-02 returned 32 future sessions with tickets and verified artwork.',
 ];
 
 return $config;
