@@ -605,6 +605,17 @@ $agendaLinks = app(App\Services\EventSources\VenueCalendarIndex::class)->details
     'https://meerpaal.nl/agenda', 'meerpaal.nl');
 $assert($agendaLinks === ['https://meerpaal.nl/agenda/kerstfair'],
     'An official /agenda detail was missed or its navigation and off-host links gained authority.');
+$suhaiLinks = app(App\Services\EventSources\VenueCalendarIndex::class)->details(
+    '<a href="/evento/summer-reggae/">Show</a><a href="/evento/summer-reggae/?ref=mail">Duplicate</a>'
+    .'<a href="/evento/">Index</a><a href="/evento/too/deep/">Too deep</a>'
+    .'<a href="https://outside.example.com/evento/other/">Other host</a>',
+    'https://suhaimusichall.com.br/eventos/', 'suhaimusichall.com.br');
+$assert($suhaiLinks === ['https://suhaimusichall.com.br/evento/summer-reggae/'],
+    'The reviewed Suhai agenda missed its same-host Portuguese event detail or admitted an unreviewed path.');
+$otherPortugueseVenue = app(App\Services\EventSources\VenueCalendarIndex::class)->details(
+    '<a href="/evento/unreviewed-show/">Unreviewed</a>',
+    'https://unreviewed.example.com/agenda/', 'unreviewed.example.com');
+$assert($otherPortugueseVenue === [], 'A generic publisher gained Suhai-specific Portuguese event paths.');
 $localizedAgendaLinks = app(App\Services\EventSources\VenueCalendarIndex::class)->details(
     '<a href="/nl/agenda/fjord">Fjord</a><a href="/nl/agenda">Calendar</a>'
     .'<a href="/nl/agenda/fjord?ref=tracking">Duplicate</a>'

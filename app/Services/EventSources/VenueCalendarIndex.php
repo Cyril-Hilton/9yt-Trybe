@@ -53,6 +53,12 @@ class VenueCalendarIndex
                 // Keep the path shape narrow and same-host.
                 if ((! preg_match('~^/(?:[a-z]{2}/)?(?:events?|eventsandshows|events-and-shows|evenements?|eventi|calendar|whats-on|gigs?|programme|programm|program|programs|movies|special_events|shows?|agenda|comedy-show|coming-events|evenemang|spielplan|repertoar|repertuar|kalendarium|spektakle|wydarzenia|programmation|spectacles|pieces|programacion|cartelera|programacao|espetaculos|veranstaltungen|konzerte|termine|voorstellingen)/(?!detail/?$)(?:detail/)?[^/]+/?$~iD', $path)
                     && ! preg_match('~^/(?:event|event-details)/(?!detail/?$)[^/]+/?$~iD', $path)
+                    // Suhai Music Hall's reviewed São Paulo programme uses
+                    // the singular /evento/<slug>/ for its own shows.
+                    // Do not grant that path shape to arbitrary publishers.
+                    && ! ($host === 'suhaimusichall.com.br'
+                        && rtrim((string) parse_url($indexUrl, PHP_URL_PATH), '/') === '/eventos'
+                        && preg_match('~^/evento/[a-z0-9][a-z0-9-]{0,180}/?$~iD', $path))
                     && ! preg_match('~^/evenemang/[^/]+/[^/]+/?$~iD', $path)
                     // Some venue publishers put all productions under a
                     // shared /whats-on/productions/ path. The event page

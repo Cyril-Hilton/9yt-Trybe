@@ -1680,4 +1680,28 @@ $config['sources']['arena-guadalajara-official'] = [
     'adapter_note' => 'The official Arena Guadalajara cartelera displays its Guadalajara street address and its JS calls the Warelan next_events feed with location=3. Only exact location-3 dated sessions with Superboletos booking URLs pass. HTTP image URLs are upgraded only after the exact HTTPS image is fetched and verified. A bounded terminal pagination page and nonempty future rows are required. Live read-only refresh on 2027-01-02 returned 32 future sessions with tickets and verified artwork.',
 ];
 
+$config['sources']['suhai-music-hall-official'] = [
+    // Stage until the complete official refresh and duplicate checks pass.
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'name' => 'Suhai Music Hall official programme',
+    'url' => 'https://suhaimusichall.com.br/eventos/',
+    'format' => 'venue-index-jsonld',
+    'default_timezone' => 'America/Sao_Paulo', 'default_country_code' => 'BR',
+    'default_city' => 'São Paulo', 'default_venue_name' => 'Suhai Music Hall',
+    'allowed_hosts' => ['suhaimusichall.com.br'],
+    'ticket_hosts' => ['www.ticketmaster.com.br', 'www.eventim.com.br', 'ingressodigital.com'],
+    'artwork_hosts' => ['suhaimusichall.com.br'],
+    'artwork_host_path_prefixes' => ['suhaimusichall.com.br' => '/wp-content/uploads/'],
+    'verified_venue_identity' => [
+        'names' => ['suhaimusichall'], 'name' => 'Suhai Music Hall',
+        'country_code' => 'BR', 'country_names' => ['br', 'brazil', 'brasil'],
+        'city' => 'São Paulo', 'latitude' => -23.6786344, 'longitude' => -46.6986738,
+        'document_url' => 'https://suhaimusichall.com.br/contato/',
+    ],
+    'adapter_note' => 'The first-party programme links same-host /evento/ detail pages. '
+        .'Future Event JSON-LD must bind to the independently documented Suhai venue identity. '
+        .'A date-only announcement keeps its time unconfirmed; booking and artwork use only vetted hosts. '
+        .'Offsite, cancelled and incomplete announcements remain under review.',
+];
+
 return $config;
