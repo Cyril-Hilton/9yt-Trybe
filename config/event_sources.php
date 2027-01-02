@@ -1331,6 +1331,32 @@ $config['sources']['venue-q110249102-c144d2a9'] = [
         .'The independent venue address proof remains Bedaplatz 1, 54634 Bitburg.',
 ];
 
+$config['sources']['venue-q142087640-bdf4bd6d'] = [
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2027-01-02T00:02:00Z',
+    'name' => 'Cine Moon Jequié official dated screenings',
+    'url' => \App\Services\EventSources\CineMoonScreenings::URL,
+    'format' => 'cine-moon-public',
+    'default_timezone' => 'America/Bahia', 'default_country_code' => 'BR',
+    'default_city' => 'Jequié', 'default_venue_name' => 'Cine Moon',
+    'default_venue_address' => 'Av. Dep. Luiz Eduardo Magalhães, s/n — Golden Mall',
+    'allowed_hosts' => ['cinemooncinemas.com.br'], 'ticket_hosts' => [],
+    'artwork_hosts' => ['cinesis.s3.amazonaws.com'],
+    'artwork_host_path_prefixes' => ['cinesis.s3.amazonaws.com' => '/movie-theater/movies/'],
+    'verified_venue_identity' => [
+        'names' => ['cinemoon'], 'name' => 'Cine Moon',
+        'country_code' => 'BR', 'country_names' => ['br', 'brazil'], 'city' => 'Jequié',
+        'latitude' => -13.8368155, 'longitude' => -40.0745292,
+        'verified_address' => ['street' => 'Av. Dep. Luiz Eduardo Magalhães',
+            'postcode' => '45204-125', 'state_code' => 'BA'],
+    ],
+    'adapter_note' => 'Overrides the same venue source key after the homepage stopped carrying ordinary Event JSON-LD. '
+        .'The first-party programme date navigation links current and future day pages. Only a future ScreeningEvent '
+        .'with a matching listed Movie, session URL, exact Cine Moon Golden Mall Jequié address, local time and '
+        .'specific cinema-published poster is eligible. Empty days, mismatched venue or image, and unchecked '
+        .'booking destinations are held. At most three dated pages are read per rotating pass.',
+];
+
 $config['sources']['gam-santiago-fitam-2027-official'] = [
     'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-25T14:55:00Z',

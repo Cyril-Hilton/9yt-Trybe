@@ -41,6 +41,9 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'haus-beda-public') {
             return app(HausBedaCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'cine-moon-public') {
+            return app(CineMoonScreenings::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'melkweg-amsterdam-public') {
             return app(MelkwegAmsterdamCalendar::class)->fetch($definition, $this);
         }
