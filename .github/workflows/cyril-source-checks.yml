@@ -71,6 +71,7 @@ jobs:
           php tests/Smoke/verified_spektrix_venue_calendar.php
           php tests/Smoke/qncc_calendar.php
           php tests/Smoke/cow_palace_calendar.php
+          php tests/Smoke/universal_sydney_calendar.php
           php tests/Smoke/tennessee_theatre_calendar.php
           php tests/Smoke/alamodome_calendar.php
           php tests/Smoke/cineamo_calendar.php

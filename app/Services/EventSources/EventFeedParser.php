@@ -341,6 +341,11 @@ class EventFeedParser
                 $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
                 $this->reviewIssues = $adapter->reviewIssues();
                 $this->reviewedExclusions = count($this->reviewIssues);
+            } elseif ($format === 'universal-sydney-public') {
+                $adapter = app(UniversalSydneyCalendar::class);
+                $events = $adapter->parse($body, $sourceUrl, $sourceDefaults);
+                $this->reviewIssues = $adapter->reviewIssues();
+                $this->reviewedExclusions = count($this->reviewIssues);
             } elseif ($format === 'veetickets-public') {
                 $adapter = app(VeeticketsPublicCalendar::class);
                 $events = $adapter->parse($body, $sourceDefaults);
