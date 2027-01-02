@@ -17,11 +17,12 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Carbon;
 
-require dirname(__DIR__, 2).'/vendor/autoload.php';
+$root = getenv('TRYBE_APP_ROOT') ?: dirname(__DIR__, 2);
+require $root.'/vendor/autoload.php';
 foreach (['APP_ENV' => 'testing', 'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:', 'CACHE_STORE' => 'array', 'MAIL_MAILER' => 'array', 'LOG_CHANNEL' => 'null'] as $key => $value) {
     putenv($key.'='.$value);
 }
-$app = require dirname(__DIR__, 2).'/bootstrap/app.php';
+$app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 Carbon::setTestNow('2026-12-06 12:00:00 UTC');
 config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:', 'cache.default' => 'array', 'mail.default' => 'array', 'event_sources.max_events_per_source' => 200]);
