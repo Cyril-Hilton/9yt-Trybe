@@ -93,7 +93,8 @@ final class OperationsAgent
    'priority'=>'Search measurement: run seo:check-google and confirm the service account has property read access. Site referrers are not verified Google clicks.',
   ];
   $checked=is_string($audit['checked_at']??null)?strtotime($audit['checked_at']):false;
-  $fresh=$checked!==false&&$checked<=time()+300&&$checked>=time()-48*3600;
+  $now=now()->timestamp;
+  $fresh=$checked!==false&&$checked<=$now+300&&$checked>=$now-48*3600;
   $window=$audit['performance_window']??null;
   $validWindow=is_array($window)&&count($window)===2
    &&preg_match('/^\d{4}-\d{2}-\d{2}$/D',(string)($window[0]??''))
