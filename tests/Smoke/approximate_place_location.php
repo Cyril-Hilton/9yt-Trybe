@@ -11,6 +11,10 @@ $root = getenv('TRYBE_APP_ROOT') ?: dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+set_exception_handler(static function (Throwable $exception): void {
+    fwrite(STDERR, 'FAIL '.get_class($exception).': '.$exception->getMessage()."\n");
+    exit(1);
+});
 config(['cache.default' => 'array']);
 Cache::flush();
 Http::swap(new Factory);
@@ -29,10 +33,10 @@ foreach (range(1, 2) as $try) {
         throw new RuntimeException('Approximate city lookup or cache failed.');
     }
 }
-Http::assertSentCount(1);
+if (Http::recorded()->count() !== 1) throw new RuntimeException('Approximate city was not cached.');
 $private = $controller->getLocationFromIP(Request::create('/api/get-location', 'GET', server: ['REMOTE_ADDR' => '192.168.1.5']));
 if ($private->getStatusCode() !== 503) throw new RuntimeException('Private IP should not be sent to provider.');
-Http::assertSentCount(1);
+if (Http::recorded()->count() !== 1) throw new RuntimeException('Private IP reached the provider.');
 
 Cache::flush();
 Http::swap(new Factory);
