@@ -171,6 +171,42 @@ $dailyProgress = app(\App\Services\Operations\OperationsAgent::class)->dailyProg
 $check(str_contains($dailyProgress, 'Latest official iCalendar discovery: 2 sites checked; 0 verified; 2 held.')
     && ! str_contains($dailyProgress, 'private-host.example.com'),
     'agent daily progress includes organizer feed outcomes without leaking held site names');
+$agent = app(\App\Services\Operations\OperationsAgent::class);
+config(['search_console.enabled' => false]);
+$searchReport = $agent->dailyProgress($metrics);
+$check(str_contains($searchReport, 'Google Search Console: disabled; verified organic clicks and impressions unavailable.')
+    && str_contains($searchReport, 'Search measurement: integration disabled.'),
+    'disabled Search Console must be reported as a measurement gap, not as measured organic traffic');
+config(['search_console.enabled' => true, 'search_console.service_account_file' => '/nonexistent/private/search-console.json']);
+$searchReport = $agent->dailyProgress($metrics);
+$check(str_contains($searchReport, 'private credential file is missing or unreadable')
+    && ! str_contains($searchReport, '/nonexistent/private/search-console.json'),
+    'missing private Search Console credentials should be actionable without leaking their path');
+$testCredential = tempnam(sys_get_temp_dir(), 'trybe-gsc-report-');
+config(['search_console.service_account_file' => $testCredential]);
+Cache::forget('seo:gsc:last-audit');
+$check(str_contains($agent->dailyProgress($metrics), 'no successful read-only audit is recorded'),
+    'a configured credential must not be mistaken for verified Google data');
+Cache::put('seo:gsc:last-audit', ['status' => 'healthy', 'checked_at' => now()->subDays(3)->toIso8601String(),
+    'performance_window' => ['2026-12-01', '2026-12-07'], 'web_clicks' => 70, 'web_impressions' => 900]);
+$searchReport = $agent->dailyProgress($metrics);
+$check(str_contains($searchReport, 'older than 48 hours') && ! str_contains($searchReport, 'web clicks 70'),
+    'stale cached Google data must not appear as current verified clicks');
+Cache::put('seo:gsc:last-audit', ['status' => 'healthy', 'checked_at' => now()->toIso8601String(),
+    'performance_window' => ['2026-12-01', '2026-12-07'], 'web_clicks' => 7, 'web_impressions' => 90]);
+$searchReport = $agent->dailyProgress($metrics);
+$check(str_contains($searchReport, 'Google Search Console (verified API data, 2026-12-01 to 2026-12-07): web clicks 7; web impressions 90.')
+    && str_contains($searchReport, 'Site search-referrer visits are a separate measure.')
+    && ! str_contains($searchReport, 'Search measurement: rerun'),
+    'fresh Search Console clicks must be dated and distinct from referrer-based visits');
+Cache::put('seo:gsc:last-audit', ['status' => 'unavailable', 'checked_at' => now()->toIso8601String(),
+    'error_type' => 'RuntimeException', 'web_clicks' => 999]);
+$searchReport = $agent->dailyProgress($metrics);
+$check(str_contains($searchReport, 'latest read-only audit is unavailable') && ! str_contains($searchReport, 'web clicks 999'),
+    'a failed Google audit must never report a cached click count as verified');
+Cache::forget('seo:gsc:last-audit');
+@unlink($testCredential);
+config(['search_console.enabled' => false, 'search_console.service_account_file' => '']);
 $conversionMetrics = $metrics;
 $conversionMetrics['coverage']['discovery_funnel_7d'] = ['checked_hosts' => 50,
     'verified_candidates' => 3, 'held_hosts' => 47, 'identity_holds' => 20,

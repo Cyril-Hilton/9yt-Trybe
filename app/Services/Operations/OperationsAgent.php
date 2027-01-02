@@ -53,8 +53,7 @@ final class OperationsAgent
   $vision=$s['social_flyer_health'];$lines[]='Flyer reader: '.($vision['status']??'Not yet recorded').'; HTTP '.($vision['http_status']??0).'; duration '.($vision['duration_ms']??0).' ms';
   $seo=is_array($s['seo_indexability'])?$s['seo_indexability']:[];
   $lines[]='Public SEO eligibility: '.($seo['status']??'not yet checked').'; checked '.($seo['checked_at']??'never').'; original news guides in sitemap '.($seo['checks']['original_guides_in_sitemap']??'unknown').'; failed site checks '.implode(', ',$seo['failed_checks']??[]).'. This is a site-side audit, not Google indexing or organic traffic.';
-  $gsc=is_array($s['search_console'])?$s['search_console']:[];
-  $lines[]='Google Search Console: '.($gsc['status']??'not connected').'; checked '.($gsc['checked_at']??'never').'; finalized data window '.implode(' to ',$gsc['performance_window']??[]).'; web clicks '.($gsc['web_clicks']??'not available').'; web impressions '.($gsc['web_impressions']??'not available').'; reported clicks on queries containing 9yttrybe '.($gsc['branded_clicks']??'not available').'. Query-filtered clicks omit other brand spellings and anonymized queries. URL inspections are samples, not total indexed or excluded counts.';
+  $lines[]=$this->searchConsoleEvidence()['summary'];
   if($s['hosting_case'])$lines[]=HostingCase::reportLine($s['hosting_case']);
   $lines[]='';$lines[]='Open incidents: '.count($s['open_incidents']);foreach($s['open_incidents']as $i)$lines[]='#'.$i->id.' '.$i->category.': '.$i->summary;
   $lines[]='';$lines[]='Recent operational checks:';foreach($s['recent_runs']as $r)$lines[]=$r['job'].': '.$r['status'].' / '.($r['finished_at']??'not finished');
@@ -76,6 +75,41 @@ final class OperationsAgent
    'source_failures'=>(int)$c['source_failures'],'search_referrals_7d'=>(int)$t['seven_day_search_referrals'],
    'completed_day_visits'=>(int)$t['yesterday_visits'],'search_visits_7d'=>(int)$t['seven_day_search_visits'],
    'ready_prospects'=>(int)$g['ready'],'replies'=>(int)$g['replied'],'conversions'=>(int)$g['converted']];
+ }
+ private function searchConsoleEvidence(): array {
+  $action='To verify organic clicks, grant a private read-only service account access to the sc-domain:9yttrybe.com Search Console property, configure its credential file outside the app, enable the integration, and run seo:check-google. Never count site referrers as verified Google clicks.';
+  if(!config('search_console.enabled',false))return [
+   'summary'=>'Google Search Console: disabled; verified organic clicks and impressions unavailable. Search-referrer visits are a separate site estimate.',
+   'priority'=>'Search measurement: integration disabled. '.$action,
+  ];
+  $credential=(string)config('search_console.service_account_file','');
+  if($credential===''||!is_file($credential)||!is_readable($credential))return [
+   'summary'=>'Google Search Console: enabled but its private credential file is missing or unreadable; verified organic clicks and impressions unavailable.',
+   'priority'=>'Search measurement: private Search Console credential missing or unreadable. '.$action,
+  ];
+  $audit=Cache::get('seo:gsc:last-audit');
+  if(!is_array($audit)||$audit===[])return [
+   'summary'=>'Google Search Console: credential configured, but no successful read-only audit is recorded; verified organic clicks and impressions unavailable.',
+   'priority'=>'Search measurement: run seo:check-google and confirm the service account has property read access. Site referrers are not verified Google clicks.',
+  ];
+  $checked=is_string($audit['checked_at']??null)?strtotime($audit['checked_at']):false;
+  $fresh=$checked!==false&&$checked<=time()+300&&$checked>=time()-48*3600;
+  $window=$audit['performance_window']??null;
+  $validWindow=is_array($window)&&count($window)===2
+   &&preg_match('/^\d{4}-\d{2}-\d{2}$/D',(string)($window[0]??''))
+   &&preg_match('/^\d{4}-\d{2}-\d{2}$/D',(string)($window[1]??''))
+   &&$window[0]<=$window[1];
+  $measured=in_array($audit['status']??null,['healthy','needs_attention'],true)
+   &&$fresh&&$validWindow
+   &&is_int($audit['web_clicks']??null)&&$audit['web_clicks']>=0
+   &&is_int($audit['web_impressions']??null)&&$audit['web_impressions']>=0;
+  if(!$measured)return [
+   'summary'=>'Google Search Console: latest read-only audit is unavailable, incomplete or older than 48 hours; verified organic clicks and impressions unavailable.',
+   'priority'=>'Search measurement: rerun seo:check-google and review the seo-search-console incident if it fails. Do not use cached or referrer-based counts as verified Google clicks.',
+  ];
+  $summary='Google Search Console (verified API data, '.$window[0].' to '.$window[1].'): web clicks '.$audit['web_clicks'].'; web impressions '.$audit['web_impressions'].'. Site search-referrer visits are a separate measure. URL inspections sample pages, not the whole index.';
+  if($audit['status']==='needs_attention')$summary.=' The sitemap or sampled URL check needs attention.';
+  return ['summary'=>$summary,'priority'=>null];
  }
  public function dailyProgress(?array $metrics=null,?array $previous=null): string {
   $m=$metrics??app(CoverageMetrics::class)->collect();$c=$m['coverage'];$g=$m['growth'];$t=$m['traffic'];
@@ -128,7 +162,7 @@ final class OperationsAgent
    'Aspirational target: at least 1,000 estimated visits per completed day. Yesterday: '.$t['yesterday_visits'].'; today so far: '.$t['today_visits'].'. Today is incomplete. Sessions are not unique people or confirmed organic traffic.',
    'Published content today: '.($m['content']['blog_today'] ?? 0).' blog articles and '.($m['content']['news_today'] ?? 0).' news articles; seven days: '.($m['content']['blog_seven_days'] ?? 0).' blog and '.($m['content']['news_seven_days'] ?? 0).' news articles.',
    'News search quality today: '.($m['content']['news_guides_today'] ?? 0).' original guides with a search quality gate; '.($m['content']['news_previews_today'] ?? 0).' event previews available in-app but excluded from search indexing.',
-   'Google Search Console web clicks: '.(Cache::get('seo:gsc:last-audit')['web_clicks']??'not available').'; finalized window '.implode(' to ',Cache::get('seo:gsc:last-audit')['performance_window']??[]).'. Search-referred estimated visits and page views are different measures; indexed URLs are sampled, not a site total.',
+   $this->searchConsoleEvidence()['summary'],
    'Public SEO eligibility audit: '.(Cache::get('seo:indexability:last-audit')['status']??'not yet checked').'. This checks the site’s canonical, robots and sitemap signals; it does not measure Google indexing.',
    'Outreach accepted by transport today: '.$g['contacted_today'].'; ready prospects: '.$g['ready'].'; recorded replies: '.$g['replied'].'; recorded conversions: '.$g['converted'].'.',
    'Distribution reality: '.($socialConfigured ? 'Buffer has an enabled owned-channel configuration; '.$socialQueued.' post queue records completed today. Queue acceptance is not proof of publication, reach or site visits.' : 'AI social snippets are drafts stored inside the app; no enabled Buffer publishing channel is configured.').' Drafts and completed SEO jobs do not bring visitors by themselves. Prospect outreach can only use verified eligible contacts; its ready queue currently has '.$g['ready'].'.',
@@ -184,7 +218,8 @@ final class OperationsAgent
    $lines[]=$label.': '.($delta>0?'+':'').$delta.' ('.$current[$key].' now).';
   }
   $lines[]='';$lines[]='Next operational priority';
-  if(!config('search_console.enabled',false))$lines[]='Measurement blocker: Google Search Console is not connected in production. Organic clicks, impressions and search queries cannot be verified from site referrers alone.';
+  $searchMeasurementPriority=$this->searchConsoleEvidence()['priority'];
+  if($searchMeasurementPriority!==null)$lines[]=$searchMeasurementPriority;
   if(($g['ready']??0)===0)$lines[]='Acquisition blocker: the prospect queue is empty. Continue bounded, verified contact discovery; report eligible contacts, messages accepted and replies separately. Do not count scanned entities or mail acceptance as new visitors.';
   if(!$socialConfigured)$lines[]='Distribution blocker: generated social copy has no enabled publishing destination. Connect an owned channel before calling drafts promotions.';
   elseif($socialQueued===0)$lines[]='Distribution check: Buffer is configured, but no completed queue record exists today. Check the publishing job and channel status before claiming promotion.';
