@@ -280,25 +280,43 @@ class NearbyVenuesController extends Controller
     public function resolveLocation(Request $request)
     {
         $validated = $request->validate(['q' => 'required|string|min:2|max:100']);
-        if ($this->provider === 'geoapify') { try { return response()->json(app(\App\Services\GeoapifyPlaces::class)->resolve($validated['q']))->header('Cache-Control','private, no-store'); } catch (\Throwable $e) { return response()->json(['error'=>'Location search is temporarily unavailable.'],503); } }
-        if (!$this->apiKey) return response()->json(['error' => 'Location search is unavailable. Use your device location.'], 503);
-        try {
-            $response = Http::connectTimeout(2)->timeout(5)->withHeaders([
-                'X-Goog-Api-Key' => $this->apiKey,
-                'X-Goog-FieldMask' => 'places.displayName,places.formattedAddress,places.location',
-            ])->post('https://places.googleapis.com/v1/places:searchText', [
-                'textQuery' => $validated['q'], 'languageCode' => 'en', 'maxResultCount' => 1,
-            ]);
-            $place = $response->json('places.0');
-            if (!$response->successful() || empty($place['location'])) return response()->json(['error' => 'No area found. Try a city and country, or use your device location.'], 404);
-            return response()->json([
-                'label' => $place['displayName']['text'] ?? $validated['q'],
-                'address' => $place['formattedAddress'] ?? '',
-                'latitude' => $place['location']['latitude'], 'longitude' => $place['location']['longitude'],
-            ])->header('Cache-Control', 'private, no-store');
-        } catch (\Throwable $e) {
-            return response()->json(['error' => 'Location search is temporarily unavailable.'], 503);
+        if ($this->provider === 'geoapify') {
+            try {
+                return response()->json(app(\App\Services\GeoapifyPlaces::class)->resolve($validated['q']))
+                    ->header('Cache-Control', 'private, no-store');
+            } catch (\Throwable $e) {
+                // The free geocoder can time out or reach its shared daily cap.
+                // Reuse the existing bounded Google Places allowance only then.
+            }
         }
+        if (!$this->apiKey) return response()->json(['error' => 'Location search is unavailable. Use your device location.'], 503);
+        $fallbackKey = 'places:resolve-google:v1:'.hash('sha256', mb_strtolower(trim($validated['q'])));
+        if (is_array($cached = Cache::get($fallbackKey))) {
+            return response()->json($cached)->header('Cache-Control', 'private, no-store');
+        }
+        foreach (array_unique(array_filter([$this->apiKey, $this->legacyApiKey])) as $key) {
+            if (! app(\App\Services\GooglePlacesBudget::class)->reserve('rated_nearby')) break;
+            try {
+                $response = Http::connectTimeout(2)->timeout(5)->withHeaders([
+                    'X-Goog-Api-Key' => $key,
+                    'X-Goog-FieldMask' => 'places.displayName,places.formattedAddress,places.location',
+                ])->post('https://places.googleapis.com/v1/places:searchText', [
+                    'textQuery' => $validated['q'], 'languageCode' => 'en', 'maxResultCount' => 1,
+                ]);
+                $place = $response->successful() ? $response->json('places.0') : null;
+                if (! isset($place['location']['latitude'], $place['location']['longitude'])) continue;
+                $resolved = [
+                    'label' => $place['displayName']['text'] ?? $validated['q'],
+                    'address' => $place['formattedAddress'] ?? '',
+                    'latitude' => $place['location']['latitude'], 'longitude' => $place['location']['longitude'],
+                ];
+                Cache::put($fallbackKey, $resolved, now()->addDays(7));
+                return response()->json($resolved)->header('Cache-Control', 'private, no-store');
+            } catch (\Throwable $e) {
+                // Try the separately configured legacy key when available.
+            }
+        }
+        return response()->json(['error' => 'Location search is temporarily unavailable. Try a city and country again shortly.'], 503);
     }
 
     private function fetchFromGooglePlacesNew(array $params)

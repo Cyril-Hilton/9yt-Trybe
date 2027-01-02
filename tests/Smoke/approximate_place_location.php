@@ -46,4 +46,35 @@ $failed = $controller->getLocationFromIP(Request::create('/api/get-location', 'G
 if ($failed->getStatusCode() !== 503 || isset($failed->getData(true)['latitude'])) {
     throw new RuntimeException('Failed geo-IP lookup invented a location.');
 }
+
+// A free-geocoder outage must not disable manual city selection when both
+// previously configured Google Places keys are available within their cap.
+config(['services.maps.provider' => 'geoapify', 'services.geoapify.key' => null,
+    'services.google.places_server_key' => 'primary-test-key',
+    'services.google.maps_api_key' => 'secondary-test-key']);
+Http::swap(new Factory);
+Http::preventStrayRequests();
+Http::fake(static function ($request) {
+    if ($request->hasHeader('X-Goog-Api-Key', 'primary-test-key')) {
+        return Http::response(['error' => 'provider unavailable'], 503);
+    }
+    if ($request->hasHeader('X-Goog-Api-Key', 'secondary-test-key')) {
+        return Http::response(['places' => [[
+            'displayName' => ['text' => 'Ho'], 'formattedAddress' => 'Ho, Ghana',
+            'location' => ['latitude' => 6.6127, 'longitude' => 0.4689],
+        ]]], 200);
+    }
+    return Http::response(['error' => 'Unexpected provider'], 500);
+});
+$city = app(NearbyVenuesController::class)->resolveLocation(Request::create('/api/discovery-location', 'GET', ['q' => 'Ho, Ghana']));
+$selected = $city->getData(true);
+if ($city->getStatusCode() !== 200 || ($selected['label'] ?? null) !== 'Ho'
+    || ($selected['latitude'] ?? null) !== 6.6127 || ($selected['longitude'] ?? null) !== 0.4689
+    || Http::recorded()->count() !== 2) {
+    throw new RuntimeException('Manual city selection did not fall back through the two bounded Google keys.');
+}
+$cachedCity = app(NearbyVenuesController::class)->resolveLocation(Request::create('/api/discovery-location', 'GET', ['q' => 'Ho, Ghana']));
+if ($cachedCity->getStatusCode() !== 200 || Http::recorded()->count() !== 2) {
+    throw new RuntimeException('Repeat city selection wasted another provider request.');
+}
 fwrite(STDOUT, "Approximate Places city, cache and failure checks passed.\n");
