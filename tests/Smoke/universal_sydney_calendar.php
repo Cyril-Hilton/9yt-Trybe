@@ -33,8 +33,8 @@ $event = [
 ];
 $venue = ['id' => 'venue-universal-sydney', 'name' => 'Universal Sydney',
     'address' => '85–95 Oxford Street, Darlinghurst NSW 2010', 'active' => true];
-$body = static fn (array $events, array $venues = [$venue]): string =>
-    json_encode(['venues' => $venues, 'events' => $events], JSON_THROW_ON_ERROR);
+$body = static fn (array $events, ?array $venues = null): string =>
+    json_encode(['venues' => $venues ?? [$venue], 'events' => $events], JSON_THROW_ON_ERROR);
 $defaults = ['timezone' => 'Australia/Sydney', 'country_code' => 'AU', 'venue_name' => 'Universal Sydney'];
 $adapter = app(UniversalSydneyCalendar::class);
 $rows = $adapter->parse($body([$event]), UniversalSydneyCalendar::URL, $defaults);
