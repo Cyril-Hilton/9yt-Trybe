@@ -59,8 +59,9 @@ class GeoapifyVenueLeads
         try {
             return $this->querySlot($settings, $apiKey, $center, $category, $slotKey, $index,
                 $latitude, $longitude, $countryCode);
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
             // A discovery supplement must never break the main scheduler.
+            Cache::put('events:geoapify-leads:last-error', 'batch '.class_basename($exception), now()->addDay());
             return [];
         } finally {
             Cache::forget($slotKey.':working');
@@ -160,7 +161,8 @@ class GeoapifyVenueLeads
             }
 
             return $leads;
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            Cache::put('events:geoapify-leads:last-error', 'query '.class_basename($exception), now()->addDay());
             return [];
         }
     }
