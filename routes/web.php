@@ -108,7 +108,7 @@ Route::get('/api/discovery-location', [App\Http\Controllers\NearbyVenuesControll
 Route::get('/api/nearby-venues', [App\Http\Controllers\NearbyVenuesController::class, 'searchNearby'])->name('api.nearby.venues');
 Route::get('/api/venue-photo/{photoReference}', [App\Http\Controllers\NearbyVenuesController::class, 'getPhoto'])->name('api.venue.photo');
 Route::get('/api/venue-map-preview', [App\Http\Controllers\NearbyVenuesController::class, 'getMapPreview'])->middleware(['signed', 'throttle:60,1'])->name('api.venue.map-preview');
-Route::get('/api/get-location', [App\Http\Controllers\NearbyVenuesController::class, 'getLocationFromIP'])->name('api.get.location');
+Route::get('/api/get-location', [App\Http\Controllers\NearbyVenuesController::class, 'getLocationFromIP'])->middleware('throttle:12,1')->name('api.get.location');
 
 // Legal Pages
 Route::get('/terms-and-conditions', [LegalController::class, 'termsAndConditions'])->name('legal.terms');

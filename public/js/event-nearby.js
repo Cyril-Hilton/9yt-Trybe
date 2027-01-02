@@ -1,11 +1,11 @@
 (() => {
 'use strict';
 const status = document.querySelector('[data-event-nearby-status]');
-function select(values) {
+function select(values, anchor = 'tonight') {
  const url = new URL(location.href);
  for (const key of ['scope','country','region','city','location','lat','lon','radius','location_source','page']) url.searchParams.delete(key);
  for (const [key,value] of Object.entries(values)) if(value !== null && value !== undefined && value !== '') url.searchParams.set(key,String(value));
- if(location.pathname === '/') url.hash='tonight';
+ if(location.pathname === '/') url.hash=anchor;
  location.assign(url.href);
 }
 window.TrybeEventLocation = {select};

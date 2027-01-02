@@ -684,36 +684,53 @@ class NearbyVenuesController extends Controller
             'X-Content-Type-Options' => 'nosniff']);
     }
 
-    /**
-     * Get user location from IP (using existing IP Geolocation API)
-     */
+    /** An approximate city for visitors whose device location is unavailable. */
     public function getLocationFromIP(Request $request)
     {
         $ip = $request->ip();
-        $ipGeoKey = config('services.ip_geolocation.api_key');
-
-        // Use ipgeolocation.io API
-        $response = Http::timeout(5)
-            ->when(app()->environment('local'), fn($h) => $h->withoutVerifying())
-            ->get("https://api.ipgeolocation.io/ipgeo?apiKey={$ipGeoKey}&ip={$ip}");
-
-        if ($response->successful()) {
-            $data = $response->json();
-            return response()->json([
-                'latitude' => $data['latitude'] ?? 5.6037,
-                'longitude' => $data['longitude'] ?? -0.1870,
-                'city' => $data['city'] ?? 'Accra',
-                'country' => $data['country_name'] ?? 'Ghana'
-            ]);
+        if (! $ip || ! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return response()->json(['error' => 'Approximate location unavailable. Choose a city.'], 503)->header('Cache-Control', 'private, no-store');
+        }
+        $key = 'approximate-city:'.hash_hmac('sha256', $ip, (string) config('app.key'));
+        $cached = Cache::get($key);
+        if (is_array($cached)) return response()->json($cached)->header('Cache-Control', 'private, no-store');
+        if (Cache::get('approximate-city:provider-pause')) {
+            return response()->json(['error' => 'Approximate location is temporarily unavailable. Choose a city.'], 503)->header('Cache-Control', 'private, no-store');
         }
 
-        // Default to Accra, Ghana
-        return response()->json([
-            'latitude' => 5.6037,
-            'longitude' => -0.1870,
-            'city' => 'Accra',
-            'country' => 'Ghana'
-        ]);
+        // Leave headroom under the provider's free daily request allowance.
+        $budgetKey = 'approximate-city:requests:'.gmdate('Y-m-d');
+        Cache::add($budgetKey, 0, now()->addDays(2));
+        if (Cache::increment($budgetKey) > 700) {
+            return response()->json(['error' => 'Approximate location is temporarily unavailable. Choose a city.'], 503)->header('Cache-Control', 'private, no-store');
+        }
+        try {
+            $response = Http::timeout(4)->get('https://ipwho.is/'.$ip);
+            $data = $response->successful() ? $response->json() : null;
+        } catch (\Throwable $exception) {
+            $data = null;
+        }
+        $latitude = is_array($data) ? filter_var($data['latitude'] ?? null, FILTER_VALIDATE_FLOAT) : false;
+        $longitude = is_array($data) ? filter_var($data['longitude'] ?? null, FILTER_VALIDATE_FLOAT) : false;
+        if (! is_array($data) || ($data['success'] ?? false) !== true
+            || ! is_string($data['city'] ?? null) || trim($data['city']) === ''
+            || ! is_string($data['country'] ?? null) || trim($data['country']) === ''
+            || ! preg_match('/^[A-Z]{2}$/', (string) ($data['country_code'] ?? ''))
+            || $latitude === false || $longitude === false
+            || $latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) {
+            Cache::put('approximate-city:provider-pause', true, now()->addMinutes(3));
+            return response()->json(['error' => 'Approximate location is temporarily unavailable. Choose a city.'], 503)->header('Cache-Control', 'private, no-store');
+        }
+        $place = [
+            'latitude' => (float) $latitude,
+            'longitude' => (float) $longitude,
+            'city' => trim($data['city']),
+            'country' => trim($data['country']),
+            'country_code' => $data['country_code'],
+            'source' => 'ip_approximate',
+        ];
+        Cache::put($key, $place, now()->addHours(24));
+        return response()->json($place)->header('Cache-Control', 'private, no-store');
     }
 
     private function isBillingDisabled(string $errorMessage): bool
