@@ -143,7 +143,7 @@ setInterval(()=>{if(!document.hidden)loadNews(newsMode);},300000);
 let areaPreference='';try{areaPreference=sessionStorage.getItem('trybe.discovery-area')||'';}catch{}
  const rememberArea=query=>{try{sessionStorage.setItem('trybe.discovery-area',query);}catch{}};
  const placeStatus=document.querySelector('#place-status');
- document.querySelectorAll('[data-location-label]').forEach(el=>el.textContent=selectedCity?selectedCity+' · city':(discoveryContext.scope==='gps'?'Location on':'Choose a city'));
+ document.querySelectorAll('[data-location-label]').forEach(el=>el.textContent=discoveryContext.coordinate_source==='ip_approximate'?(selectedCity||'Near you')+' · approximate':selectedCity?selectedCity+' · city':(discoveryContext.scope==='gps'?'Location on':'Choose a city'));
 const placeButtons=[...document.querySelectorAll('[data-place]')];
 placeButtons.forEach(b=>b.addEventListener('click',()=>{
  category=b.dataset.place;placeButtons.forEach(p=>p.setAttribute('aria-pressed',String(p===b)));
@@ -204,7 +204,7 @@ const cities={accra:{label:'Accra',latitude:5.6037,longitude:-.1870},kumasi:{lab
  document.querySelector('#explore-city')?.addEventListener('change',e=>{manualPlaceChoice=true;areaRequest?.abort();const selected=cities[e.target.value];if(!selected){if(e.target.value==='north-legon')resolveArea('North Legon, Ghana');if(e.target.value==='haatso')resolveArea('Haatso, Ghana');return;}rememberArea(selected.label+', Ghana');coords=selected;document.querySelector('#place-location').textContent='Explore '+selected.label+' · selected area, not GPS';document.querySelectorAll('[data-location-label]').forEach(el=>el.textContent=selected.label+' · city');if(window.TrybeEventLocation){window.TrybeEventLocation.select({country:'GH',city:selected.label},'places');return;}loadPlaces();});
  document.querySelector('#place-area-form').addEventListener('submit',e=>{e.preventDefault();manualPlaceChoice=true;setCityMenu('');resolveArea(document.querySelector('#place-area').value.trim());});
  document.querySelector('#place-radius').addEventListener('change',e=>{radius=Number(e.target.value);loadPlaces();});
- if(discoveryContext.scope==='gps'&&coords){document.querySelector('#place-location').textContent=discoveryContext.coordinate_source==='area'?'Near your selected area':'Near your device location';loadPlaces();}
+ if(discoveryContext.scope==='gps'&&coords){document.querySelector('#place-location').textContent=discoveryContext.coordinate_source==='area'?'Near your selected area':discoveryContext.coordinate_source==='ip_approximate'?'Near '+(selectedCity||'your area')+' · approximate connection area':'Near your device location';loadPlaces();}
  else if(selectedCity&&countryCode==='GH'&&selectedCity==='Accra'){document.querySelector('#place-location').textContent='Explore Accra · selected city, not GPS';loadPlaces();}
  else if(selectedCity){resolveArea(selectedCity+', '+countryName,false);}
  else if(areaPreference&&!discoveryContext.selected){resolveArea(areaPreference,false);}
@@ -216,6 +216,7 @@ const cities={accra:{label:'Accra',latitude:5.6037,longitude:-.1870},kumasi:{lab
   try{const area=await json('/api/get-location');if(manualPlaceChoice||(!force&&(coords||areaRequest||discoveryContext.selected)))return;
    if(force){try{sessionStorage.removeItem('trybe.discovery-area');}catch{}areaPreference='';}
    coords={latitude:area.latitude,longitude:area.longitude};approximateLocation=true;
+   if(force&&window.TrybeEventLocation){window.TrybeEventLocation.select({lat:area.latitude,lon:area.longitude,radius:75,location_source:'ip_approximate'},'places');return;}
    document.querySelector('#place-location').textContent=`Near ${area.city}, ${area.country} · approximate area from your connection`;
    document.querySelectorAll('[data-location-label]').forEach(el=>el.textContent=area.city+' · approximate');
    await loadPlaces();

@@ -26,7 +26,7 @@ class EventLocationFilter
             'city' => 'nullable|string|max:120', 'region' => 'nullable|string|max:120', 'location' => 'nullable|string|max:120',
             'lat' => 'nullable|required_if:scope,gps|numeric|between:-90,90|required_with:lon', 'lon' => 'nullable|required_if:scope,gps|numeric|between:-180,180|required_with:lat',
             'radius' => 'nullable|numeric|min:5|max:200',
-            'location_source' => 'nullable|in:device,area',
+            'location_source' => 'nullable|in:device,area,ip_approximate',
         ])->validate();
         $knownCountries = class_exists(WorldLocationCatalog::class) ? array_column(app(WorldLocationCatalog::class)->countries(), 'code') : [];
         if (! empty($values['country']) && $knownCountries !== [] && ! in_array(strtoupper($values['country']), $knownCountries, true)) {
@@ -178,9 +178,11 @@ class EventLocationFilter
         }
         if ($context['scope'] === 'gps') {
             $area = ($context['city'] ?: ($context['region'] ?? null)) ? ($context['city'] ?: $context['region']).', '.$countryName : null;
-            return ($context['coordinate_source'] ?? null) === 'area'
-                ? ($area ? 'Near '.$area.' · selected area' : 'Near your selected area')
-                : ($area ? 'Near '.$area.' · device location' : 'Near your device location');
+            return match ($context['coordinate_source'] ?? 'device') {
+                'area' => $area ? 'Near '.$area.' · selected area' : 'Near your selected area',
+                'ip_approximate' => $area ? 'Near '.$area.' · approximate connection area' : 'Near your approximate connection area',
+                default => $area ? 'Near '.$area.' · device location' : 'Near your device location',
+            };
         }
         $parts = array_values(array_unique(array_filter([$context['city'], $context['region'], $countryName])));
 
