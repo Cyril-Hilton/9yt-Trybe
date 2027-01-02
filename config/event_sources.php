@@ -1704,4 +1704,36 @@ $config['sources']['suhai-music-hall-official'] = [
         .'Offsite, cancelled and incomplete announcements remain under review.',
 ];
 
+$config['sources']['etihad-arena-abu-dhabi'] = [
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'name' => 'Etihad Arena official events',
+    'url' => \App\Services\EventSources\EtihadArenaCalendar::URL,
+    'format' => 'etihad-arena-public',
+    'default_timezone' => 'Asia/Dubai', 'default_country_code' => 'AE',
+    'default_city' => 'Abu Dhabi', 'default_venue_name' => 'Etihad Arena',
+    'allowed_hosts' => ['www.etihadarena.ae'],
+    'ticket_hosts' => ['www.etihadarena.ae'],
+    'artwork_hosts' => ['media.myconnect.ae'],
+    'artwork_host_path_prefixes' => ['media.myconnect.ae' => '/-/media/yasconnect/project/ya/events-'],
+    'adapter_note' => 'The official event index and each same-origin detail must agree on title, single date, '
+        .'Etihad Arena address and a future performance time. Conflicting or multi-day cards are held. '
+        .'The publisher image path is restricted to its own event collection.',
+];
+
+$config['sources']['grandwest-cape-town-official'] = [
+    'enabled' => false, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'name' => 'GrandWest Cape Town official events',
+    'url' => \App\Services\EventSources\GrandWestCalendar::URL,
+    'format' => 'grandwest-public',
+    'default_timezone' => 'Africa/Johannesburg', 'default_country_code' => 'ZA',
+    'default_city' => 'Cape Town', 'default_venue_name' => 'GrandWest',
+    'allowed_hosts' => ['www.suninternational.com'],
+    'ticket_hosts' => ['itickets.co.za', 'blubloodtickets.com', 'www.bigconcerts.co.za',
+        'www.webtickets.co.za', 'www.ticketmaster.co.za'],
+    'artwork_hosts' => ['media.suninternational.com'],
+    'adapter_note' => 'The first-party GrandWest index displays event cards corroborated by its embedded event data. '
+        .'Only future single-date cards with matching event-specific artwork and an approved booking link publish. '
+        .'Multi-day, cancelled, postponed or conflicting rows are held for review.',
+];
+
 return $config;

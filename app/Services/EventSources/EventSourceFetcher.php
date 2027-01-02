@@ -53,6 +53,12 @@ class EventSourceFetcher
         if (($definition['format'] ?? '') === 'arena-guadalajara-public') {
             return app(ArenaGuadalajaraCalendar::class)->fetch($definition, $this);
         }
+        if (($definition['format'] ?? '') === 'etihad-arena-public') {
+            return app(EtihadArenaCalendar::class)->fetch($definition, $this);
+        }
+        if (($definition['format'] ?? '') === 'grandwest-public') {
+            return app(GrandWestCalendar::class)->fetch($definition, $this);
+        }
         if (($definition['format'] ?? '') === 'verified-spektrix-venue') {
             return app(VerifiedSpektrixVenueCalendar::class)->fetch($definition, $this);
         }
