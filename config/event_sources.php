@@ -1357,6 +1357,32 @@ $config['sources']['venue-q142087640-bdf4bd6d'] = [
         .'booking destinations are held. At most three dated pages are read per rotating pass.',
 ];
 
+$config['sources']['venue-q990767-01aac85b'] = [
+    'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
+    'verified_at' => '2026-12-30T07:14:17Z',
+    'name' => 'Bonner Kinemathek — Kino in der Brotfabrik official screenings',
+    'url' => 'https://www.bonnerkinemathek.de/programm/',
+    'format' => 'venue-index-jsonld',
+    'default_timezone' => 'Europe/Berlin', 'default_country_code' => 'DE',
+    'default_city' => 'Bonn',
+    'allowed_hosts' => ['www.bonnerkinemathek.de'],
+    'ticket_hosts' => ['www.bonnerkinemathek.de'],
+    'artwork_hosts' => ['www.bonnerkinemathek.de'],
+    'announced_offsets' => true,
+    'verified_venue_identity' => [
+        'names' => ['brotfabrikbonn', 'bonnerkinemathek', 'kinoinderbrotfabrik'],
+        'name' => 'Kino in der Brotfabrik',
+        'country_code' => 'DE', 'country_names' => ['de', 'germany', 'deutschland'],
+        'city' => 'Bonn', 'latitude' => 50.740949, 'longitude' => 7.123494,
+        'document_url' => 'https://www.bonnerkinemathek.de/programm/lieblingsmenschen-die-aussergewoehnliche-freundschaft-von-agnes-und-amir-3/',
+        'document_sha256' => '9f6e9f2f6a6b6624964299db8eaeb7a49e1bebdc5931689535acab23d5f5fc05',
+    ],
+    'adapter_note' => 'The verified venue homepage links the first-party Filme / Tickets programme. '
+        .'The programme indexes individual Screening/Event pages with explicit offset timestamps, '
+        .'matching Kino in der Brotfabrik address and publisher artwork. The existing same-host '
+        .'index and venue-identity checks remain required; this does not add another source.',
+];
+
 $config['sources']['gam-santiago-fitam-2027-official'] = [
     'enabled' => true, 'fetch_enabled' => true, 'official' => true, 'auto_publish' => true,
     'verified_at' => '2026-12-25T14:55:00Z',
