@@ -41,7 +41,7 @@ $object = ['title' => 'Reviewed Show', 'image' => ['url' => $image],
 $html = static function (array $objects, string $cardTitle = 'Reviewed Show',
     string $cardDate = '26 March 2027', string $canonical = GrandWestCalendar::URL)
     use ($path, $image): string {
-    $flight = '56:'.json_encode(['events', ['cards' => $objects]], JSON_THROW_ON_ERROR);
+    $flight = '56:'.json_encode(['events', ['cards' => $objects]], JSON_THROW_ON_ERROR)."\n";
     $push = json_encode([1, $flight], JSON_THROW_ON_ERROR);
     return '<html><head><title>Upcoming GrandWest Events and Entertainment in Cape Town| Western Cape - Sun International</title>'
         .'<link rel="canonical" href="'.$canonical.'"/></head><body>'

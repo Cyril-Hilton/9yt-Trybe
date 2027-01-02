@@ -73,7 +73,7 @@ final class GrandWestCalendar
                 }
                 $outer = json_decode($match[1], true, 64);
                 if (! is_array($outer) || ! is_string($outer[1] ?? null)
-                    || ! preg_match('/^\d+:(\[.*\])$/sD', $outer[1], $payload)) {
+                    || ! preg_match('/^\d+:(\[.*\])$/sD', trim($outer[1]), $payload)) {
                     continue;
                 }
                 $tree = json_decode($payload[1], true, 128);
