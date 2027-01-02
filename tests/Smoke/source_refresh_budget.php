@@ -10,6 +10,7 @@ use App\Services\EventSources\PublicHostResolver;
 use App\Services\EventSources\SourcePagePending;
 use App\Services\EventSources\SourceProviderCooldown;
 use App\Services\EventSources\SourceRefreshCheckpoint;
+use App\Services\EventSources\VenueCalendarIndex;
 use App\Services\Operations\OperationsAgent;
 use App\Services\Operations\TechnicalIncidentFeed;
 use App\Support\InProcessSchedule;
@@ -531,5 +532,16 @@ $assert(count($manyRetries) === 1001 && ($manyRetries[$retryKey]['until'] ?? 0) 
     'A 1,001-source retry rotation exceeded SQLite bind limits or lost a durable cooldown.');
 $assert(Artisan::call($job) === 0 && $delayedFetcher->calls === 1,
     'A cache clear bypassed the provider Retry-After.');
+
+$venueIndex = app(VenueCalendarIndex::class);
+$beforeShow = CarbonImmutable::parse('2027-01-01T23:30:00Z'); // 00:30 on 2 January in Bonn.
+$assert($venueIndex->isCurrentAnnouncement(['end_date' => '2027-01-02', 'timezone' => 'Europe/Berlin'], $beforeShow, 'UTC'),
+    'A date-only unknown finish discarded a same-day future venue screening at local midnight.');
+$assert(! $venueIndex->isCurrentAnnouncement(['end_date' => '2027-01-02', 'timezone' => 'Europe/Berlin'], CarbonImmutable::parse('2027-01-02T23:01:00Z'), 'UTC'),
+    'A date-only announcement remained current after the venue local day ended.');
+$assert(! $venueIndex->isCurrentAnnouncement(['end_date' => '2027-01-02T01:00:00+01:00', 'timezone' => 'Europe/Berlin'], $beforeShow, 'UTC'),
+    'A specific past closing time was incorrectly expanded to the local day end.');
+$assert($venueIndex->isCurrentAnnouncement(['end_date' => 'not-a-date'], $beforeShow, 'UTC'),
+    'Malformed dates must reach the normalizer for explicit review.');
 
 echo "PASS {$checks} checks: bounded source rotation, durable page and provider retry checkpoints, fairness, partial success/errors, parser review notes, remaining-network budgets, pending-row resumption, unchanged event timestamps, dry runs, locks and source-specific incident recovery. In-memory database and fake HTTP only.\n";

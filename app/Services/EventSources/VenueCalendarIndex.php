@@ -2,6 +2,7 @@
 
 namespace App\Services\EventSources;
 
+use Carbon\CarbonImmutable;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
 use RuntimeException;
@@ -13,6 +14,26 @@ class VenueCalendarIndex
     public const MAX_DETAILS = 19;
 
     public function __construct(private SourceUrlPolicy $urls) {}
+
+    /** Keep date-only closing bounds through the end of the venue's local day. */
+    public function isCurrentAnnouncement(array $row, CarbonImmutable $now, string $defaultTimezone): bool
+    {
+        $raw = $row['end_date'] ?? null;
+        if (! is_string($raw)) {
+            return true; // The normalizer reports missing or malformed dates.
+        }
+        try {
+            $timezone = $row['timezone'] ?? $defaultTimezone;
+            $end = CarbonImmutable::parse($raw, $timezone);
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/D', $raw) === 1) {
+                $end = $end->endOfDay();
+            }
+
+            return $end->gt($now);
+        } catch (Throwable) {
+            return true; // Let the normalizer review invalid date evidence.
+        }
+    }
 
     public function details(string $body, string $indexUrl, string $host): array
     {

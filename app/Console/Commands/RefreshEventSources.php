@@ -358,16 +358,11 @@ class RefreshEventSources extends Command
                         if ($indexFormat) {
                             // A venue archive can link years of past nights. They
                             // are evidence of the calendar, not fresh listings.
-                            $rows = array_values(array_filter($rows, static function ($row) {
-                                if (! is_array($row) || ! is_string($row['end_date'] ?? null)) {
-                                    return true;
-                                }
-                                try {
-                                    return CarbonImmutable::parse($row['end_date'] ?? null)->gt(now());
-                                } catch (Throwable) {
-                                    return true; // Let the normalizer review malformed dates.
-                                }
-                            }));
+                            $venueNow = CarbonImmutable::now();
+                            $venueIndex = app(VenueCalendarIndex::class);
+                            $rows = array_values(array_filter($rows, static fn ($row) => ! is_array($row)
+                                || $venueIndex->isCurrentAnnouncement($row, $venueNow,
+                                    $definition['default_timezone'] ?? 'UTC')));
                             foreach ($rows as &$row) {
                                 if (! is_string($row['artwork_url'] ?? null)) {
                                     continue;
